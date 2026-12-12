@@ -7,7 +7,7 @@ import { useLoad } from '../../shared/useLoad'
 import { PriceRangeStep } from '../pricing/PriceRangeStep'
 import { AboutFields, BasicFields } from './CourseFields'
 import { LessonManager } from './LessonManager'
-import { hashtag } from './TopicPicker'
+import { TopicList } from './TopicPicker'
 import {
   type CourseDetails,
   type CourseState,
@@ -140,7 +140,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">
           <dt className="font-bold">{details.title}</dt>
           <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}</dd>
-          <dd>{details.topics.map(hashtag).join(' ') || 'بدون دسته‌بندی'}</dd>
+          <dd>{details.topics.length > 0 ? <TopicList names={details.topics} /> : 'بدون دسته‌بندی'}</dd>
           <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>
           <dd>
             {course.lessons.length.toLocaleString('fa')} درس،{' '}

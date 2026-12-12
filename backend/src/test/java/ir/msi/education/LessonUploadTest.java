@@ -100,6 +100,13 @@ class LessonUploadTest {
         assertThat(teacher.put(base, unknown).statusCode()).isEqualTo(400);
     }
 
+    @Test
+    void categoriesArePublicAndGrouped() throws Exception {
+        var response = new TestBrowser(port).get("/api/categories");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"categories\":[", "مسترینگ");
+    }
+
     private static String create(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", "{\"title\":\"Upload\",\"topics\":[\"مسترینگ\"],"
                 + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"description\":\"text\"}");

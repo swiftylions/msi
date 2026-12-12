@@ -73,3 +73,19 @@ test('a draft offers drag-and-drop upload and saves before the next step', async
     expect(fetchMock).toHaveBeenCalledWith('/api/courses/c1', expect.objectContaining({ method: 'PUT' })),
   )
 })
+
+test('a subcategory is picked inside its category', async () => {
+  vi.stubGlobal('fetch', serve(course('DRAFT')))
+  render(
+    <MemoryRouter initialEntries={['/c/c1?step=2']}>
+      <Routes><Route path="/c/:id" element={<CourseEditor />} /></Routes>
+    </MemoryRouter>,
+  )
+  const category = await screen.findByLabelText('دسته')
+  const subcategory = screen.getByLabelText('زیردسته') as HTMLSelectElement
+  expect(subcategory.disabled).toBe(true)
+  await screen.findByRole('option', { name: 'میکس' })
+  fireEvent.change(category, { target: { value: 'میکس' } })
+  fireEvent.change(subcategory, { target: { value: 'مسترینگ' } })
+  expect(screen.getByRole('button', { name: 'حذف مسترینگ' })).toBeDefined()
+})
