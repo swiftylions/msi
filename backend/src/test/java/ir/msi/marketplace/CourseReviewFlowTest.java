@@ -32,6 +32,9 @@ class CourseReviewFlowTest {
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(422);
 
         assertThat(teacher.put("/api/courses/" + id, COURSE.formatted("first")).statusCode()).isEqualTo(204);
+        // Still refused: no lesson with a video yet.
+        assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(422);
+        teacher.addLesson(id);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
         // Locked while under review.
         assertThat(teacher.put("/api/courses/" + id, COURSE.formatted("sneaky")).statusCode()).isEqualTo(409);
@@ -54,6 +57,7 @@ class CourseReviewFlowTest {
         TestBrowser teacher = signedIn(null);
         TestBrowser stranger = signedIn(null);
         String id = create(teacher, "text");
+        teacher.addLesson(id);
 
         assertThat(stranger.get("/api/my-courses/" + id).statusCode()).isEqualTo(404);
         assertThat(stranger.put("/api/courses/" + id, COURSE.formatted("x")).statusCode()).isEqualTo(404);
@@ -71,6 +75,7 @@ class CourseReviewFlowTest {
         TestBrowser teacher = signedIn(null);
         TestBrowser admin = signedIn("ADMIN");
         String id = create(teacher, "typo text");
+        teacher.addLesson(id);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
 
         String corrected = "{\"course\":" + COURSE.formatted("fixed text");

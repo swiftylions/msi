@@ -35,6 +35,7 @@ class CatalogFlowTest {
         TestBrowser visitor = new TestBrowser(port);
         assertThat(visitor.get("/api/catalog/" + id).statusCode()).isEqualTo(404);
 
+        teacher.addLesson(id);
         teacher.post("/api/my-courses/" + id + "/submit", "");
         assertThat(visitor.get("/api/catalog?q=" + marker).body()).doesNotContain(id);
         assertThat(signedIn("ADMIN").post("/api/admin/reviews/" + id + "/approve", "").statusCode()).isEqualTo(204);

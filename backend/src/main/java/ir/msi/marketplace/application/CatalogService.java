@@ -1,6 +1,8 @@
 package ir.msi.marketplace.application;
 
 import ir.msi.education.application.CourseService;
+import ir.msi.education.application.LessonService;
+import ir.msi.education.application.LessonService.LessonInfo;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.education.domain.CourseLevel;
@@ -27,18 +29,20 @@ public class CatalogService {
     public record Instructor(String username, String displayName) {
     }
 
-    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor) {
+    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<String> lessons) {
     }
 
     public record Results(List<PublicCourse> items, boolean hasMore) {
     }
 
     private final CourseService courses;
+    private final LessonService lessons;
     private final ProfileService profiles;
     private final CourseListingRepository listings;
 
-    CatalogService(CourseService courses, ProfileService profiles, CourseListingRepository listings) {
+    CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings) {
         this.courses = courses;
+        this.lessons = lessons;
         this.profiles = profiles;
         this.listings = listings;
     }
@@ -52,7 +56,10 @@ public class CatalogService {
         if (!listings.existsByCourseIdAndStatus(id, ListingStatus.PUBLISHED)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        return present(List.of(courses.get(id))).getFirst();
+        PublicCourse found = present(List.of(courses.get(id))).getFirst();
+        // Titles only: videos are not public until there is a way to buy access.
+        return new PublicCourse(found.id(), found.details(), found.instructor(),
+                lessons.of(id).stream().map(LessonInfo::title).toList());
     }
 
     private List<PublicCourse> present(List<Course> found) {
@@ -63,7 +70,7 @@ public class CatalogService {
         return found.stream().map(course -> {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             return new PublicCourse(course.getId(), course.details(),
-                    owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()));
+                    owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of());
         }).toList();
     }
 }

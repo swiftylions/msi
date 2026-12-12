@@ -5,6 +5,7 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { CourseFields } from '../courses/CourseFields'
+import { LessonList } from '../courses/LessonList'
 import { type CourseDetails, type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 
 export function ReviewQueue() {
@@ -50,6 +51,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       <h3 className="font-bold">{title}</h3>
       <p className="text-sm text-brand-violet">{topic}، {TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
       <p className="whitespace-pre-line">{description}</p>
+      <LessonList lessons={course.lessons} />
       <button type="button" className="self-start underline"
         onClick={() => setEdited(edited ? undefined : course.details)}>
         {edited ? 'انصراف از اصلاح' : 'اصلاح توسط ادمین'}

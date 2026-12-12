@@ -5,6 +5,7 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { CourseFields } from './CourseFields'
+import { LessonManager } from './LessonManager'
 import {
   type CourseDetails,
   type CourseState,
@@ -49,7 +50,7 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
       if (saved.status !== 204) return setMessage('ذخیره نشد. مقدارها را بررسی کنید.')
       if (!submitAfterSave) return setMessage('ذخیره شد.')
       const res = await send('POST', `/api/my-courses/${course.id}/submit`)
-      if (res.status === 422) return setMessage('برای ارسال، توضیحات دوره را بنویسید.')
+      if (res.status === 422) return setMessage('برای ارسال، توضیحات و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
       if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
       reload()
     } catch {
@@ -65,7 +66,7 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
   }
 
   return (
-    <form onSubmit={save} className="flex w-full max-w-md flex-col gap-3 text-right">
+    <div className="flex w-full max-w-md flex-col gap-3 text-right">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong></p>
       {course.reviewNote && (
         <p role="note" className="rounded-lg bg-brand-sky/20 p-3">
@@ -74,19 +75,22 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
         </p>
       )}
       {course.corrections.length > 0 && <Corrections changes={course.corrections} />}
-      <fieldset disabled={!editable} className="flex flex-col gap-3">
-        <CourseFields value={details} onChange={setDetails} />
-      </fieldset>
+      <form id="course-form" onSubmit={save}>
+        <fieldset disabled={!editable} className="flex flex-col gap-3">
+          <CourseFields value={details} onChange={setDetails} />
+        </fieldset>
+      </form>
+      <LessonManager courseId={course.id} lessons={course.lessons} editable={editable} reload={reload} />
       {message && <p role="status">{message}</p>}
       {editable && (
         <div className="flex gap-2">
-          <button type="submit" className={BUTTON} disabled={busy}>ذخیره</button>
+          <button type="submit" form="course-form" className={BUTTON} disabled={busy}>ذخیره</button>
           <button type="button" className={BUTTON} disabled={busy} onClick={() => run(true)}>
             ارسال برای بررسی
           </button>
         </div>
       )}
       <Link className="underline" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
-    </form>
+    </div>
   )
 }

@@ -15,6 +15,7 @@ const course = (status: string) => ({
   status,
   reviewNote: null,
   corrections: [],
+  lessons: [{ id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null }],
   details: { title: 'میکس', topic: 'mix', type: 'SHORT', level: 'BEGINNER', description: 'متن' },
 })
 
@@ -49,4 +50,14 @@ test('a correction needs an explanation before publishing', async () => {
   expect(publish.disabled).toBe(true)
   fireEvent.change(screen.getByLabelText('توضیح برای مدرس'), { target: { value: 'عنوان دقیق‌تر' } })
   expect(publish.disabled).toBe(false)
+})
+
+test('only an editable course offers upload', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(course('DRAFT'))))
+  render(
+    <MemoryRouter initialEntries={['/c/c1']}>
+      <Routes><Route path="/c/:id" element={<CourseEditor />} /></Routes>
+    </MemoryRouter>,
+  )
+  expect(await screen.findByLabelText('انتخاب ویدیو (MP4)')).toBeDefined()
 })

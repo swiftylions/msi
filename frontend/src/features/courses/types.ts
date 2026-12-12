@@ -6,7 +6,15 @@ export type CourseDetails = {
   description: string
 }
 
+export type Lesson = {
+  id: string
+  title: string
+  videoName: string | null
+  videoBytes: number | null
+}
+
 export type CourseState = {
+  lessons: Lesson[]
   id: string
   details: CourseDetails
   status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED'

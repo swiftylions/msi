@@ -13,6 +13,11 @@ spring:
       hibernate:
         # Logs any query slower than this, in milliseconds.
         log_slow_query: 500
+msi:
+  storage:
+    # Relative to the backend folder. Back this up together with the database.
+    dir: ${MSI_STORAGE_DIR:./storage}
+    max-video-size: ${MSI_MAX_VIDEO_SIZE:2GB}
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   servlet:

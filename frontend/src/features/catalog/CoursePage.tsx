@@ -26,6 +26,14 @@ function Course({ id }: { id: string }) {
         </p>
       )}
       <p className="whitespace-pre-line">{description}</p>
+      {data.lessons.length > 0 && (
+        <section>
+          <h3 className="font-bold">سرفصل‌ها</h3>
+          <ol className="list-inside list-decimal">
+            {data.lessons.map((lesson, i) => <li key={i}>{lesson}</li>)}
+          </ol>
+        </section>
+      )}
       <Link className="underline" to="/">همه‌ی دوره‌ها</Link>
     </article>
   )

@@ -1,6 +1,8 @@
 package ir.msi.marketplace.application;
 
 import ir.msi.education.application.CourseService;
+import ir.msi.education.application.LessonService;
+import ir.msi.education.application.LessonService.LessonInfo;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.marketplace.domain.CourseCorrection;
@@ -21,19 +23,21 @@ public class ReviewService {
 
     /** @param status DRAFT, or a {@link ListingStatus} name. */
     public record CourseState(UUID id, CourseDetails details, String status, String reviewNote,
-            List<Change> corrections) {
+            List<Change> corrections, List<LessonInfo> lessons) {
     }
 
     public record Change(String field, String before, String after) {
     }
 
     private final CourseService courses;
+    private final LessonService lessons;
     private final CourseListingRepository listings;
     private final CourseCorrectionRepository corrections;
 
-    ReviewService(CourseService courses, CourseListingRepository listings,
+    ReviewService(CourseService courses, LessonService lessons, CourseListingRepository listings,
             CourseCorrectionRepository corrections) {
         this.courses = courses;
+        this.lessons = lessons;
         this.listings = listings;
         this.corrections = corrections;
     }
@@ -49,7 +53,7 @@ public class ReviewService {
         List<Change> changes = corrections.findByCourseIdOrderById(courseId).stream()
                 .map(c -> new Change(c.getField(), c.getOldValue(), c.getNewValue()))
                 .toList();
-        return state(course, listings.findById(courseId).orElse(null), changes);
+        return state(course, listings.findById(courseId).orElse(null), changes, lessons.of(courseId));
     }
 
     public void submit(UUID ownerId, UUID courseId) {
@@ -60,6 +64,10 @@ public class ReviewService {
         if (course.details().description().isBlank()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "description required");
         }
+        var content = lessons.of(courseId);
+        if (content.isEmpty() || content.stream().anyMatch(l -> l.videoName() == null)) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "every lesson needs a video");
+        }
         listings.findById(courseId).ifPresentOrElse(
                 CourseListing::resubmit,
                 () -> listings.save(CourseListing.submitted(courseId)));
@@ -68,7 +76,7 @@ public class ReviewService {
 
     public List<CourseState> pending() {
         return listings.findTop100ByStatusOrderBySubmittedAt(ListingStatus.PENDING).stream()
-                .map(l -> state(courses.get(l.getCourseId()), l))
+                .map(l -> state(courses.get(l.getCourseId()), l, List.of(), lessons.of(l.getCourseId())))
                 .toList();
     }
 
@@ -119,12 +127,13 @@ public class ReviewService {
     }
 
     private static CourseState state(Course course, CourseListing listing) {
-        return state(course, listing, List.of());
+        return state(course, listing, List.of(), List.of());
     }
 
-    private static CourseState state(Course course, CourseListing listing, List<Change> changes) {
+    private static CourseState state(Course course, CourseListing listing, List<Change> changes,
+            List<LessonInfo> content) {
         return new CourseState(course.getId(), course.details(),
                 listing == null ? "DRAFT" : listing.getStatus().name(),
-                listing == null ? null : listing.getReviewNote(), changes);
+                listing == null ? null : listing.getReviewNote(), changes, content);
     }
 }
