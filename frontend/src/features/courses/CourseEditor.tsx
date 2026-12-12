@@ -5,13 +5,34 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { CourseFields } from './CourseFields'
-import { type CourseDetails, type CourseState, STATUS_LABEL } from './types'
+import {
+  type CourseDetails,
+  type CourseState,
+  FIELD_LABEL,
+  STATUS_LABEL,
+  valueLabel,
+} from './types'
 
 export function CourseEditor() {
   const { id = '' } = useParams()
   const { data, status, reload } = useLoad<CourseState>(`/api/my-courses/${encodeURIComponent(id)}`)
   if (!data) return <LoadState status={status} />
   return <Editor key={data.id} course={data} reload={reload} />
+}
+
+function Corrections({ changes }: { changes: CourseState['corrections'] }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-lg border border-brand-violet/40 p-3 break-words">
+      <h3 className="font-bold">اصلاحاتی که ادمین انجام داده</h3>
+      {changes.map((c) => (
+        <dl key={c.field} className="whitespace-pre-line">
+          <dt className="font-bold">{FIELD_LABEL[c.field]}</dt>
+          <dd className="line-through opacity-60">{valueLabel(c.before)}</dd>
+          <dd>{valueLabel(c.after)}</dd>
+        </dl>
+      ))}
+    </section>
+  )
 }
 
 function Editor({ course, reload }: { course: CourseState; reload: () => void }) {
@@ -46,7 +67,13 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
   return (
     <form onSubmit={save} className="flex w-full max-w-md flex-col gap-3 text-right">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong></p>
-      {course.reviewNote && <p role="note" className="rounded-lg bg-brand-red/10 p-3">{course.reviewNote}</p>}
+      {course.reviewNote && (
+        <p role="note" className="rounded-lg bg-brand-sky/20 p-3">
+          <strong>توضیح ادمین: </strong>
+          {course.reviewNote}
+        </p>
+      )}
+      {course.corrections.length > 0 && <Corrections changes={course.corrections} />}
       <fieldset disabled={!editable} className="flex flex-col gap-3">
         <CourseFields value={details} onChange={setDetails} />
       </fieldset>

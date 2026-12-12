@@ -33,6 +33,11 @@ public class CourseService {
         course.apply(details);
     }
 
+    /** For the reviewer: changes a course that is locked for review. */
+    public void correct(UUID courseId, CourseDetails details) {
+        get(courseId).apply(details);
+    }
+
     public Course owned(UUID ownerId, UUID courseId) {
         return courses.findByIdAndOwnerAccountId(courseId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

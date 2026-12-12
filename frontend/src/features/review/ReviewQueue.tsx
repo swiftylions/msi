@@ -4,7 +4,8 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
-import { type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
+import { CourseFields } from '../courses/CourseFields'
+import { type CourseDetails, type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 
 export function ReviewQueue() {
   const { data, status, reload } = useLoad<CourseState[]>('/api/admin/reviews')
@@ -24,15 +25,18 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [edited, setEdited] = useState<CourseDetails>()
+  const changed = edited !== undefined && JSON.stringify(edited) !== JSON.stringify(course.details)
   const { title, topic, type, level, description } = course.details
 
   async function decide(action: 'approve' | 'reject') {
     setBusy(true)
     setError('')
     try {
-      const body = action === 'reject' ? { note } : undefined
+      const body = action === 'reject' ? { note } : changed ? { course: edited, note } : { note }
       const res = await send('POST', `/api/admin/reviews/${course.id}/${action}`, body)
       if (res.status === 204 || res.status === 409) return done()
+      if (res.status === 400 || res.status === 422) return setError('مقدارها و توضیح را بررسی کنید.')
       setError('انجام نشد.')
     } catch {
       setError('انجام نشد.')
@@ -46,13 +50,21 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       <h3 className="font-bold">{title}</h3>
       <p className="text-sm text-brand-violet">{topic}، {TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
       <p className="whitespace-pre-line">{description}</p>
+      <button type="button" className="self-start underline"
+        onClick={() => setEdited(edited ? undefined : course.details)}>
+        {edited ? 'انصراف از اصلاح' : 'اصلاح توسط ادمین'}
+      </button>
+      {edited && <CourseFields value={edited} onChange={setEdited} />}
       <label>
-        دلیل برگشت
+        توضیح برای مدرس
         <input className={INPUT} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" className={BUTTON} disabled={busy} onClick={() => decide('approve')}>تأیید</button>
+        <button type="button" className={BUTTON} disabled={busy || (changed && !note.trim())}
+          onClick={() => decide('approve')}>
+          {changed ? 'اصلاح و انتشار' : 'تأیید'}
+        </button>
         <button type="button" className={BUTTON} disabled={busy || !note.trim()} onClick={() => decide('reject')}>
           برگشت برای اصلاح
         </button>

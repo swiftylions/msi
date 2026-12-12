@@ -14,6 +14,7 @@ const course = (status: string) => ({
   id: 'c1',
   status,
   reviewNote: null,
+  corrections: [],
   details: { title: 'میکس', topic: 'mix', type: 'SHORT', level: 'BEGINNER', description: 'متن' },
 })
 
@@ -35,6 +36,17 @@ test('returning a course needs a reason', async () => {
   render(<ReviewQueue />, { wrapper: MemoryRouter })
   const reject = await screen.findByRole('button', { name: 'برگشت برای اصلاح' })
   expect((reject as HTMLButtonElement).disabled).toBe(true)
-  fireEvent.change(screen.getByLabelText('دلیل برگشت'), { target: { value: 'کامل نیست' } })
+  fireEvent.change(screen.getByLabelText('توضیح برای مدرس'), { target: { value: 'کامل نیست' } })
   expect((reject as HTMLButtonElement).disabled).toBe(false)
+})
+
+test('a correction needs an explanation before publishing', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([course('PENDING')])))
+  render(<ReviewQueue />, { wrapper: MemoryRouter })
+  fireEvent.click(await screen.findByRole('button', { name: 'اصلاح توسط ادمین' }))
+  fireEvent.change(screen.getByLabelText('عنوان دوره'), { target: { value: 'میکس مقدماتی' } })
+  const publish = screen.getByRole('button', { name: 'اصلاح و انتشار' }) as HTMLButtonElement
+  expect(publish.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('توضیح برای مدرس'), { target: { value: 'عنوان دقیق‌تر' } })
+  expect(publish.disabled).toBe(false)
 })

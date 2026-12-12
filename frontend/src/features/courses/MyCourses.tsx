@@ -41,6 +41,7 @@ export function MyCourses() {
           <li key={c.id} className="rounded-lg border border-brand-moss/20 p-3">
             <Link className="underline" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
             <span className="mr-2 text-sm text-brand-violet">{STATUS_LABEL[c.status]}</span>
+            {c.reviewNote && <span className="mr-2 text-sm">· پیام ادمین دارد</span>}
           </li>
         ))}
       </ul>

@@ -53,8 +53,8 @@ public class CourseListing {
         pending();
     }
 
-    public void approve(UUID reviewer) {
-        decide(ListingStatus.PUBLISHED, reviewer, null);
+    public void approve(UUID reviewer, String note) {
+        decide(ListingStatus.PUBLISHED, reviewer, note);
     }
 
     public void reject(UUID reviewer, String note) {

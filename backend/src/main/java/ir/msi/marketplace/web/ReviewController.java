@@ -1,5 +1,6 @@
 package ir.msi.marketplace.web;
 
+import ir.msi.education.application.CourseInput;
 import ir.msi.identity.AccountPrincipal;
 import ir.msi.marketplace.application.ReviewService;
 import ir.msi.marketplace.application.ReviewService.CourseState;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 /** Everything under /api/admin is restricted to ADMIN and OWNER in SecurityConfig. */
 @RestController
 class ReviewController {
+
+    record Approval(@Valid CourseInput course, @Size(max = 1000) String note) {
+    }
 
     record Rejection(@NotBlank @Size(max = 1000) String note) {
     }
@@ -53,8 +57,11 @@ class ReviewController {
 
     @PostMapping("/api/admin/reviews/{id}/approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void approve(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
-        reviews.approve(me.accountId(), id);
+    void approve(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+            @Valid @RequestBody(required = false) Approval body) {
+        var corrected = body == null || body.course() == null ? null : body.course().toDetails();
+        var note = body == null || body.note() == null || body.note().isBlank() ? null : body.note().strip();
+        reviews.approve(me.accountId(), id, corrected, note);
     }
 
     @PostMapping("/api/admin/reviews/{id}/reject")

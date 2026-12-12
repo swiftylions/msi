@@ -66,6 +66,25 @@ class CourseReviewFlowTest {
         assertThat(new TestBrowser(port).get("/api/admin/reviews").statusCode()).isEqualTo(401);
     }
 
+    @Test
+    void reviewerCorrectsAndTheOwnerSeesWhatChangedAndWhy() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        String id = create(teacher, "typo text");
+        assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
+
+        String corrected = "{\"course\":" + COURSE.formatted("fixed text");
+        // A change without an explanation is refused and nothing is published.
+        assertThat(admin.post(decision(id, "approve"), corrected + "}").statusCode()).isEqualTo(422);
+        assertThat(teacher.get("/api/my-courses/" + id).body()).contains("PENDING", "typo text");
+
+        assertThat(admin.post(decision(id, "approve"), corrected + ",\"note\":\"spelling\"}").statusCode())
+                .isEqualTo(204);
+        assertThat(teacher.get("/api/my-courses/" + id).body()).contains("PUBLISHED", "spelling",
+                "\"field\":\"description\"", "\"before\":\"typo text\"", "\"after\":\"fixed text\"")
+                .doesNotContain("\"field\":\"title\"");
+    }
+
     private static String submit(String id) {
         return "/api/my-courses/" + id + "/submit";
     }

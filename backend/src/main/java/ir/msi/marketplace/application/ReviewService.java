@@ -3,8 +3,10 @@ package ir.msi.marketplace.application;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
+import ir.msi.marketplace.domain.CourseCorrection;
 import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.domain.ListingStatus;
+import ir.msi.marketplace.infrastructure.CourseCorrectionRepository;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
 import java.util.List;
 import java.util.UUID;
@@ -18,15 +20,22 @@ import org.springframework.web.server.ResponseStatusException;
 public class ReviewService {
 
     /** @param status DRAFT, or a {@link ListingStatus} name. */
-    public record CourseState(UUID id, CourseDetails details, String status, String reviewNote) {
+    public record CourseState(UUID id, CourseDetails details, String status, String reviewNote,
+            List<Change> corrections) {
+    }
+
+    public record Change(String field, String before, String after) {
     }
 
     private final CourseService courses;
     private final CourseListingRepository listings;
+    private final CourseCorrectionRepository corrections;
 
-    ReviewService(CourseService courses, CourseListingRepository listings) {
+    ReviewService(CourseService courses, CourseListingRepository listings,
+            CourseCorrectionRepository corrections) {
         this.courses = courses;
         this.listings = listings;
+        this.corrections = corrections;
     }
 
     public List<CourseState> coursesOf(UUID ownerId) {
@@ -37,7 +46,10 @@ public class ReviewService {
 
     public CourseState courseOf(UUID ownerId, UUID courseId) {
         Course course = courses.owned(ownerId, courseId);
-        return state(course, listings.findById(courseId).orElse(null));
+        List<Change> changes = corrections.findByCourseIdOrderById(courseId).stream()
+                .map(c -> new Change(c.getField(), c.getOldValue(), c.getNewValue()))
+                .toList();
+        return state(course, listings.findById(courseId).orElse(null), changes);
     }
 
     public void submit(UUID ownerId, UUID courseId) {
@@ -60,8 +72,36 @@ public class ReviewService {
                 .toList();
     }
 
-    public void approve(UUID reviewerId, UUID courseId) {
-        pendingListing(courseId).approve(reviewerId);
+    /**
+     * Publishes, optionally with the reviewer's own corrections.
+     *
+     * @param corrected the fields as they should be published, or null to keep them
+     * @param note explanation for the owner; required when anything changes
+     */
+    public void approve(UUID reviewerId, UUID courseId, CourseDetails corrected, String note) {
+        CourseListing listing = pendingListing(courseId);
+        CourseDetails current = courses.get(courseId).details();
+        if (corrected != null && !corrected.equals(current)) {
+            if (note == null) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "explain the corrections");
+            }
+            if (corrected.description().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "description required");
+            }
+            record(courseId, reviewerId, "title", current.title(), corrected.title());
+            record(courseId, reviewerId, "topic", current.topic(), corrected.topic());
+            record(courseId, reviewerId, "type", current.type().name(), corrected.type().name());
+            record(courseId, reviewerId, "level", current.level().name(), corrected.level().name());
+            record(courseId, reviewerId, "description", current.description(), corrected.description());
+            courses.correct(courseId, corrected);
+        }
+        listing.approve(reviewerId, note);
+    }
+
+    private void record(UUID courseId, UUID reviewerId, String field, String before, String after) {
+        if (!before.equals(after)) {
+            corrections.save(new CourseCorrection(courseId, reviewerId, field, before, after));
+        }
     }
 
     public void reject(UUID reviewerId, UUID courseId, String note) {
@@ -79,8 +119,12 @@ public class ReviewService {
     }
 
     private static CourseState state(Course course, CourseListing listing) {
+        return state(course, listing, List.of());
+    }
+
+    private static CourseState state(Course course, CourseListing listing, List<Change> changes) {
         return new CourseState(course.getId(), course.details(),
                 listing == null ? "DRAFT" : listing.getStatus().name(),
-                listing == null ? null : listing.getReviewNote());
+                listing == null ? null : listing.getReviewNote(), changes);
     }
 }
