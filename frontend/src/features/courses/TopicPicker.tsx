@@ -4,7 +4,8 @@ import { useLoad } from '../../shared/useLoad'
 
 const MAX = 5
 
-export const hashtag = (name: string) => `#${name.replaceAll(' ', '_')}`
+// Isolated, so a Latin name reads "#EQ" inside right-to-left text.
+export const hashtag = (name: string) => `\u2068#${name.replaceAll(' ', '_')}\u2069`
 
 type Category = { name: string; categories: string[] }
 
