@@ -2,9 +2,17 @@ package ir.msi.education.application;
 
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
+import ir.msi.education.domain.CourseLevel;
+import ir.msi.education.domain.CourseType;
+import ir.msi.education.domain.PersianText;
+import java.util.Collection;
+import java.util.Locale;
 import ir.msi.education.infrastructure.CourseRepository;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional
 public class CourseService {
+
+    static final int PAGE_SIZE = 24;
 
     private final CourseRepository courses;
 
@@ -45,6 +55,19 @@ public class CourseService {
 
     public List<Course> ownedBy(UUID ownerId) {
         return courses.findTop100ByOwnerAccountIdOrderByCreatedAtDesc(ownerId);
+    }
+
+    /** Searches within the given courses. A null type or level means any. */
+    public Slice<Course> search(Collection<UUID> ids, String text, CourseType type, CourseLevel level, int page) {
+        if (ids.isEmpty()) {
+            return new SliceImpl<>(List.of());
+        }
+        String literal = PersianText.normalize(text.strip()).toLowerCase(Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return courses.search(ids,
+                type == null ? List.of(CourseType.values()) : List.of(type),
+                level == null ? List.of(CourseLevel.values()) : List.of(level),
+                "%" + literal + "%", PageRequest.of(page, PAGE_SIZE));
     }
 
     public Course get(UUID courseId) {

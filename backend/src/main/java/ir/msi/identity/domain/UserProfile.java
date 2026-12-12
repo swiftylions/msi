@@ -43,6 +43,10 @@ public class UserProfile {
         this.updatedAt = Instant.now();
     }
 
+    public UUID getAccountId() {
+        return accountId;
+    }
+
     public String getUsername() {
         return username;
     }

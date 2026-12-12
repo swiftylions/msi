@@ -62,7 +62,7 @@ export function ProfileForm() {
 
   if (state === 'loading') return <p>…</p>
   if (state === 'failed') return <p role="alert">{GENERIC_ERROR}</p>
-  if (state === 'signedOut') return <Link className="underline" to="/">برای ویرایش پروفایل وارد شوید</Link>
+  if (state === 'signedOut') return <Link className="underline" to="/account">برای ویرایش پروفایل وارد شوید</Link>
 
   return (
     <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-3 text-right">

@@ -17,6 +17,8 @@ Modular monolith. No Redis, Kubernetes or microservices without proven need.
 - Frontend is feature-based (`src/features/<name>`); brand colors come from tokens in `src/index.css`.
 - Do not change architecture or business policy without the owner's approval.
 
+Quality items and when each is due: `docs/mvp-checklist.md`. Prefer the simplest thing that ships.
+
 ## Commands
 - `docker compose up -d`
 - `cd backend && mvn spring-boot:run` / `mvn verify`

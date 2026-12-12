@@ -9,6 +9,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        # Logs any query slower than this, in milliseconds.
+        log_slow_query: 500
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   servlet:

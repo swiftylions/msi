@@ -79,6 +79,10 @@ public class Course {
         return id;
     }
 
+    public UUID getOwnerAccountId() {
+        return ownerAccountId;
+    }
+
     public boolean isEditable() {
         return editable;
     }

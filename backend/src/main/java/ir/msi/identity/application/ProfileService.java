@@ -3,6 +3,8 @@ package ir.msi.identity.application;
 import ir.msi.identity.domain.UserProfile;
 import ir.msi.identity.infrastructure.UserAccountRepository;
 import ir.msi.identity.infrastructure.UserProfileRepository;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -31,6 +33,10 @@ public class ProfileService {
 
     public Optional<UserProfile> byUsername(String username) {
         return profiles.findByUsername(username);
+    }
+
+    public List<UserProfile> byAccountIds(Collection<UUID> accountIds) {
+        return profiles.findAllById(accountIds);
     }
 
     /** The account always comes from the session, never from the request. */

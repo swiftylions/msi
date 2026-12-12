@@ -1,26 +1,42 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
-import { AuthPanel } from './features/auth/AuthPanel'
-import { CourseEditor } from './features/courses/CourseEditor'
-import { MyCourses } from './features/courses/MyCourses'
-import { HealthStatus } from './features/health/HealthStatus'
-import { ProfileForm } from './features/profile/ProfileForm'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { Catalog } from './features/catalog/Catalog'
+import { CoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
-import { ReviewQueue } from './features/review/ReviewQueue'
+
+// Visitors do not download the signed-in pages.
+const AccountHome = lazy(() => import('./features/auth/AccountHome'))
+const ProfileForm = lazy(() => import('./features/profile/ProfileForm').then((m) => ({ default: m.ProfileForm })))
+const MyCourses = lazy(() => import('./features/courses/MyCourses').then((m) => ({ default: m.MyCourses })))
+const CourseEditor = lazy(() => import('./features/courses/CourseEditor').then((m) => ({ default: m.CourseEditor })))
+const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
 
 export function App() {
   return (
     <BrowserRouter>
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4 text-center">
-        <h1 className="text-3xl font-bold text-brand-moss">مدرسه موسیقی ایران</h1>
-        <Routes>
-          <Route path="/" element={<><AuthPanel /><HealthStatus /></>} />
-          <Route path="/account/profile" element={<ProfileForm />} />
-          <Route path="/account/courses/uploaded" element={<MyCourses />} />
-          <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
-          <Route path="/admin/reviews" element={<ReviewQueue />} />
-          <Route path="/:username" element={<PublicProfile />} />
-          <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
-        </Routes>
+      <a href="#content" className="sr-only focus:not-sr-only">پرش به محتوا</a>
+      <header className="flex flex-wrap items-center justify-between gap-2 p-4">
+        <h1 className="text-2xl font-bold text-brand-moss">
+          <Link to="/">مدرسه موسیقی ایران</Link>
+        </h1>
+        <nav>
+          <Link className="underline" to="/account">حساب من</Link>
+        </nav>
+      </header>
+      <main id="content" className="flex flex-col items-center gap-4 p-4">
+        <Suspense fallback={<p>…</p>}>
+          <Routes>
+            <Route path="/" element={<Catalog />} />
+            <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/account" element={<AccountHome />} />
+            <Route path="/account/profile" element={<ProfileForm />} />
+            <Route path="/account/courses/uploaded" element={<MyCourses />} />
+            <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
+            <Route path="/admin/reviews" element={<ReviewQueue />} />
+            <Route path="/:username" element={<PublicProfile />} />
+            <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
+          </Routes>
+        </Suspense>
       </main>
     </BrowserRouter>
   )
