@@ -33,6 +33,7 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*").permitAll()
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
                         // Fail closed: everything not listed above needs a session.
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))

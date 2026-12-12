@@ -1,0 +1,56 @@
+import { type FormEvent, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { send } from '../../shared/api'
+import { LoadState } from '../../shared/LoadState'
+import { BUTTON } from '../../shared/styles'
+import { useLoad } from '../../shared/useLoad'
+import { CourseFields, EMPTY_COURSE } from './CourseFields'
+import { type CourseState, STATUS_LABEL } from './types'
+
+export function MyCourses() {
+  const { data, status } = useLoad<CourseState[]>('/api/my-courses')
+  const [course, setCourse] = useState(EMPTY_COURSE)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
+
+  async function create(event: FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      const res = await send('POST', '/api/courses', course)
+      if (res.status !== 201) return setError('دوره ساخته نشد. مقدارها را بررسی کنید.')
+      const { id } = await res.json()
+      navigate(`/account/courses/uploaded/${id}`)
+    } catch {
+      setError('خطایی رخ داد. دوباره امتحان کنید.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!data) return <LoadState status={status} />
+
+  return (
+    <section className="flex w-full max-w-md flex-col gap-4 text-right">
+      <h2 className="text-xl font-bold">دوره‌های من</h2>
+      {data.length === 0 && <p>هنوز دوره‌ای نساخته‌اید.</p>}
+      <ul className="flex flex-col gap-2">
+        {data.map((c) => (
+          <li key={c.id} className="rounded-lg border border-brand-moss/20 p-3">
+            <Link className="underline" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
+            <span className="mr-2 text-sm text-brand-violet">{STATUS_LABEL[c.status]}</span>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={create} className="flex flex-col gap-3">
+        <h3 className="font-bold">دوره‌ی جدید</h3>
+        <CourseFields value={course} onChange={setCourse} />
+        {error && <p role="alert" className="text-brand-red">{error}</p>}
+        <button type="submit" className={BUTTON} disabled={busy}>ساخت پیش‌نویس</button>
+      </form>
+      <Link className="underline" to="/">صفحه‌ی اصلی</Link>
+    </section>
+  )
+}

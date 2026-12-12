@@ -71,6 +71,14 @@ export function AuthPanel() {
         <Link className="underline" to="/account/profile">
           پروفایل من
         </Link>
+        <Link className="underline" to="/account/courses/uploaded">
+          دوره‌های من
+        </Link>
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/reviews">
+            بررسی دوره‌ها
+          </Link>
+        )}
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
           خروج
         </button>

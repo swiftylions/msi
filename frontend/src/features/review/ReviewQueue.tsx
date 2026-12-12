@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { send } from '../../shared/api'
+import { LoadState } from '../../shared/LoadState'
+import { BUTTON, INPUT } from '../../shared/styles'
+import { useLoad } from '../../shared/useLoad'
+import { type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
+
+export function ReviewQueue() {
+  const { data, status, reload } = useLoad<CourseState[]>('/api/admin/reviews')
+  if (!data) return <LoadState status={status} />
+
+  return (
+    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+      <h2 className="text-xl font-bold">دوره‌های در انتظار بررسی</h2>
+      {data.length === 0 && <p>موردی نیست.</p>}
+      {data.map((course) => <ReviewItem key={course.id} course={course} done={reload} />)}
+      <Link className="underline" to="/">صفحه‌ی اصلی</Link>
+    </section>
+  )
+}
+
+function ReviewItem({ course, done }: { course: CourseState; done: () => void }) {
+  const [note, setNote] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const { title, topic, type, level, description } = course.details
+
+  async function decide(action: 'approve' | 'reject') {
+    setBusy(true)
+    setError('')
+    try {
+      const body = action === 'reject' ? { note } : undefined
+      const res = await send('POST', `/api/admin/reviews/${course.id}/${action}`, body)
+      if (res.status === 204 || res.status === 409) return done()
+      setError('انجام نشد.')
+    } catch {
+      setError('انجام نشد.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-3 break-words">
+      <h3 className="font-bold">{title}</h3>
+      <p className="text-sm text-brand-violet">{topic}، {TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
+      <p className="whitespace-pre-line">{description}</p>
+      <label>
+        دلیل برگشت
+        <input className={INPUT} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      {error && <p role="alert" className="text-brand-red">{error}</p>}
+      <div className="flex gap-2">
+        <button type="button" className={BUTTON} disabled={busy} onClick={() => decide('approve')}>تأیید</button>
+        <button type="button" className={BUTTON} disabled={busy || !note.trim()} onClick={() => decide('reject')}>
+          برگشت برای اصلاح
+        </button>
+      </div>
+    </article>
+  )
+}

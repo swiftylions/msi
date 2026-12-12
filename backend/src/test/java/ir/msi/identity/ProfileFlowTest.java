@@ -2,6 +2,7 @@ package ir.msi.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ir.msi.TestBrowser;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

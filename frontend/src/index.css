@@ -1,7 +1,10 @@
 @import "tailwindcss";
+/* Temporary: Yekan by ParsMizban (SIL OFL), until the IRANYekan licence is bought. */
+@import "typeface-yekan";
 
 /* Design tokens: the single source of truth for brand colors. */
 @theme {
+  --font-sans: "Yekan", Tahoma, sans-serif;
   --color-brand-sky: #50caf1;
   --color-brand-violet: #9e77ac;
   --color-brand-moss: #41534e;

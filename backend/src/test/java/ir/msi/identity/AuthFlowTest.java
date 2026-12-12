@@ -2,6 +2,7 @@ package ir.msi.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ir.msi.TestBrowser;
 import ir.msi.identity.infrastructure.UserAccountRepository;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;

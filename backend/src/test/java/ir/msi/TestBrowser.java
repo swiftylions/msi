@@ -1,4 +1,4 @@
-package ir.msi.identity;
+package ir.msi;
 
 import java.net.CookieManager;
 import java.net.HttpCookie;
@@ -8,29 +8,29 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 /** A cookie jar plus CSRF handling, the way the frontend talks to the server. */
-class TestBrowser {
+public class TestBrowser {
 
     private final CookieManager cookies = new CookieManager();
     private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
     private final int port;
 
-    TestBrowser(int port) {
+    public TestBrowser(int port) {
         this.port = port;
     }
 
-    URI uri(String path) {
+    public URI uri(String path) {
         return URI.create("http://127.0.0.1:" + port + path);
     }
 
-    HttpResponse<String> get(String path) throws Exception {
+    public HttpResponse<String> get(String path) throws Exception {
         return http.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    HttpResponse<String> post(String path, String json) throws Exception {
+    public HttpResponse<String> post(String path, String json) throws Exception {
         return write("POST", path, json);
     }
 
-    HttpResponse<String> put(String path, String json) throws Exception {
+    public HttpResponse<String> put(String path, String json) throws Exception {
         return write("PUT", path, json);
     }
 

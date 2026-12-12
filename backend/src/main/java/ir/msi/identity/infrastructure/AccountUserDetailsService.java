@@ -1,7 +1,9 @@
 package ir.msi.identity.infrastructure;
 
+import ir.msi.identity.AccountPrincipal;
 import ir.msi.identity.domain.UserAccount;
-import org.springframework.security.core.userdetails.User;
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,9 +23,7 @@ class AccountUserDetailsService implements UserDetailsService {
         UserAccount account = accounts.findByPhone(phone)
                 .orElseThrow(() -> new UsernameNotFoundException("unknown account"));
         String role = account.getStaffRole() == null ? "USER" : account.getStaffRole().name();
-        return User.withUsername(account.getPhone())
-                .password(account.getPasswordHash())
-                .roles(role)
-                .build();
+        return new AccountPrincipal(account.getId(), account.getPhone(), account.getPasswordHash(),
+                List.of(new SimpleGrantedAuthority("ROLE_" + role)));
     }
 }
