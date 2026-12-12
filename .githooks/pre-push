@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Stops accidental pushes to main, branch deletions and history rewrites.
+# Enable once per clone:  git config core.hooksPath .githooks
+# Only the owner may override: ALLOW_MAIN=1 git push ...   /   ALLOW_HISTORY_CHANGE=1 git push ...
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN:-}" != "1" ]; then
+    echo "blocked: only the owner pushes to main" >&2
+    exit 1
+  fi
+  [ "${ALLOW_HISTORY_CHANGE:-}" = "1" ] && continue
+  if [ "$local_sha" = "$zero" ]; then
+    echo "blocked: deleting $remote_ref" >&2
+    exit 1
+  fi
+  if [ "$remote_sha" != "$zero" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+    echo "blocked: this push would rewrite or drop commits on $remote_ref" >&2
+    exit 1
+  fi
+done
+exit 0
