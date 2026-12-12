@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Design tokens: the single source of truth for brand colors. */
+@theme {
+  --color-brand-sky: #50caf1;
+  --color-brand-violet: #9e77ac;
+  --color-brand-moss: #41534e;
+  --color-brand-red: #da1030;
+  --color-brand-green: #71f76e;
+}

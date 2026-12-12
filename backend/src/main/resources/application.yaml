@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: msi
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/msi}
+    username: ${DB_USER:msi}
+    password: ${DB_PASSWORD:msi_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
