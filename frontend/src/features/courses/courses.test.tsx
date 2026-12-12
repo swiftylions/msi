@@ -21,8 +21,14 @@ const course = (status: string) => ({
 
 const answer = (body: unknown) => ({ status: 200, ok: true, json: async () => body })
 
+/** The category list has its own answer; every other request gets `body`. */
+const serve = (body: unknown) =>
+  vi.fn(async (url: string, init?: RequestInit) =>
+    init?.method === 'PUT' ? { status: 204, ok: true } : answer(url === '/api/categories' ? ['میکس'] : body),
+  )
+
 test('a course under review cannot be edited', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(course('PENDING'))))
+  vi.stubGlobal('fetch', serve(course('PENDING')))
   render(
     <MemoryRouter initialEntries={['/c/c1']}>
       <Routes><Route path="/c/:id" element={<CourseEditor />} /></Routes>
@@ -33,7 +39,7 @@ test('a course under review cannot be edited', async () => {
 })
 
 test('returning a course needs a reason', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([course('PENDING')])))
+  vi.stubGlobal('fetch', serve([course('PENDING')]))
   render(<ReviewQueue />, { wrapper: MemoryRouter })
   const reject = await screen.findByRole('button', { name: 'برگشت برای اصلاح' })
   expect((reject as HTMLButtonElement).disabled).toBe(true)
@@ -42,7 +48,7 @@ test('returning a course needs a reason', async () => {
 })
 
 test('a correction needs an explanation before publishing', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([course('PENDING')])))
+  vi.stubGlobal('fetch', serve([course('PENDING')]))
   render(<ReviewQueue />, { wrapper: MemoryRouter })
   fireEvent.click(await screen.findByRole('button', { name: 'اصلاح توسط ادمین' }))
   fireEvent.change(screen.getByLabelText('عنوان دوره'), { target: { value: 'میکس مقدماتی' } })
@@ -53,9 +59,7 @@ test('a correction needs an explanation before publishing', async () => {
 })
 
 test('a draft offers drag-and-drop upload and saves before the next step', async () => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
-    init?.method === 'PUT' ? { status: 204, ok: true } : answer(url === '/api/categories' ? ['میکس'] : course('DRAFT')),
-  )
+  const fetchMock = serve(course('DRAFT'))
   vi.stubGlobal('fetch', fetchMock)
   render(
     <MemoryRouter initialEntries={['/c/c1']}>
