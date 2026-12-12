@@ -11,6 +11,14 @@ spring:
       ddl-auto: validate
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+        # Set COOKIE_SECURE=true on any HTTPS deployment.
+        secure: ${COOKIE_SECURE:false}
 management:
   endpoints:
     web:
