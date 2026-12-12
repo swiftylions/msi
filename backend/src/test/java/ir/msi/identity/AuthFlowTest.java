@@ -2,6 +2,7 @@ package ir.msi.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ir.msi.identity.infrastructure.UserAccountRepository;
 import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
@@ -18,6 +20,9 @@ class AuthFlowTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private UserAccountRepository accounts;
 
     private final CookieManager cookies = new CookieManager();
     private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
@@ -31,6 +36,9 @@ class AuthFlowTest {
         assertThat(post("/api/auth/register", credentials("another-password")).statusCode()).isEqualTo(409);
         assertThat(post("/api/auth/login", credentials("wrong-password")).statusCode()).isEqualTo(401);
         assertThat(post("/api/auth/login", credentials("a-good-password")).statusCode()).isEqualTo(204);
+
+        String stored = "+98" + phone.substring(1);
+        assertThat(accounts.findByPhone(stored).orElseThrow().getId().version()).isEqualTo(7);
 
         HttpResponse<String> me = get("/api/auth/me");
         assertThat(me.statusCode()).isEqualTo(200);

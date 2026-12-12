@@ -8,12 +8,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Table(schema = "identity", name = "user_account")
 public class UserAccount {
 
     @Id
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
     @Column(nullable = false, unique = true, length = 16)
@@ -42,12 +44,15 @@ public class UserAccount {
     /** Public registration can only create an ordinary individual account. */
     public static UserAccount individual(String phone, String passwordHash) {
         UserAccount account = new UserAccount();
-        account.id = UUID.randomUUID();
         account.phone = phone;
         account.passwordHash = passwordHash;
         account.accountType = AccountType.INDIVIDUAL;
         account.createdAt = Instant.now();
         return account;
+    }
+
+    public UUID getId() {
+        return id;
     }
 
     public String getPhone() {

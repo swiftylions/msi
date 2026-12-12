@@ -9,6 +9,7 @@ Modular monolith. No Redis, Kubernetes or microservices without proven need.
 ## Rules
 - Modules (`ir.msi.<module>`) never query each other's tables; one schema per module, no cross-module foreign keys.
 - Controllers handle HTTP and input validation only; logic in application/domain; persistence behind repositories.
+- IDs are UUIDv7. File paths are built from IDs, never from phone, username or an uploaded file name.
 - Every schema change is a new Flyway migration. Never edit an applied one.
 - Money is BIGINT Rial (`_rial` suffix); UI shows Toman. Percentages in basis points. No FLOAT/DOUBLE.
 - Never hard-code a price, percentage, VAT or commission.
