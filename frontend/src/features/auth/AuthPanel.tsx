@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { fetchMe, type Me, post } from './api'
 
 const ERRORS: Record<number, string> = {
@@ -67,6 +68,9 @@ export function AuthPanel() {
         <p>
           وارد شدید: <bdi dir="ltr">{me.phone}</bdi>
         </p>
+        <Link className="underline" to="/account/profile">
+          پروفایل من
+        </Link>
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
           خروج
         </button>

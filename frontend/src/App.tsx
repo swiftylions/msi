@@ -1,12 +1,21 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthPanel } from './features/auth/AuthPanel'
 import { HealthStatus } from './features/health/HealthStatus'
+import { ProfileForm } from './features/profile/ProfileForm'
+import { PublicProfile } from './features/profile/PublicProfile'
 
 export function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4 text-center">
-      <h1 className="text-3xl font-bold text-brand-moss">مدرسه موسیقی ایران</h1>
-      <AuthPanel />
-      <HealthStatus />
-    </main>
+    <BrowserRouter>
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4 text-center">
+        <h1 className="text-3xl font-bold text-brand-moss">مدرسه موسیقی ایران</h1>
+        <Routes>
+          <Route path="/" element={<><AuthPanel /><HealthStatus /></>} />
+          <Route path="/account/profile" element={<ProfileForm />} />
+          <Route path="/:username" element={<PublicProfile />} />
+          <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   )
 }

@@ -3,12 +3,11 @@ package ir.msi.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ir.msi.identity.infrastructure.UserAccountRepository;
-import java.net.CookieManager;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,8 +23,7 @@ class AuthFlowTest {
     @Autowired
     private UserAccountRepository accounts;
 
-    private final CookieManager cookies = new CookieManager();
-    private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
+    private TestBrowser browser;
     private final String phone = "0912%07d".formatted(ThreadLocalRandom.current().nextInt(10_000_000));
 
     @Test
@@ -50,12 +48,12 @@ class AuthFlowTest {
 
     @Test
     void rejectsPostWithoutCsrfToken() throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(uri("/api/auth/register"))
+        HttpRequest request = HttpRequest.newBuilder(browser.uri("/api/auth/register"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(credentials("a-good-password")))
                 .build();
         // Anonymous requests rejected by CSRF are answered with 401.
-        assertThat(http.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isIn(401, 403);
+        assertThat(HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isIn(401, 403);
     }
 
     @Test
@@ -74,35 +72,20 @@ class AuthFlowTest {
         assertThat(post("/api/auth/login", credentials("wrong-password")).statusCode()).isEqualTo(429);
     }
 
-    private String credentials(String password) {
-        return "{\"phone\":\"%s\",\"password\":\"%s\"}".formatted(phone, password);
-    }
-
-    private URI uri(String path) {
-        return URI.create("http://127.0.0.1:" + port + path);
+    @BeforeEach
+    void openBrowser() {
+        browser = new TestBrowser(port);
     }
 
     private HttpResponse<String> get(String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofString());
+        return browser.get(path);
     }
 
     private HttpResponse<String> post(String path, String json) throws Exception {
-        if (csrfToken() == null) {
-            get("/api/auth/me");
-        }
-        HttpRequest request = HttpRequest.newBuilder(uri(path))
-                .header("Content-Type", "application/json")
-                .header("X-XSRF-TOKEN", csrfToken())
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-        return http.send(request, HttpResponse.BodyHandlers.ofString());
+        return browser.post(path, json);
     }
 
-    private String csrfToken() {
-        return cookies.getCookieStore().getCookies().stream()
-                .filter(c -> c.getName().equals("XSRF-TOKEN") && !c.getValue().isEmpty())
-                .map(c -> c.getValue())
-                .findFirst()
-                .orElse(null);
+    private String credentials(String password) {
+        return "{\"phone\":\"%s\",\"password\":\"%s\"}".formatted(phone, password);
     }
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { AuthPanel } from './AuthPanel'
 
@@ -31,7 +32,7 @@ async function fillAndSubmit(button: string) {
 
 test('registers, then logs in', async () => {
   const fetchMock = server({ '/api/auth/register': 201, '/api/auth/login': 204 })
-  render(<AuthPanel />)
+  render(<AuthPanel />, { wrapper: MemoryRouter })
   fireEvent.click(await screen.findByRole('button', { name: 'حساب ندارم، ثبت‌نام' }))
   await fillAndSubmit('ثبت‌نام')
   expect(await screen.findByText('+989123456789')).toBeDefined()
@@ -40,7 +41,7 @@ test('registers, then logs in', async () => {
 
 test('explains a wrong password', async () => {
   server({ '/api/auth/login': 401 })
-  render(<AuthPanel />)
+  render(<AuthPanel />, { wrapper: MemoryRouter })
   await fillAndSubmit('ورود')
   expect((await screen.findByRole('alert')).textContent).toBe('شماره تلفن یا رمز اشتباه است.')
 })
