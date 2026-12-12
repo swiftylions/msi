@@ -5,6 +5,7 @@ import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
+import { hashtag } from '../courses/TopicPicker'
 import type { PublicCourse } from './types'
 
 const FILTERS = [
@@ -64,7 +65,7 @@ export function Catalog() {
                 <Link className="underline" to={`/courses/${c.id}`}>{c.details.title}</Link>
               </h2>
               <p className="text-sm text-brand-violet">
-                {c.details.topic}، {TYPE_LABEL[c.details.type]}، {LEVEL_LABEL[c.details.level]}
+                {c.details.topics.map(hashtag).join(' ')}، {TYPE_LABEL[c.details.type]}، {LEVEL_LABEL[c.details.level]}
               </p>
               {c.instructor && <p className="text-sm">{c.instructor.displayName}</p>}
             </li>

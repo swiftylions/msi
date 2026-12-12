@@ -1,14 +1,21 @@
 package ir.msi.education.domain;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
@@ -25,8 +32,11 @@ public class Course {
     @Column(nullable = false, length = 120)
     private String title;
 
-    @Column(nullable = false, length = 60)
-    private String topic;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(schema = "education", name = "course_topic", joinColumns = @JoinColumn(name = "course_id"))
+    @Column(name = "name", nullable = false, length = 60)
+    @BatchSize(size = 100)
+    private Set<String> topics = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "course_type", nullable = false, length = 16)
@@ -61,7 +71,8 @@ public class Course {
 
     public void apply(CourseDetails details) {
         this.title = details.title();
-        this.topic = details.topic();
+        this.topics.clear();
+        this.topics.addAll(details.topics());
         this.type = details.type();
         this.level = details.level();
         this.description = details.description();
@@ -88,6 +99,6 @@ public class Course {
     }
 
     public CourseDetails details() {
-        return new CourseDetails(title, topic, type, level, description);
+        return new CourseDetails(title, topics.stream().sorted().toList(), type, level, description);
     }
 }

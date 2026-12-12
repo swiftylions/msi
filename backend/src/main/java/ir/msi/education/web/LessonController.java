@@ -5,8 +5,10 @@ import ir.msi.identity.AccountPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,9 @@ class LessonController {
     record NewLesson(@NotBlank @Size(max = 120) String title) {
     }
 
+    record Order(@NotNull @Size(max = 300) List<@NotNull UUID> lessonIds) {
+    }
+
     record Created(UUID id) {
     }
 
@@ -43,6 +48,20 @@ class LessonController {
     Created add(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @Valid @RequestBody NewLesson body) {
         return new Created(lessons.add(me.accountId(), courseId, body.title()));
+    }
+
+    @PutMapping("/api/courses/{courseId}/lessons/{lessonId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void rename(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @PathVariable UUID lessonId, @Valid @RequestBody NewLesson body) {
+        lessons.rename(me.accountId(), courseId, lessonId, body.title());
+    }
+
+    @PutMapping("/api/courses/{courseId}/lesson-order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reorder(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @Valid @RequestBody Order body) {
+        lessons.reorder(me.accountId(), courseId, body.lessonIds());
     }
 
     @DeleteMapping("/api/courses/{courseId}/lessons/{lessonId}")

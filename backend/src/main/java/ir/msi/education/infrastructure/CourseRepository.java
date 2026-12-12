@@ -28,7 +28,9 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     @Query("""
             select c from Course c
             where c.id in :ids and c.type in :types and c.level in :levels
-              and (lower(c.title) like :pattern escape '!' or lower(c.topic) like :pattern escape '!')
+              and (lower(c.title) like :pattern escape '!'
+                   or exists (select 1 from Course x join x.topics t
+                              where x = c and lower(t) like :pattern escape '!'))
             order by c.createdAt desc, c.id desc""")
     Slice<Course> search(Collection<UUID> ids, Collection<CourseType> types, Collection<CourseLevel> levels,
             String pattern, Pageable page);

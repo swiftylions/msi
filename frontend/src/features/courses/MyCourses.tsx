@@ -2,14 +2,13 @@ import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
-import { BUTTON } from '../../shared/styles'
+import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
-import { CourseFields, EMPTY_COURSE } from './CourseFields'
 import { type CourseState, STATUS_LABEL } from './types'
 
 export function MyCourses() {
   const { data, status } = useLoad<CourseState[]>('/api/my-courses')
-  const [course, setCourse] = useState(EMPTY_COURSE)
+  const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
@@ -19,8 +18,10 @@ export function MyCourses() {
     setBusy(true)
     setError('')
     try {
-      const res = await send('POST', '/api/courses', course)
-      if (res.status !== 201) return setError('دوره ساخته نشد. مقدارها را بررسی کنید.')
+      const res = await send('POST', '/api/courses', {
+        title, topics: [], type: 'SHORT', level: 'BEGINNER', description: '',
+      })
+      if (res.status !== 201) return setError('دوره ساخته نشد.')
       const { id } = await res.json()
       navigate(`/account/courses/uploaded/${id}`)
     } catch {
@@ -47,9 +48,12 @@ export function MyCourses() {
       </ul>
       <form onSubmit={create} className="flex flex-col gap-3">
         <h3 className="font-bold">دوره‌ی جدید</h3>
-        <CourseFields value={course} onChange={setCourse} />
+        <label>
+          عنوان دوره
+          <input className={INPUT} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+        </label>
         {error && <p role="alert" className="text-brand-red">{error}</p>}
-        <button type="submit" className={BUTTON} disabled={busy}>ساخت پیش‌نویس</button>
+        <button type="submit" className={BUTTON} disabled={busy}>شروع ساخت دوره</button>
       </form>
       <Link className="underline" to="/">صفحه‌ی اصلی</Link>
     </section>

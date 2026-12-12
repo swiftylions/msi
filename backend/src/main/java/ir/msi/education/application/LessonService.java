@@ -12,8 +12,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -60,6 +64,28 @@ public class LessonService {
             }
             int position = existing.isEmpty() ? 1 : existing.getLast().getPosition() + 1;
             return lessons.save(new Lesson(courseId, PersianText.normalize(title.strip()), position)).getId();
+        });
+    }
+
+    public void rename(UUID ownerId, UUID courseId, UUID lessonId, String title) {
+        transaction.executeWithoutResult(status -> {
+            changeable(ownerId, courseId);
+            lesson(courseId, lessonId).rename(PersianText.normalize(title.strip()));
+        });
+    }
+
+    /** @param order every lesson of the course, once each, in the new order */
+    public void reorder(UUID ownerId, UUID courseId, List<UUID> order) {
+        transaction.executeWithoutResult(status -> {
+            changeable(ownerId, courseId);
+            Map<UUID, Lesson> byId = lessons.findByCourseIdOrderByPosition(courseId).stream()
+                    .collect(Collectors.toMap(Lesson::getId, Function.identity()));
+            if (order.size() != byId.size() || !byId.keySet().equals(new HashSet<>(order))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "order must list every lesson");
+            }
+            for (int i = 0; i < order.size(); i++) {
+                byId.get(order.get(i)).moveTo(i + 1);
+            }
         });
     }
 

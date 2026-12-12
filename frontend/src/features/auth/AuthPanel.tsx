@@ -79,6 +79,11 @@ export function AuthPanel() {
             بررسی دوره‌ها
           </Link>
         )}
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/pricing-mock">
+            ماکت قیمت
+          </Link>
+        )}
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
           خروج
         </button>

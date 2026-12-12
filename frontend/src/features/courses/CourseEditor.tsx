@@ -1,24 +1,30 @@
-import { type FormEvent, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
-import { CourseFields } from './CourseFields'
+import { PriceRangeStep } from '../pricing/PriceRangeStep'
+import { AboutFields, BasicFields } from './CourseFields'
 import { LessonManager } from './LessonManager'
+import { hashtag } from './TopicPicker'
 import {
   type CourseDetails,
   type CourseState,
   FIELD_LABEL,
+  LEVEL_LABEL,
   STATUS_LABEL,
+  TYPE_LABEL,
   valueLabel,
 } from './types'
+
+const STEPS = ['اطلاعات پایه', 'توضیحات', 'درس‌ها', 'قیمت', 'بازبینی و ارسال']
 
 export function CourseEditor() {
   const { id = '' } = useParams()
   const { data, status, reload } = useLoad<CourseState>(`/api/my-courses/${encodeURIComponent(id)}`)
   if (!data) return <LoadState status={status} />
-  return <Editor key={data.id} course={data} reload={reload} />
+  return <Wizard key={data.id} course={data} reload={reload} />
 }
 
 function Corrections({ changes }: { changes: CourseState['corrections'] }) {
@@ -36,23 +42,33 @@ function Corrections({ changes }: { changes: CourseState['corrections'] }) {
   )
 }
 
-function Editor({ course, reload }: { course: CourseState; reload: () => void }) {
+/** One step per screen. Leaving a step saves what was typed. */
+function Wizard({ course, reload }: { course: CourseState; reload: () => void }) {
   const [details, setDetails] = useState<CourseDetails>(course.details)
+  const [saved, setSaved] = useState(() => JSON.stringify(course.details))
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const step = Math.min(Math.max(Number(params.get('step')) || 1, 1), STEPS.length)
   const editable = course.status === 'DRAFT' || course.status === 'REJECTED'
 
-  async function run(submitAfterSave: boolean) {
+  async function save() {
+    const current = JSON.stringify(details)
+    if (!editable || current === saved) return true
+    const res = await send('PUT', `/api/courses/${course.id}`, details)
+    if (res.status !== 204) {
+      setMessage('ذخیره نشد. عنوان دوره نباید خالی باشد.')
+      return false
+    }
+    setSaved(current)
+    return true
+  }
+
+  async function run(action: () => Promise<void>) {
     setBusy(true)
     setMessage('')
     try {
-      const saved = await send('PUT', `/api/courses/${course.id}`, details)
-      if (saved.status !== 204) return setMessage('ذخیره نشد. مقدارها را بررسی کنید.')
-      if (!submitAfterSave) return setMessage('ذخیره شد.')
-      const res = await send('POST', `/api/my-courses/${course.id}/submit`)
-      if (res.status === 422) return setMessage('برای ارسال، توضیحات و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
-      if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
-      reload()
+      await action()
     } catch {
       setMessage('خطایی رخ داد. دوباره امتحان کنید.')
     } finally {
@@ -60,13 +76,27 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
     }
   }
 
-  const save = (event: FormEvent) => {
-    event.preventDefault()
-    return run(false)
-  }
+  const goTo = (target: number) =>
+    run(async () => {
+      if (await save()) setParams({ step: String(target) })
+    })
+
+  const submit = () =>
+    run(async () => {
+      if (!(await save())) return
+      const res = await send('POST', `/api/my-courses/${course.id}/submit`)
+      if (res.status === 422) {
+        return setMessage('برای ارسال، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
+      }
+      if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
+      reload()
+    })
+
+  // Every step stays mounted, so an upload keeps its progress while you move around.
+  const panel = (n: number) => ({ hidden: step !== n, className: step === n ? 'flex flex-col gap-3' : 'hidden' })
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 text-right">
+    <div className="flex w-full max-w-2xl flex-col gap-4 text-right">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong></p>
       {course.reviewNote && (
         <p role="note" className="rounded-lg bg-brand-sky/20 p-3">
@@ -75,21 +105,62 @@ function Editor({ course, reload }: { course: CourseState; reload: () => void })
         </p>
       )}
       {course.corrections.length > 0 && <Corrections changes={course.corrections} />}
-      <form id="course-form" onSubmit={save}>
+
+      <nav aria-label="مراحل">
+        <ol className="flex flex-wrap gap-2">
+          {STEPS.map((label, i) => (
+            <li key={label}>
+              <button type="button" disabled={busy} aria-current={step === i + 1 ? 'step' : undefined}
+                className="rounded-full border border-brand-moss/30 px-3 py-1 aria-[current=step]:bg-brand-moss aria-[current=step]:text-white"
+                onClick={() => goTo(i + 1)}>
+                {(i + 1).toLocaleString('fa')}. {label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <section {...panel(1)}>
         <fieldset disabled={!editable} className="flex flex-col gap-3">
-          <CourseFields value={details} onChange={setDetails} />
+          <BasicFields value={details} onChange={setDetails} />
         </fieldset>
-      </form>
-      <LessonManager courseId={course.id} lessons={course.lessons} editable={editable} reload={reload} />
-      {message && <p role="status">{message}</p>}
-      {editable && (
-        <div className="flex gap-2">
-          <button type="submit" form="course-form" className={BUTTON} disabled={busy}>ذخیره</button>
-          <button type="button" className={BUTTON} disabled={busy} onClick={() => run(true)}>
-            ارسال برای بررسی
-          </button>
-        </div>
-      )}
+      </section>
+      <section {...panel(2)}>
+        <fieldset disabled={!editable} className="flex flex-col gap-3">
+          <AboutFields value={details} onChange={setDetails} />
+        </fieldset>
+      </section>
+      <section {...panel(3)}>
+        <LessonManager courseId={course.id} lessons={course.lessons} editable={editable} reload={reload} />
+      </section>
+      <section {...panel(4)}>
+        <PriceRangeStep />
+      </section>
+      <section {...panel(5)}>
+        <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">
+          <dt className="font-bold">{details.title}</dt>
+          <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}</dd>
+          <dd>{details.topics.map(hashtag).join(' ') || 'بدون دسته‌بندی'}</dd>
+          <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>
+          <dd>
+            {course.lessons.length.toLocaleString('fa')} درس،{' '}
+            {course.lessons.filter((l) => l.videoName).length.toLocaleString('fa')} ویدیو
+          </dd>
+        </dl>
+        {editable && (
+          <button type="button" className={BUTTON} disabled={busy} onClick={submit}>ارسال برای بررسی</button>
+        )}
+      </section>
+
+      {message && <p role="alert" className="text-brand-red">{message}</p>}
+      <div className="flex justify-between">
+        <button type="button" className={BUTTON} disabled={busy || step === 1} onClick={() => goTo(step - 1)}>
+          قبلی
+        </button>
+        <button type="button" className={BUTTON} disabled={busy || step === STEPS.length} onClick={() => goTo(step + 1)}>
+          {editable ? 'ذخیره و بعدی' : 'بعدی'}
+        </button>
+      </div>
       <Link className="underline" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
     </div>
   )

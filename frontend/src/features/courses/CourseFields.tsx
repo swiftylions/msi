@@ -1,33 +1,45 @@
 import { INPUT } from '../../shared/styles'
+import { TopicPicker } from './TopicPicker'
 import { type CourseDetails, LEVEL_LABEL, TYPE_LABEL } from './types'
 
-export const EMPTY_COURSE: CourseDetails = {
-  title: '',
-  topic: '',
-  type: 'SHORT',
-  level: 'BEGINNER',
-  description: '',
-}
+type Props = { value: CourseDetails; onChange: (value: CourseDetails) => void }
 
-export function CourseFields({ value, onChange }: {
-  value: CourseDetails
-  onChange: (value: CourseDetails) => void
-}) {
-  const field = (name: keyof CourseDetails) => ({
-    className: INPUT,
-    value: value[name],
-    onChange: (e: { target: { value: string } }) => onChange({ ...value, [name]: e.target.value }),
-  })
-  const options = (labels: Record<string, string>) =>
-    Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)
+const options = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)
 
+const binder = ({ value, onChange }: Props) => (name: 'title' | 'type' | 'level' | 'description') => ({
+  className: INPUT,
+  value: value[name],
+  onChange: (e: { target: { value: string } }) => onChange({ ...value, [name]: e.target.value }),
+})
+
+export function BasicFields(props: Props) {
+  const field = binder(props)
   return (
     <>
       <label>عنوان دوره<input required maxLength={120} {...field('title')} /></label>
-      <label>موضوع<input required maxLength={60} {...field('topic')} /></label>
       <label>نوع دوره<select {...field('type')}>{options(TYPE_LABEL)}</select></label>
       <label>سطح<select {...field('level')}>{options(LEVEL_LABEL)}</select></label>
-      <label>توضیحات<textarea rows={6} maxLength={5000} {...field('description')} /></label>
+    </>
+  )
+}
+
+export function AboutFields(props: Props) {
+  const field = binder(props)
+  return (
+    <>
+      <label>توضیحات<textarea rows={8} maxLength={5000} {...field('description')} /></label>
+      <TopicPicker value={props.value.topics} onChange={(topics) => props.onChange({ ...props.value, topics })} />
+    </>
+  )
+}
+
+/** Everything on one screen, for the reviewer's corrections. */
+export function CourseFields(props: Props) {
+  return (
+    <>
+      <BasicFields {...props} />
+      <AboutFields {...props} />
     </>
   )
 }

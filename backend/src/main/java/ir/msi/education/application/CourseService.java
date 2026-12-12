@@ -26,12 +26,15 @@ public class CourseService {
     static final int PAGE_SIZE = 24;
 
     private final CourseRepository courses;
+    private final Categories categories;
 
-    CourseService(CourseRepository courses) {
+    CourseService(CourseRepository courses, Categories categories) {
         this.courses = courses;
+        this.categories = categories;
     }
 
     public UUID create(UUID ownerId, CourseDetails details) {
+        categories.require(details.topics());
         return courses.save(new Course(ownerId, details)).getId();
     }
 
@@ -40,11 +43,13 @@ public class CourseService {
         if (!course.isEditable()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "course is locked");
         }
+        categories.require(details.topics());
         course.apply(details);
     }
 
     /** For the reviewer: changes a course that is locked for review. */
     public void correct(UUID courseId, CourseDetails details) {
+        categories.require(details.topics());
         get(courseId).apply(details);
     }
 

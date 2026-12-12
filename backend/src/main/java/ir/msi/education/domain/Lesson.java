@@ -42,6 +42,14 @@ public class Lesson {
         this.position = position;
     }
 
+    public void rename(String title) {
+        this.title = title;
+    }
+
+    public void moveTo(int position) {
+        this.position = position;
+    }
+
     public void attachVideo(String key, String name, long bytes) {
         this.videoKey = key;
         this.videoName = name;

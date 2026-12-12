@@ -6,6 +6,7 @@ import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { CourseFields } from '../courses/CourseFields'
 import { LessonList } from '../courses/LessonList'
+import { hashtag } from '../courses/TopicPicker'
 import { type CourseDetails, type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 
 export function ReviewQueue() {
@@ -28,7 +29,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   const [busy, setBusy] = useState(false)
   const [edited, setEdited] = useState<CourseDetails>()
   const changed = edited !== undefined && JSON.stringify(edited) !== JSON.stringify(course.details)
-  const { title, topic, type, level, description } = course.details
+  const { title, topics, type, level, description } = course.details
 
   async function decide(action: 'approve' | 'reject') {
     setBusy(true)
@@ -49,7 +50,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-3 break-words">
       <h3 className="font-bold">{title}</h3>
-      <p className="text-sm text-brand-violet">{topic}، {TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
+      <p className="text-sm text-brand-violet">{topics.map(hashtag).join(' ')}، {TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
       <p className="whitespace-pre-line">{description}</p>
       <LessonList lessons={course.lessons} />
       <button type="button" className="self-start underline"

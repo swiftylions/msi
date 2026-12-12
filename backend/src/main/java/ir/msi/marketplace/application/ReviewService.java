@@ -64,6 +64,9 @@ public class ReviewService {
         if (course.details().description().isBlank()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "description required");
         }
+        if (course.details().topics().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "category required");
+        }
         var content = lessons.of(courseId);
         if (content.isEmpty() || content.stream().anyMatch(l -> l.videoName() == null)) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "every lesson needs a video");
@@ -97,7 +100,8 @@ public class ReviewService {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "description required");
             }
             record(courseId, reviewerId, "title", current.title(), corrected.title());
-            record(courseId, reviewerId, "topic", current.topic(), corrected.topic());
+            record(courseId, reviewerId, "topics", String.join("، ", current.topics()),
+                    String.join("، ", corrected.topics()));
             record(courseId, reviewerId, "type", current.type().name(), corrected.type().name());
             record(courseId, reviewerId, "level", current.level().name(), corrected.level().name());
             record(courseId, reviewerId, "description", current.description(), corrected.description());

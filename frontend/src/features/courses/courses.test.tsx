@@ -16,7 +16,7 @@ const course = (status: string) => ({
   reviewNote: null,
   corrections: [],
   lessons: [{ id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null }],
-  details: { title: 'میکس', topic: 'mix', type: 'SHORT', level: 'BEGINNER', description: 'متن' },
+  details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', description: 'متن' },
 })
 
 const answer = (body: unknown) => ({ status: 200, ok: true, json: async () => body })
@@ -29,7 +29,7 @@ test('a course under review cannot be edited', async () => {
     </MemoryRouter>,
   )
   expect(await screen.findByText('در انتظار بررسی')).toBeDefined()
-  expect(screen.queryByRole('button', { name: 'ذخیره' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'ارسال برای بررسی' })).toBeNull()
 })
 
 test('returning a course needs a reason', async () => {
@@ -52,12 +52,20 @@ test('a correction needs an explanation before publishing', async () => {
   expect(publish.disabled).toBe(false)
 })
 
-test('only an editable course offers upload', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(course('DRAFT'))))
+test('a draft offers drag-and-drop upload and saves before the next step', async () => {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+    init?.method === 'PUT' ? { status: 204, ok: true } : answer(url === '/api/categories' ? ['میکس'] : course('DRAFT')),
+  )
+  vi.stubGlobal('fetch', fetchMock)
   render(
     <MemoryRouter initialEntries={['/c/c1']}>
       <Routes><Route path="/c/:id" element={<CourseEditor />} /></Routes>
     </MemoryRouter>,
   )
-  expect(await screen.findByLabelText('انتخاب ویدیو (MP4)')).toBeDefined()
+  expect(await screen.findByText(/بکشید و رها کنید/)).toBeDefined()
+  fireEvent.change(screen.getByLabelText('عنوان دوره'), { target: { value: 'میکس پیشرفته' } })
+  fireEvent.click(screen.getByRole('button', { name: 'ذخیره و بعدی' }))
+  await vi.waitFor(() =>
+    expect(fetchMock).toHaveBeenCalledWith('/api/courses/c1', expect.objectContaining({ method: 'PUT' })),
+  )
 })

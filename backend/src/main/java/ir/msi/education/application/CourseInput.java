@@ -7,9 +7,10 @@ import ir.msi.education.domain.PersianText;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /** Validated course fields, shared by the owner's editor and the reviewer's corrections. */
-public record CourseInput(@NotBlank @Size(max = 120) String title, @NotBlank @Size(max = 60) String topic,
+public record CourseInput(@NotBlank @Size(max = 120) String title, @NotNull @Size(max = 5) List<@NotBlank String> topics,
         @NotNull CourseType type, @NotNull CourseLevel level, @NotNull @Size(max = 5000) String description) {
 
     private static String clean(String text) {
@@ -17,6 +18,6 @@ public record CourseInput(@NotBlank @Size(max = 120) String title, @NotBlank @Si
     }
 
     public CourseDetails toDetails() {
-        return new CourseDetails(clean(title), clean(topic), type, level, clean(description));
+        return new CourseDetails(clean(title), topics.stream().distinct().sorted().toList(), type, level, clean(description));
     }
 }

@@ -1,6 +1,6 @@
 export type CourseDetails = {
   title: string
-  topic: string
+  topics: string[]
   type: 'SHORT' | 'COMPREHENSIVE' | 'PROFESSIONAL'
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
   description: string
@@ -32,7 +32,7 @@ export const TYPE_LABEL = { SHORT: 'کوتاه', COMPREHENSIVE: 'جامع', PROF
 export const LEVEL_LABEL = { BEGINNER: 'مقدماتی', INTERMEDIATE: 'متوسط', ADVANCED: 'پیشرفته' }
 export const FIELD_LABEL = {
   title: 'عنوان',
-  topic: 'موضوع',
+  topics: 'دسته‌بندی',
   type: 'نوع دوره',
   level: 'سطح',
   description: 'توضیحات',

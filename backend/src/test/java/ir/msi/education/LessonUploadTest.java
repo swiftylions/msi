@@ -76,8 +76,32 @@ class LessonUploadTest {
         assertThat(Files.exists(Path.of("target/test-storage", key))).isFalse();
     }
 
+    @Test
+    void lessonsCanBeRenamedAndReordered() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        String course = create(teacher);
+        String first = teacher.addLesson(course);
+        String second = teacher.addLesson(course);
+        String base = "/api/courses/" + course;
+
+        assertThat(teacher.put(base + "/lessons/" + second, "{\"title\":\"Renamed\"}").statusCode())
+                .isEqualTo(204);
+        String order = "{\"lessonIds\":[\"%s\",\"%s\"]}".formatted(second, first);
+        assertThat(teacher.put(base + "/lesson-order", order).statusCode()).isEqualTo(204);
+        String body = teacher.get("/api/my-courses/" + course).body();
+        assertThat(body.indexOf(second)).isLessThan(body.indexOf(first));
+        assertThat(body).contains("Renamed");
+
+        String incomplete = "{\"lessonIds\":[\"%s\"]}".formatted(first);
+        assertThat(teacher.put(base + "/lesson-order", incomplete).statusCode()).isEqualTo(400);
+        assertThat(signedIn(null).put(base + "/lesson-order", order).statusCode()).isEqualTo(404);
+        String unknown = "{\"title\":\"x\",\"topics\":[\"nope\"],\"type\":\"SHORT\","
+                + "\"level\":\"BEGINNER\",\"description\":\"\"}";
+        assertThat(teacher.put(base, unknown).statusCode()).isEqualTo(400);
+    }
+
     private static String create(TestBrowser browser) throws Exception {
-        var response = browser.post("/api/courses", "{\"title\":\"Upload\",\"topic\":\"mix\","
+        var response = browser.post("/api/courses", "{\"title\":\"Upload\",\"topics\":[\"میکس\"],"
                 + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"description\":\"text\"}");
         assertThat(response.statusCode()).isEqualTo(201);
         return response.body().split("\"")[3];
