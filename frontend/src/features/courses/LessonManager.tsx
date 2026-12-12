@@ -86,14 +86,15 @@ export function LessonManager({ courseId, lessons, editable, reload }: {
   return (
     <div className="flex flex-col gap-3">
       <label
-        className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-brand-sky p-6 text-center"
+        className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-brand-sky p-6 text-center focus-within:ring-2 focus-within:ring-brand-violet"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
           if (!busy) addFiles([...e.dataTransfer.files])
         }}>
         ویدیوها را اینجا بکشید و رها کنید، یا انتخاب کنید (MP4)
-        <input type="file" accept="video/mp4" multiple disabled={busy}
+        <span className="rounded-lg bg-brand-moss px-4 py-2 text-white" aria-hidden="true">انتخاب فایل‌ها</span>
+        <input type="file" accept="video/mp4" multiple disabled={busy} className="sr-only"
           onChange={(e) => {
             const files = [...(e.target.files ?? [])]
             e.target.value = ''
