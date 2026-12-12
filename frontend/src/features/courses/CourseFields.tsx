@@ -1,6 +1,6 @@
 import { INPUT } from '../../shared/styles'
 import { TopicPicker } from './TopicPicker'
-import { type CourseDetails, LEVEL_LABEL, TYPE_LABEL } from './types'
+import { type CourseDetails, LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from './types'
 
 type Props = { value: CourseDetails; onChange: (value: CourseDetails) => void }
 
@@ -20,6 +20,14 @@ export function BasicFields(props: Props) {
       <label>عنوان دوره<input required maxLength={120} {...field('title')} /></label>
       <label>نوع دوره<select {...field('type')}>{options(TYPE_LABEL)}</select></label>
       <label>سطح<select {...field('level')}>{options(LEVEL_LABEL)}</select></label>
+      <label>
+        رده‌ی دوره (پیشنهاد شما؛ ادمین نهایی می‌کند)
+        <select className={INPUT} value={props.value.tier ?? ''}
+          onChange={(e) => props.onChange({ ...props.value, tier: (e.target.value || null) as CourseDetails['tier'] })}>
+          <option value="">انتخاب کنید</option>
+          {options(TIER_LABEL)}
+        </select>
+      </label>
     </>
   )
 }

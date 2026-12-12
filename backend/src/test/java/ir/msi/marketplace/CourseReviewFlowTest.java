@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class CourseReviewFlowTest {
 
     private static final String COURSE = """
-            {"title":"Mixing basics","topics":["مسترینگ"],"type":"SHORT","level":"BEGINNER","description":"%s"}""";
+            {"title":"Mixing basics","topics":["مسترینگ"],"type":"SHORT","level":"BEGINNER","tier":"GOLD","description":"%s"}""";
 
     @LocalServerPort
     private int port;
@@ -41,8 +41,9 @@ class CourseReviewFlowTest {
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(409);
         assertThat(admin.get("/api/admin/reviews").body()).contains(id);
 
-        assertThat(admin.post(decision(id, "reject"), "{\"note\":\"add detail\"}").statusCode()).isEqualTo(204);
-        assertThat(teacher.get("/api/my-courses/" + id).body()).contains("REJECTED", "add detail");
+        assertThat(admin.post(decision(id, "request-changes"), "{\"note\":\"add detail\"}").statusCode())
+                .isEqualTo(204);
+        assertThat(teacher.get("/api/my-courses/" + id).body()).contains("NEEDS_CHANGES", "add detail");
         assertThat(teacher.put("/api/courses/" + id, COURSE.formatted("second")).statusCode()).isEqualTo(204);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
 
@@ -68,6 +69,43 @@ class CourseReviewFlowTest {
         assertThat(teacher.get("/api/admin/reviews").statusCode()).isEqualTo(403);
         assertThat(teacher.post(decision(id, "approve"), "").statusCode()).isEqualTo(403);
         assertThat(new TestBrowser(port).get("/api/admin/reviews").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void rejectionIsFinal() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        String id = create(teacher, "text");
+        teacher.addLesson(id);
+        assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
+
+        assertThat(signedIn("ADMIN").post(decision(id, "reject"), "{\"note\":\"not ours\"}").statusCode())
+                .isEqualTo(204);
+        assertThat(teacher.get("/api/my-courses/" + id).body()).contains("REJECTED", "not ours");
+        assertThat(teacher.put("/api/courses/" + id, COURSE.formatted("again")).statusCode()).isEqualTo(409);
+        assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(409);
+    }
+
+    @Test
+    void nobodyReviewsTheirOwnCourse() throws Exception {
+        TestBrowser admin = signedIn("OWNER");
+        String id = create(admin, "text");
+        admin.addLesson(id);
+        assertThat(admin.post(submit(id), "").statusCode()).isEqualTo(204);
+
+        assertThat(admin.post(decision(id, "approve"), "").statusCode()).isEqualTo(403);
+        assertThat(admin.post(decision(id, "request-changes"), "{\"note\":\"x\"}").statusCode()).isEqualTo(403);
+        assertThat(admin.post(decision(id, "reject"), "{\"note\":\"x\"}").statusCode()).isEqualTo(403);
+        assertThat(admin.get("/api/my-courses/" + id).body()).contains("PENDING");
+    }
+
+    @Test
+    void tierIsRequiredToSubmit() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        var response = teacher.post("/api/courses", COURSE.formatted("text").replace("\"tier\":\"GOLD\",", ""));
+        var matcher = Pattern.compile("\"id\":\"([^\"]+)\"").matcher(response.body());
+        assertThat(matcher.find()).isTrue();
+        teacher.addLesson(matcher.group(1));
+        assertThat(teacher.post(submit(matcher.group(1)), "").statusCode()).isEqualTo(422);
     }
 
     @Test

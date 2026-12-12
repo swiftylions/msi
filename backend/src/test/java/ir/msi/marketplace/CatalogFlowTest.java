@@ -55,7 +55,7 @@ class CatalogFlowTest {
 
     private static String create(TestBrowser browser, String title) throws Exception {
         var response = browser.post("/api/courses", ("{\"title\":\"%s\",\"topics\":[\"مسترینگ\"],\"type\":\"SHORT\","
-                + "\"level\":\"BEGINNER\",\"description\":\"text\"}").formatted(title));
+                + "\"level\":\"BEGINNER\",\"tier\":\"GOLD\",\"description\":\"text\"}").formatted(title));
         var matcher = Pattern.compile("\"id\":\"([^\"]+)\"").matcher(response.body());
         assertThat(matcher.find()).isTrue();
         return matcher.group(1);

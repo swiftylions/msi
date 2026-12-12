@@ -49,12 +49,16 @@ public class CourseListing {
     }
 
     public void resubmit() {
-        require(ListingStatus.REJECTED);
+        require(ListingStatus.NEEDS_CHANGES);
         pending();
     }
 
     public void approve(UUID reviewer, String note) {
         decide(ListingStatus.PUBLISHED, reviewer, note);
+    }
+
+    public void requestChanges(UUID reviewer, String note) {
+        decide(ListingStatus.NEEDS_CHANGES, reviewer, note);
     }
 
     public void reject(UUID reviewer, String note) {

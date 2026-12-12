@@ -14,6 +14,7 @@ import {
   FIELD_LABEL,
   LEVEL_LABEL,
   STATUS_LABEL,
+  tierSuffix,
   TYPE_LABEL,
   valueLabel,
 } from './types'
@@ -50,7 +51,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
   const [busy, setBusy] = useState(false)
   const [params, setParams] = useSearchParams()
   const step = Math.min(Math.max(Number(params.get('step')) || 1, 1), STEPS.length)
-  const editable = course.status === 'DRAFT' || course.status === 'REJECTED'
+  const editable = course.status === 'DRAFT' || course.status === 'NEEDS_CHANGES'
 
   async function save() {
     const current = JSON.stringify(details)
@@ -86,7 +87,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       if (!(await save())) return
       const res = await send('POST', `/api/my-courses/${course.id}/submit`)
       if (res.status === 422) {
-        return setMessage('برای ارسال، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
+        return setMessage('برای ارسال، رده، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
       }
       if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
       reload()
@@ -139,7 +140,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       <section {...panel(5)}>
         <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">
           <dt className="font-bold">{details.title}</dt>
-          <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}</dd>
+          <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}{tierSuffix(details.tier)}</dd>
           <dd>{details.topics.length > 0 ? <TopicList names={details.topics} /> : 'بدون دسته‌بندی'}</dd>
           <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>
           <dd>

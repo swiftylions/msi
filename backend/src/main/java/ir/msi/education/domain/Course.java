@@ -46,6 +46,10 @@ public class Course {
     @Column(nullable = false, length = 16)
     private CourseLevel level;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private CourseTier tier;
+
     @Column(nullable = false, length = 5000)
     private String description;
 
@@ -75,6 +79,7 @@ public class Course {
         this.topics.addAll(details.topics());
         this.type = details.type();
         this.level = details.level();
+        this.tier = details.tier();
         this.description = details.description();
     }
 
@@ -99,6 +104,6 @@ public class Course {
     }
 
     public CourseDetails details() {
-        return new CourseDetails(title, topics.stream().sorted().toList(), type, level, description);
+        return new CourseDetails(title, topics.stream().sorted().toList(), type, level, tier, description);
     }
 }

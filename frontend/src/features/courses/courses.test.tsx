@@ -16,7 +16,7 @@ const course = (status: string) => ({
   reviewNote: null,
   corrections: [],
   lessons: [{ id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null }],
-  details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', description: 'متن' },
+  details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', tier: null, description: 'متن' },
 })
 
 const answer = (body: unknown) => ({ status: 200, ok: true, json: async () => body })

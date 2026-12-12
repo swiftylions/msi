@@ -3,6 +3,7 @@ export type CourseDetails = {
   topics: string[]
   type: 'SHORT' | 'COMPREHENSIVE' | 'PROFESSIONAL'
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
+  tier: 'SILVER' | 'GOLD' | 'DIAMOND' | null
   description: string
 }
 
@@ -17,7 +18,7 @@ export type CourseState = {
   lessons: Lesson[]
   id: string
   details: CourseDetails
-  status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED'
+  status: 'DRAFT' | 'PENDING' | 'NEEDS_CHANGES' | 'PUBLISHED' | 'REJECTED'
   reviewNote: string | null
   corrections: { field: keyof CourseDetails; before: string; after: string }[]
 }
@@ -26,17 +27,22 @@ export const STATUS_LABEL = {
   DRAFT: 'پیش‌نویس',
   PENDING: 'در انتظار بررسی',
   PUBLISHED: 'منتشرشده',
-  REJECTED: 'نیاز به اصلاح',
+  NEEDS_CHANGES: 'نیاز به اصلاح',
+  REJECTED: 'رد شده',
 }
 export const TYPE_LABEL = { SHORT: 'کوتاه', COMPREHENSIVE: 'جامع', PROFESSIONAL: 'تخصصی' }
 export const LEVEL_LABEL = { BEGINNER: 'مقدماتی', INTERMEDIATE: 'متوسط', ADVANCED: 'پیشرفته' }
+export const TIER_LABEL = { SILVER: 'نقره‌ای', GOLD: 'طلایی', DIAMOND: 'الماس' }
 export const FIELD_LABEL = {
   title: 'عنوان',
   topics: 'دسته‌بندی',
   type: 'نوع دوره',
   level: 'سطح',
+  tier: 'رده',
   description: 'توضیحات',
 }
+/** «، رده‌ی طلایی», or nothing for a course without a tier. */
+export const tierSuffix = (tier: CourseDetails['tier']) => (tier ? `، رده‌ی ${TIER_LABEL[tier]}` : '')
 /** Turns stored values such as SHORT into their Persian labels. */
 export const valueLabel = (value: string) =>
-  ({ ...TYPE_LABEL, ...LEVEL_LABEL } as Record<string, string>)[value] ?? value
+  ({ ...TYPE_LABEL, ...LEVEL_LABEL, ...TIER_LABEL } as Record<string, string>)[value] ?? (value || '—')

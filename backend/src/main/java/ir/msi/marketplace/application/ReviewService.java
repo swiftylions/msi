@@ -64,6 +64,9 @@ public class ReviewService {
         if (course.details().description().isBlank()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "description required");
         }
+        if (course.details().tier() == null) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "tier required");
+        }
         if (course.details().topics().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "category required");
         }
@@ -90,8 +93,11 @@ public class ReviewService {
      * @param note explanation for the owner; required when anything changes
      */
     public void approve(UUID reviewerId, UUID courseId, CourseDetails corrected, String note) {
-        CourseListing listing = pendingListing(courseId);
+        CourseListing listing = reviewable(reviewerId, courseId);
         CourseDetails current = courses.get(courseId).details();
+        if ((corrected == null ? current : corrected).tier() == null) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "tier required");
+        }
         if (corrected != null && !corrected.equals(current)) {
             if (note == null) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "explain the corrections");
@@ -104,6 +110,7 @@ public class ReviewService {
                     String.join("، ", corrected.topics()));
             record(courseId, reviewerId, "type", current.type().name(), corrected.type().name());
             record(courseId, reviewerId, "level", current.level().name(), corrected.level().name());
+            record(courseId, reviewerId, "tier", name(current.tier()), name(corrected.tier()));
             record(courseId, reviewerId, "description", current.description(), corrected.description());
             courses.correct(courseId, corrected);
         }
@@ -116,18 +123,31 @@ public class ReviewService {
         }
     }
 
-    public void reject(UUID reviewerId, UUID courseId, String note) {
-        pendingListing(courseId).reject(reviewerId, note);
+    public void requestChanges(UUID reviewerId, UUID courseId, String note) {
+        reviewable(reviewerId, courseId).requestChanges(reviewerId, note);
         courses.get(courseId).unlock();
     }
 
-    private CourseListing pendingListing(UUID courseId) {
+    /** Final. The course stays locked. */
+    public void reject(UUID reviewerId, UUID courseId, String note) {
+        reviewable(reviewerId, courseId).reject(reviewerId, note);
+    }
+
+    /** A pending listing of someone else's course; nobody reviews their own. */
+    private CourseListing reviewable(UUID reviewerId, UUID courseId) {
         CourseListing listing = listings.findById(courseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (courses.get(courseId).getOwnerAccountId().equals(reviewerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "own course");
+        }
         if (listing.getStatus() != ListingStatus.PENDING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "not pending");
         }
         return listing;
+    }
+
+    private static String name(Enum<?> value) {
+        return value == null ? "" : value.name();
     }
 
     private static CourseState state(Course course, CourseListing listing) {

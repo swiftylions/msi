@@ -25,7 +25,7 @@ class ReviewController {
     record Approval(@Valid CourseInput course, @Size(max = 1000) String note) {
     }
 
-    record Rejection(@NotBlank @Size(max = 1000) String note) {
+    record Reason(@NotBlank @Size(max = 1000) String note) {
     }
 
     private final ReviewService reviews;
@@ -64,10 +64,17 @@ class ReviewController {
         reviews.approve(me.accountId(), id, corrected, note);
     }
 
+    @PostMapping("/api/admin/reviews/{id}/request-changes")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void requestChanges(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+            @Valid @RequestBody Reason body) {
+        reviews.requestChanges(me.accountId(), id, body.note().strip());
+    }
+
     @PostMapping("/api/admin/reviews/{id}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void reject(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-            @Valid @RequestBody Rejection body) {
+            @Valid @RequestBody Reason body) {
         reviews.reject(me.accountId(), id, body.note().strip());
     }
 }

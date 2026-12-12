@@ -7,7 +7,7 @@ import { useLoad } from '../../shared/useLoad'
 import { CourseFields } from '../courses/CourseFields'
 import { LessonList } from '../courses/LessonList'
 import { TopicList } from '../courses/TopicPicker'
-import { type CourseDetails, type CourseState, LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
+import { type CourseDetails, type CourseState, LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 
 export function ReviewQueue() {
   const { data, status, reload } = useLoad<CourseState[]>('/api/admin/reviews')
@@ -29,16 +29,18 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   const [busy, setBusy] = useState(false)
   const [edited, setEdited] = useState<CourseDetails>()
   const changed = edited !== undefined && JSON.stringify(edited) !== JSON.stringify(course.details)
-  const { title, topics, type, level, description } = course.details
+  const { title, topics, type, level, tier, description } = course.details
 
-  async function decide(action: 'approve' | 'reject') {
+  async function decide(action: 'approve' | 'request-changes' | 'reject') {
+    if (action === 'reject' && !window.confirm('رد دائمی است و مدرس نمی‌تواند همین دوره را دوباره بفرستد. رد شود؟')) return
     setBusy(true)
     setError('')
     try {
-      const body = action === 'reject' ? { note } : changed ? { course: edited, note } : { note }
+      const body = action !== 'approve' ? { note } : changed ? { course: edited, note } : { note }
       const res = await send('POST', `/api/admin/reviews/${course.id}/${action}`, body)
       if (res.status === 204 || res.status === 409) return done()
-      if (res.status === 400 || res.status === 422) return setError('مقدارها و توضیح را بررسی کنید.')
+      if (res.status === 403) return setError('دوره‌ی خودتان را نمی‌توانید بررسی کنید.')
+      if (res.status === 400 || res.status === 422) return setError('مقدارها، رده‌ی دوره و توضیح را بررسی کنید.')
       setError('انجام نشد.')
     } catch {
       setError('انجام نشد.')
@@ -50,7 +52,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-3 break-words">
       <h3 className="font-bold">{title}</h3>
-      <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}</p>
+      <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics} />
       <p className="whitespace-pre-line">{description}</p>
       <LessonList lessons={course.lessons} />
@@ -64,13 +66,18 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
         <input className={INPUT} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className={BUTTON} disabled={busy || (changed && !note.trim())}
           onClick={() => decide('approve')}>
           {changed ? 'اصلاح و انتشار' : 'تأیید'}
         </button>
-        <button type="button" className={BUTTON} disabled={busy || !note.trim()} onClick={() => decide('reject')}>
+        <button type="button" className={BUTTON} disabled={busy || !note.trim()}
+          onClick={() => decide('request-changes')}>
           برگشت برای اصلاح
+        </button>
+        <button type="button" className="underline text-brand-red disabled:opacity-50" disabled={busy || !note.trim()}
+          onClick={() => decide('reject')}>
+          رد دائمی
         </button>
       </div>
     </article>

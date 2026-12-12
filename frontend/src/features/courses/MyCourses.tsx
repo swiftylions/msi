@@ -19,7 +19,7 @@ export function MyCourses() {
     setError('')
     try {
       const res = await send('POST', '/api/courses', {
-        title, topics: [], type: 'SHORT', level: 'BEGINNER', description: '',
+        title, topics: [], type: 'SHORT', level: 'BEGINNER', tier: null, description: '',
       })
       if (res.status !== 201) return setError('دوره ساخته نشد.')
       const { id } = await res.json()
