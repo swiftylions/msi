@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class CourseReviewFlowTest {
 
     private static final String COURSE = """
-            {"title":"Mixing basics","topics":["میکس"],"type":"SHORT","level":"BEGINNER","description":"%s"}""";
+            {"title":"Mixing basics","topics":["مسترینگ"],"type":"SHORT","level":"BEGINNER","description":"%s"}""";
 
     @LocalServerPort
     private int port;

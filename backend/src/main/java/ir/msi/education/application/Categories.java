@@ -2,6 +2,7 @@ package ir.msi.education.application;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
@@ -12,22 +13,28 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class Categories {
 
-    private final List<String> names;
-
-    Categories() throws IOException {
-        this.names = new ClassPathResource("categories.txt").getContentAsString(StandardCharsets.UTF_8)
-                .lines()
-                .map(String::strip)
-                .filter(line -> !line.isEmpty() && !line.startsWith("#"))
-                .toList();
+    public record Group(String name, List<String> categories) {
     }
 
-    public List<String> all() {
-        return names;
+    private final List<Group> groups = new ArrayList<>();
+
+    Categories() throws IOException {
+        for (String line : new ClassPathResource("categories.txt").getContentAsString(StandardCharsets.UTF_8)
+                .lines().map(String::strip).toList()) {
+            if (line.startsWith("## ")) {
+                groups.add(new Group(line.substring(3), new ArrayList<>()));
+            } else if (!line.isEmpty() && !line.startsWith("#")) {
+                groups.getLast().categories().add(line);
+            }
+        }
+    }
+
+    public List<Group> groups() {
+        return groups;
     }
 
     void require(List<String> chosen) {
-        if (!names.containsAll(chosen)) {
+        if (!groups.stream().flatMap(g -> g.categories().stream()).toList().containsAll(chosen)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category");
         }
     }

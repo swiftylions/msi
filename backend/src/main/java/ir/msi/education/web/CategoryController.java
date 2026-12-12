@@ -15,7 +15,7 @@ class CategoryController {
     }
 
     @GetMapping("/api/categories")
-    List<String> all() {
-        return categories.all();
+    List<Categories.Group> all() {
+        return categories.groups();
     }
 }

@@ -7,7 +7,7 @@ export const hashtag = (name: string) => `#${name.replaceAll(' ', '_')}`
 
 /** Categories are picked from the site's fixed list and shown as hashtags. */
 export function TopicPicker({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
-  const { data } = useLoad<string[]>('/api/categories')
+  const { data } = useLoad<{ name: string; categories: string[] }[]>('/api/categories')
 
   return (
     <div className="flex flex-col gap-2">
@@ -16,7 +16,12 @@ export function TopicPicker({ value, onChange }: { value: string[]; onChange: (v
         <select className={INPUT} value="" disabled={value.length >= MAX}
           onChange={(e) => e.target.value && onChange([...value, e.target.value])}>
           <option value="">انتخاب کنید…</option>
-          {data?.filter((name) => !value.includes(name)).map((name) => <option key={name}>{name}</option>)}
+          {data?.map((group) => (
+            <optgroup key={group.name} label={group.name}>
+              {group.categories.filter((name) => !value.includes(name))
+                .map((name) => <option key={name}>{name}</option>)}
+            </optgroup>
+          ))}
         </select>
       </label>
       <ul className="flex flex-wrap gap-2">

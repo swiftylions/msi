@@ -101,7 +101,7 @@ class LessonUploadTest {
     }
 
     private static String create(TestBrowser browser) throws Exception {
-        var response = browser.post("/api/courses", "{\"title\":\"Upload\",\"topics\":[\"میکس\"],"
+        var response = browser.post("/api/courses", "{\"title\":\"Upload\",\"topics\":[\"مسترینگ\"],"
                 + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"description\":\"text\"}");
         assertThat(response.statusCode()).isEqualTo(201);
         return response.body().split("\"")[3];

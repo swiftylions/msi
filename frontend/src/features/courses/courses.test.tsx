@@ -24,7 +24,7 @@ const answer = (body: unknown) => ({ status: 200, ok: true, json: async () => bo
 /** The category list has its own answer; every other request gets `body`. */
 const serve = (body: unknown) =>
   vi.fn(async (url: string, init?: RequestInit) =>
-    init?.method === 'PUT' ? { status: 204, ok: true } : answer(url === '/api/categories' ? ['میکس'] : body),
+    init?.method === 'PUT' ? { status: 204, ok: true } : answer(url === '/api/categories' ? [{ name: 'میکس', categories: ['مسترینگ'] }] : body),
   )
 
 test('a course under review cannot be edited', async () => {
