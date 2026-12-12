@@ -2,7 +2,7 @@ spring:
   application:
     name: msi
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/msi}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/msi}
     username: ${DB_USER:msi}
     password: ${DB_PASSWORD:msi_local}
   jpa:
