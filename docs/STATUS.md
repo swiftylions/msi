@@ -26,7 +26,7 @@
 | بررسی ادمین: تأیید، برگشت برای اصلاح، رد دائمی، اصلاح با اعلام تغییرات | `marketplace` ، `features/review` |
 | فهرست عمومی، جستجو، صفحه‌ی دوره | `CatalogController` ، `features/catalog` |
 | **ماکت** قیمت (ذخیره نمی‌شود) | `features/pricing` ، `/admin/pricing-mock` |
-| حذف نرم دوره توسط صاحب دوره و Admin/Owner | `education.course.deleted_at` و `/account/courses/uploaded` ، `/admin/courses` |
+| حذف نرم دوره توسط صاحب دوره و Admin/Owner؛ دکمه‌ی صفحه‌ی جزئیات فقط برای Admin/Owner | `education.course.deleted_at` و `/account/courses/uploaded` ، `/admin/courses` ، `/courses/{id}` (مسیر صفحه‌ای فقط Staff) |
 | حذف نرم حساب کاربری از پنل مدیریت | `identity.user_account.deleted_at` و `/admin/users` |
 
 مهاجرت‌ها: V1 تا V11. بعدی V12.
