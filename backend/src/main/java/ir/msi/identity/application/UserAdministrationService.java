@@ -3,13 +3,18 @@ package ir.msi.identity.application;
 import ir.msi.identity.domain.StaffRole;
 import ir.msi.identity.domain.AccountEvent;
 import ir.msi.identity.domain.AccountStatus;
+import ir.msi.identity.domain.PhoneNumber;
 import ir.msi.identity.domain.UserAccount;
 import ir.msi.identity.infrastructure.AccountEventRepository;
 import ir.msi.identity.infrastructure.UserAccountRepository;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +48,21 @@ public class UserAdministrationService {
     @Transactional(readOnly = true)
     public boolean isActive(UUID accountId) {
         return accounts.existsByIdAndStatus(accountId, AccountStatus.ACTIVE);
+    }
+
+    /** The active account with this phone number, however it was typed. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> activeIdByPhone(String input) {
+        return PhoneNumber.normalize(input)
+                .flatMap(accounts::findByPhone)
+                .filter(UserAccount::isActive)
+                .map(UserAccount::getId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> phones(Collection<UUID> accountIds) {
+        return accounts.findAllById(accountIds).stream()
+                .collect(Collectors.toMap(UserAccount::getId, UserAccount::getPhone));
     }
 
     /** Accounts whose courses and profile must not show. */

@@ -242,6 +242,15 @@ public class LessonService {
         return storage.load(lesson.getVideoKey());
     }
 
+    /** Any lesson's video. The caller has checked that the viewer is entitled to the course. */
+    public Resource content(UUID courseId, UUID lessonId) {
+        Lesson lesson = lesson(courseId, lessonId);
+        if (lesson.getVideoKey() == null) {
+            throw notFound();
+        }
+        return storage.load(lesson.getVideoKey());
+    }
+
     private void changeable(UUID ownerId, UUID courseId) {
         editable(courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                 .orElseThrow(LessonService::notFound));

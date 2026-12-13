@@ -14,6 +14,9 @@ const PricingMock = lazy(() => import('./features/pricing/PricingMock').then((m)
 const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
 const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
 const AdminUsers = lazy(() => import('./features/admin/Users').then((m) => ({ default: m.Users })))
+const LearnPage = lazy(() => import('./features/learn/LearnPage').then((m) => ({ default: m.LearnPage })))
+const Purchased = lazy(() => import('./features/learn/Purchased').then((m) => ({ default: m.Purchased })))
+const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
 const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) => ({ default: m.Suspensions })))
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
 
@@ -38,6 +41,9 @@ export function App() {
             <Route path="/account" element={<AccountHome />} />
             <Route path="/account/profile" element={<ProfileForm />} />
             <Route path="/account/courses/uploaded" element={<MyCourses />} />
+            <Route path="/learn/:id" element={<LearnPage />} />
+            <Route path="/account/courses/purchased" element={<Purchased />} />
+            <Route path="/admin/access" element={<Access />} />
             <Route path="/account/courses/trash" element={<PersonalTrash />} />
             <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
             <Route path="/admin/reviews" element={<ReviewQueue />} />

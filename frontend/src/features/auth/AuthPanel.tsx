@@ -71,6 +71,9 @@ export function AuthPanel() {
         <Link className="underline" to="/account/profile">
           پروفایل من
         </Link>
+        <Link className="underline" to="/account/courses/purchased">
+          دوره‌های خریداری‌شده
+        </Link>
         <Link className="underline" to="/account/courses/uploaded">
           دوره‌های من
         </Link>
@@ -90,6 +93,11 @@ export function AuthPanel() {
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
           <Link className="underline" to="/admin/courses">
             مدیریت دوره‌ها
+          </Link>
+        )}
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/access">
+            دسترسی دوره‌ها
           </Link>
         )}
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (

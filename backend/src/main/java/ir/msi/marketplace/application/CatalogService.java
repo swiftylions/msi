@@ -91,6 +91,11 @@ public class CatalogService {
         return lessons.preview(courseId, lessonId);
     }
 
+    /** Approved for sale, whether or not the owner has since archived it. */
+    public boolean isApproved(UUID courseId) {
+        return listings.existsByCourseIdAndStatus(courseId, ListingStatus.PUBLISHED);
+    }
+
     private CourseListing published(UUID courseId) {
         return listings.findById(courseId)
                 .filter(l -> l.getStatus() == ListingStatus.PUBLISHED)

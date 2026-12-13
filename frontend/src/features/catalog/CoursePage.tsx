@@ -27,6 +27,7 @@ function Course({ id }: { id: string }) {
   const { data: me } = useLoad<Me>('/api/auth/me')
   // Owner-scoped, so it is the source of truth: 200 is mine, 404 someone else's. Anything else offers no action.
   const mine = useLoad(`/api/my-courses/${encodeURIComponent(id)}`)
+  const access = useLoad(`/api/learn/${encodeURIComponent(id)}`)
   const [busy, setBusy] = useState(false)
   const [suspending, setSuspending] = useState(false)
   const [error, setError] = useState('')
@@ -97,6 +98,11 @@ function Course({ id }: { id: string }) {
         )}
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
+      {access.status === 200 && (
+        <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
+          ادامه‌ی یادگیری
+        </Link>
+      )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
       <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
