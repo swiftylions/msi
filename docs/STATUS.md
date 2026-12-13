@@ -27,7 +27,7 @@
 مهاجرت‌ها: V1 تا V8. بعدی V9.
 
 ## تست
-تست‌های سناریوی حذف نرم در `backend/src/test/java/ir/msi/SoftDeleteFlowTest.java` اضافه شده‌اند. CI شاخه پس از آخرین تغییرات باید سبز شود؛ نتیجه‌ی اجرای CI نهایی هنوز در انتظار است.
+تست‌های سناریوی حذف نرم در `backend/src/test/java/ir/msi/SoftDeleteFlowTest.java` اضافه شده‌اند. اجرای CI روی commit `d27d4f4` موفق بود: Frontend (test + build) سبز و Backend با `mvn verify` شامل ۳۴ تست موفق، بدون failure یا error.
 
 ## امتحان‌نشده
 آپلود و پخش واقعی ویدیو در مرورگر با بک‌اند روشن.
