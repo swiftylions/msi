@@ -51,8 +51,8 @@ public class UserAdministrationService {
         return accounts.findInactiveIds();
     }
 
-    public void suspend(UUID requesterId, StaffRole requesterRole, UUID targetId, String reason) {
-        UserAccount target = manageable(requesterId, requesterRole, targetId);
+    public void suspend(UUID requesterId, boolean siteOwner, UUID targetId, String reason) {
+        UserAccount target = manageable(requesterId, siteOwner, targetId);
         if (!target.isActive()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "already suspended");
         }
@@ -60,8 +60,8 @@ public class UserAdministrationService {
         events.save(new AccountEvent(targetId, requesterId, AccountStatus.SUSPENDED, reason));
     }
 
-    public void reactivate(UUID requesterId, StaffRole requesterRole, UUID targetId) {
-        UserAccount target = manageable(requesterId, requesterRole, targetId);
+    public void reactivate(UUID requesterId, boolean siteOwner, UUID targetId) {
+        UserAccount target = manageable(requesterId, siteOwner, targetId);
         if (target.isActive()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "not suspended");
         }
@@ -69,7 +69,7 @@ public class UserAdministrationService {
         events.save(new AccountEvent(targetId, requesterId, AccountStatus.ACTIVE, null));
     }
 
-    private UserAccount manageable(UUID requesterId, StaffRole requesterRole, UUID targetId) {
+    private UserAccount manageable(UUID requesterId, boolean siteOwner, UUID targetId) {
         if (requesterId.equals(targetId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "cannot change current account");
         }
@@ -78,7 +78,7 @@ public class UserAdministrationService {
         if (target.getStaffRole() == StaffRole.OWNER) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "owner accounts are protected");
         }
-        if (requesterRole == StaffRole.ADMIN && target.getStaffRole() != null) {
+        if (!siteOwner && target.getStaffRole() != null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "admins cannot change staff accounts");
         }
         return target;

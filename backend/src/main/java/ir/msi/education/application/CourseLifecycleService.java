@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -102,7 +103,8 @@ public class CourseLifecycleService {
         discard(transaction.execute(status -> purge(trashed(ownerId, courseId), ownerId)));
     }
 
-    /** Each course is purged in its own transaction. */
+    /** Hourly; each course is purged in its own transaction. */
+    @Scheduled(cron = "${msi.course-trash.purge-cron:0 0 * * * *}")
     public int purgeExpired() {
         int purged = 0;
         for (UUID id : courses.findExpiredTrashIds(Instant.now().minus(RETENTION))) {
@@ -160,7 +162,7 @@ public class CourseLifecycleService {
             if (course.isSuspended()) {
                 throw conflict("course is already suspended");
             }
-            course.suspend(staffId, internalReport.strip(), ownerMessage.strip());
+            course.suspend(internalReport.strip(), ownerMessage.strip());
             record(courseId, staffId, CourseAction.SUSPENDED, internalReport.strip());
         });
     }

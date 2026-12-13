@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { showToast } from '../../shared/toast'
-import { fetchMe, type Me } from '../auth/api'
+import type { Me } from '../auth/api'
 import { SuspendCourseDialog, type SuspendDetails } from '../admin/SuspendCourseDialog'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
@@ -24,8 +24,9 @@ export function CoursePage() {
 function Course({ id }: { id: string }) {
   const { data, status } = useLoad<PublicCourse>(`/api/catalog/${encodeURIComponent(id)}`)
   useTitle(data?.details.title)
-  const [me, setMe] = useState<Me | null>()
-  const [ownership, setOwnership] = useState<'checking' | 'owner' | 'not-owner' | 'error'>('checking')
+  const { data: me } = useLoad<Me>('/api/auth/me')
+  // Owner-scoped, so it is the source of truth: 200 is mine, 404 someone else's. Anything else offers no action.
+  const mine = useLoad(`/api/my-courses/${encodeURIComponent(id)}`)
   const [busy, setBusy] = useState(false)
   const [suspending, setSuspending] = useState(false)
   const [error, setError] = useState('')
@@ -33,44 +34,11 @@ function Course({ id }: { id: string }) {
   const [playing, setPlaying] = useState<PublicLesson>()
   const player = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    let current = true
-    setMe(undefined)
-    setOwnership('checking')
-    fetchMe().then(async (account) => {
-      if (!current) return
-      setMe(account)
-      if (!account) {
-        setOwnership('not-owner')
-        return
-      }
-      try {
-        // This owner-scoped endpoint is the source of truth; staff role alone does not imply ownership.
-        const response = await fetch('/api/my-courses/' + encodeURIComponent(id))
-        if (!current) return
-        if (response.status === 200) setOwnership('owner')
-        else if (response.status === 401 || response.status === 403 || response.status === 404) {
-          setOwnership('not-owner')
-        } else {
-          setOwnership('error')
-        }
-      } catch {
-        if (current) setOwnership('error')
-      }
-    }).catch(() => {
-      if (current) {
-        setMe(null)
-        setOwnership('error')
-      }
-    })
-    return () => { current = false }
-  }, [id])
-
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
   const courseId = data.id
-  const isCourseOwner = ownership === 'owner'
-  const canSuspend = ownership === 'not-owner' && (me?.role === 'ADMIN' || me?.role === 'OWNER')
+  const isCourseOwner = mine.status === 200
+  const canSuspend = mine.status === 404 && (me?.role === 'ADMIN' || me?.role === 'OWNER')
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
   const facts = [
@@ -129,11 +97,6 @@ function Course({ id }: { id: string }) {
         )}
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      {ownership === 'error' && me && (
-        <p role="alert" className="text-brand-red">
-          مالکیت دوره قابل بررسی نیست. صفحه را دوباره بارگذاری کنید.
-        </p>
-      )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
       <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (

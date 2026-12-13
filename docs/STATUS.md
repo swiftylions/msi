@@ -3,7 +3,7 @@
 آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۳
 
 ## شاخه‌ها
-**آخرین کار: `claude/06-soft-delete-model`** (از `claude/05-course-outcomes`)؛ کار بعدی را از همین شروع کن مگر مالک چیز دیگری بگوید. متن زیر تاریخچه‌ی زنجیره‌ی Soft Delete است.
+**آخرین کار: `claude/07-cleanup`** (از `claude/06-soft-delete-model`)؛ کار بعدی را از همین شروع کن مگر مالک چیز دیگری بگوید. متن زیر تاریخچه‌ی زنجیره‌ی Soft Delete است.
 **شاخه‌ی پایه‌ی تعیین‌شده برای تغییر Soft Delete: `claude/chapters`**؛ این شاخه شامل Tier، کاور، فصل‌بندی و پیش‌نمایش است و Migrationهای V8 تا V10 را دارد.
 شاخه‌ی `ChatGPT/02-soft-delete` نسخه‌ی پایه‌ی Soft Delete است. شاخه‌ی `chatgpt/03-soft-delete` تکمیل سطل مدیریتی است؛ انشعاب مستقیم از `ChatGPT/02-soft-delete`.
 شاخه‌ی فعلی توسعه‌ی سطل شخصی صاحب دوره: `ChatGPT/04-soft-delete`؛ انشعاب مستقیم از آخرین commit برنچ `chatgpt/03-soft-delete`.
@@ -32,7 +32,7 @@
 | سطل زباله (دوره‌ی هرگز منتشرنشده)، بایگانی (منتشرشده)، توقیف توسط Staff، تاریخچه‌ی رویدادها | `CourseLifecycleService`، `/account/courses/trash`، `/admin/suspensions`، V14 |
 | تعلیق و رفع تعلیق حساب با دلیل | `UserAdministrationService`، `/admin/users` |
 
-مهاجرت‌ها: V1 تا V14. بعدی V15.
+مهاجرت‌ها: V1 تا V15. بعدی V16.
 
 ## حذف و پنهان‌کردن (جایگزین طرح Soft Delete قبلی)
 | کار | چه کسی | کدام دوره | پاک‌شدن |

@@ -92,9 +92,6 @@ public class Course {
     @Column(name = "suspended_at")
     private Instant suspendedAt;
 
-    @Column(name = "suspended_by_account_id")
-    private UUID suspendedByAccountId;
-
     @Column(name = "suspension_report", length = 2000)
     private String suspensionReport;
 
@@ -161,16 +158,14 @@ public class Course {
         archivedAt = null;
     }
 
-    public void suspend(UUID staffId, String internalReport, String ownerMessage) {
+    public void suspend(String internalReport, String ownerMessage) {
         suspendedAt = Instant.now();
-        suspendedByAccountId = staffId;
         suspensionReport = internalReport;
         suspensionMessage = ownerMessage;
     }
 
     public void liftSuspension() {
         suspendedAt = null;
-        suspendedByAccountId = null;
         suspensionReport = null;
         suspensionMessage = null;
     }
