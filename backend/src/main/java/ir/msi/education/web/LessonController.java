@@ -1,6 +1,7 @@
 package ir.msi.education.web;
 
 import ir.msi.education.application.LessonService;
+import ir.msi.education.application.LessonService.ChapterOrder;
 import ir.msi.identity.AccountPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -28,10 +29,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class LessonController {
 
-    record NewLesson(@NotBlank @Size(max = 120) String title) {
+    record Title(@NotBlank @Size(max = 150) String title) {
     }
 
-    record Order(@NotNull @Size(max = 300) List<@NotNull UUID> lessonIds) {
+    record NewLesson(@NotBlank @Size(max = 120) String title, UUID chapterId) {
+    }
+
+    record LessonChange(@NotBlank @Size(max = 120) String title, Boolean preview) {
+    }
+
+    record ChapterEntry(@NotNull UUID id, @NotNull @Size(max = 300) List<@NotNull UUID> lessonIds) {
+    }
+
+    record Outline(@NotNull @Size(max = 100) List<@NotNull @Valid ChapterEntry> chapters) {
     }
 
     record Created(UUID id) {
@@ -43,25 +53,49 @@ class LessonController {
         this.lessons = lessons;
     }
 
+    @PostMapping("/api/courses/{courseId}/chapters")
+    @ResponseStatus(HttpStatus.CREATED)
+    Created addChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @Valid @RequestBody Title body) {
+        return new Created(lessons.addChapter(me.accountId(), courseId, body.title()));
+    }
+
+    @PutMapping("/api/courses/{courseId}/chapters/{chapterId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void renameChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @PathVariable UUID chapterId, @Valid @RequestBody Title body) {
+        lessons.renameChapter(me.accountId(), courseId, chapterId, body.title());
+    }
+
+    @DeleteMapping("/api/courses/{courseId}/chapters/{chapterId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @PathVariable UUID chapterId) {
+        lessons.removeChapter(me.accountId(), courseId, chapterId);
+    }
+
     @PostMapping("/api/courses/{courseId}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
     Created add(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @Valid @RequestBody NewLesson body) {
-        return new Created(lessons.add(me.accountId(), courseId, body.title()));
+        return new Created(lessons.add(me.accountId(), courseId, body.chapterId(), body.title()));
     }
 
     @PutMapping("/api/courses/{courseId}/lessons/{lessonId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void rename(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
-            @PathVariable UUID lessonId, @Valid @RequestBody NewLesson body) {
-        lessons.rename(me.accountId(), courseId, lessonId, body.title());
+    void update(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @PathVariable UUID lessonId, @Valid @RequestBody LessonChange body) {
+        lessons.update(me.accountId(), courseId, lessonId, body.title(), body.preview());
     }
 
-    @PutMapping("/api/courses/{courseId}/lesson-order")
+    /** Chapter order, lesson order, and which chapter each lesson is in. */
+    @PutMapping("/api/courses/{courseId}/outline")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void reorder(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
-            @Valid @RequestBody Order body) {
-        lessons.reorder(me.accountId(), courseId, body.lessonIds());
+    void arrange(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @Valid @RequestBody Outline body) {
+        lessons.arrange(me.accountId(), courseId, body.chapters().stream()
+                .map(c -> new ChapterOrder(c.id(), c.lessonIds()))
+                .toList());
     }
 
     @DeleteMapping("/api/courses/{courseId}/lessons/{lessonId}")

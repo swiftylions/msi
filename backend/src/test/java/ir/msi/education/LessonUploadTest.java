@@ -87,15 +87,17 @@ class LessonUploadTest {
 
         assertThat(teacher.put(base + "/lessons/" + second, "{\"title\":\"Renamed\"}").statusCode())
                 .isEqualTo(204);
-        String order = "{\"lessonIds\":[\"%s\",\"%s\"]}".formatted(second, first);
-        assertThat(teacher.put(base + "/lesson-order", order).statusCode()).isEqualTo(204);
+        String chapter = teacher.get("/api/my-courses/" + course).body()
+                .split("\"chapters\":\\[\\{\"id\":\"")[1].substring(0, 36);
+        String order = outline(chapter, second, first);
+        assertThat(teacher.put(base + "/outline", order).statusCode()).isEqualTo(204);
         String body = teacher.get("/api/my-courses/" + course).body();
         assertThat(body.indexOf(second)).isLessThan(body.indexOf(first));
         assertThat(body).contains("Renamed");
 
-        String incomplete = "{\"lessonIds\":[\"%s\"]}".formatted(first);
-        assertThat(teacher.put(base + "/lesson-order", incomplete).statusCode()).isEqualTo(400);
-        assertThat(signedIn(null).put(base + "/lesson-order", order).statusCode()).isEqualTo(404);
+        String incomplete = outline(chapter, first);
+        assertThat(teacher.put(base + "/outline", incomplete).statusCode()).isEqualTo(400);
+        assertThat(signedIn(null).put(base + "/outline", order).statusCode()).isEqualTo(404);
         String unknown = "{\"title\":\"x\",\"topics\":[\"nope\"],\"type\":\"SHORT\","
                 + "\"level\":\"BEGINNER\",\"description\":\"\"}";
         assertThat(teacher.put(base, unknown).statusCode()).isEqualTo(400);
@@ -113,6 +115,11 @@ class LessonUploadTest {
                 + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"tier\":\"GOLD\",\"description\":\"text\"}");
         assertThat(response.statusCode()).isEqualTo(201);
         return response.body().split("\"")[3];
+    }
+
+    private static String outline(String chapter, String... lessonIds) {
+        return "{\"chapters\":[{\"id\":\"%s\",\"lessonIds\":[\"%s\"]}]}"
+                .formatted(chapter, String.join("\",\"", lessonIds));
     }
 
     private TestBrowser signedIn(String staffRole) throws Exception {

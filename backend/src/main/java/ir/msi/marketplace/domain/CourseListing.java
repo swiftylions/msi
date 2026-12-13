@@ -95,6 +95,10 @@ public class CourseListing {
         return status;
     }
 
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
     public String getReviewNote() {
         return reviewNote;
     }

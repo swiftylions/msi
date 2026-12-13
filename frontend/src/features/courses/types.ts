@@ -12,10 +12,18 @@ export type Lesson = {
   title: string
   videoName: string | null
   videoBytes: number | null
+  durationSeconds: number | null
+  preview: boolean
+}
+
+export type Chapter = {
+  id: string
+  title: string
+  lessons: Lesson[]
 }
 
 export type CourseState = {
-  lessons: Lesson[]
+  chapters: Chapter[]
   id: string
   cover: string | null
   details: CourseDetails

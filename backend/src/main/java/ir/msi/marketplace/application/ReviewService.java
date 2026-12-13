@@ -2,7 +2,7 @@ package ir.msi.marketplace.application;
 
 import ir.msi.education.application.CourseService;
 import ir.msi.education.application.LessonService;
-import ir.msi.education.application.LessonService.LessonInfo;
+import ir.msi.education.application.LessonService.ChapterInfo;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.marketplace.domain.CourseCorrection;
@@ -23,7 +23,7 @@ public class ReviewService {
 
     /** @param status DRAFT, or a {@link ListingStatus} name. */
     public record CourseState(UUID id, CourseDetails details, String status, String reviewNote,
-            List<Change> corrections, List<LessonInfo> lessons, String cover) {
+            List<Change> corrections, List<ChapterInfo> chapters, String cover) {
     }
 
     public record Change(String field, String before, String after) {
@@ -57,7 +57,7 @@ public class ReviewService {
         List<Change> changes = corrections.findByCourseIdOrderById(courseId).stream()
                 .map(c -> new Change(c.getField(), c.getOldValue(), c.getNewValue()))
                 .toList();
-        return state(course, listings.findById(courseId).orElse(null), changes, lessons.of(courseId));
+        return state(course, listings.findById(courseId).orElse(null), changes, lessons.outline(courseId));
     }
 
     public void submit(UUID ownerId, UUID courseId) {
@@ -77,7 +77,7 @@ public class ReviewService {
         if (course.getCoverKey() == null) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "cover required");
         }
-        var content = lessons.of(courseId);
+        var content = lessons.outline(courseId).stream().flatMap(c -> c.lessons().stream()).toList();
         if (content.isEmpty() || content.stream().anyMatch(l -> l.videoName() == null)) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "every lesson needs a video");
         }
@@ -89,7 +89,7 @@ public class ReviewService {
 
     public List<CourseState> pending() {
         return listings.findTop100ByStatusOrderBySubmittedAt(ListingStatus.PENDING).stream()
-                .map(l -> state(courses.get(l.getCourseId()), l, List.of(), lessons.of(l.getCourseId())))
+                .map(l -> state(courses.get(l.getCourseId()), l, List.of(), lessons.outline(l.getCourseId())))
                 .toList();
     }
 
@@ -163,7 +163,7 @@ public class ReviewService {
     }
 
     private static CourseState state(Course course, CourseListing listing, List<Change> changes,
-            List<LessonInfo> content) {
+            List<ChapterInfo> content) {
         return new CourseState(course.getId(), course.details(),
                 listing == null ? "DRAFT" : listing.getStatus().name(),
                 listing == null ? null : listing.getReviewNote(), changes, content, course.coverVersion());

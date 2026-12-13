@@ -10,5 +10,7 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
 
     List<Lesson> findByCourseIdOrderByPosition(UUID courseId);
 
+    List<Lesson> findByDurationSecondsIsNullAndVideoKeyIsNotNull();
+
     Optional<Lesson> findByIdAndCourseId(UUID id, UUID courseId);
 }

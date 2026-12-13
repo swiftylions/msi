@@ -97,6 +97,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       reload()
     })
 
+  const lessons = course.chapters.flatMap((c) => c.lessons)
   // Every step stays mounted, so an upload keeps its progress while you move around.
   const panel = (n: number) => ({ hidden: step !== n, className: step === n ? 'flex flex-col gap-3' : 'hidden' })
 
@@ -137,7 +138,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         </fieldset>
       </section>
       <section {...panel(3)}>
-        <LessonManager courseId={course.id} lessons={course.lessons} editable={editable} reload={reload} />
+        <LessonManager courseId={course.id} chapters={course.chapters} editable={editable} reload={reload} />
       </section>
       <section {...panel(4)}>
         <PriceRangeStep />
@@ -154,8 +155,10 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
           <dd>{details.topics.length > 0 ? <TopicList names={details.topics} /> : 'بدون دسته‌بندی'}</dd>
           <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>
           <dd>
-            {course.lessons.length.toLocaleString('fa')} درس،{' '}
-            {course.lessons.filter((l) => l.videoName).length.toLocaleString('fa')} ویدیو
+            {course.chapters.length.toLocaleString('fa')} فصل،{' '}
+            {lessons.length.toLocaleString('fa')} درس،{' '}
+            {lessons.filter((l) => l.videoName).length.toLocaleString('fa')} ویدیو،{' '}
+            {lessons.filter((l) => l.preview).length.toLocaleString('fa')} پیش‌نمایش رایگان
           </dd>
         </dl>
         {editable && (

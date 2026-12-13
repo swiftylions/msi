@@ -15,7 +15,9 @@ const course = (status: string) => ({
   status,
   reviewNote: null,
   corrections: [],
-  lessons: [{ id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null }],
+  chapters: [{ id: 'ch1', title: 'فصل ۱', lessons: [
+    { id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null, durationSeconds: null, preview: false },
+  ] }],
   details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', tier: null, description: 'متن' },
 })
 

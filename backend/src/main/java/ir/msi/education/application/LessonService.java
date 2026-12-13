@@ -1,8 +1,10 @@
 package ir.msi.education.application;
 
+import ir.msi.education.domain.Chapter;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.Lesson;
 import ir.msi.education.domain.PersianText;
+import ir.msi.education.infrastructure.ChapterRepository;
 import ir.msi.education.infrastructure.CourseRepository;
 import ir.msi.education.infrastructure.LessonRepository;
 import java.io.IOException;
@@ -15,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,63 +33,146 @@ import org.springframework.web.server.ResponseStatusException;
 public class LessonService {
 
     static final int MAX_LESSONS = 300;
+    static final int MAX_CHAPTERS = 100;
 
-    public record LessonInfo(UUID id, String title, String videoName, Long videoBytes) {
+    public record LessonInfo(UUID id, String title, String videoName, Long videoBytes, Integer durationSeconds,
+            boolean preview) {
+    }
+
+    public record ChapterInfo(UUID id, String title, List<LessonInfo> lessons) {
+    }
+
+    public record ChapterOrder(UUID id, List<UUID> lessonIds) {
     }
 
     private final CourseRepository courses;
+    private final ChapterRepository chapters;
     private final LessonRepository lessons;
     private final FileStorage storage;
     private final TransactionTemplate transaction;
     private final long maxVideoBytes;
 
-    LessonService(CourseRepository courses, LessonRepository lessons, FileStorage storage,
-            TransactionTemplate transaction, @Value("${msi.storage.max-video-size}") DataSize maxVideoSize) {
+    LessonService(CourseRepository courses, ChapterRepository chapters, LessonRepository lessons,
+            FileStorage storage, TransactionTemplate transaction,
+            @Value("${msi.storage.max-video-size}") DataSize maxVideoSize) {
         this.courses = courses;
+        this.chapters = chapters;
         this.lessons = lessons;
         this.storage = storage;
         this.transaction = transaction;
         this.maxVideoBytes = maxVideoSize.toBytes();
     }
 
-    public List<LessonInfo> of(UUID courseId) {
-        return lessons.findByCourseIdOrderByPosition(courseId).stream()
-                .map(l -> new LessonInfo(l.getId(), l.getTitle(), l.getVideoName(), l.getVideoBytes()))
+    /** The course's chapters in order, each with its lessons in order. */
+    public List<ChapterInfo> outline(UUID courseId) {
+        Map<UUID, List<LessonInfo>> byChapter = lessons.findByCourseIdOrderByPosition(courseId).stream()
+                .collect(Collectors.groupingBy(Lesson::getChapterId, Collectors.mapping(
+                        l -> new LessonInfo(l.getId(), l.getTitle(), l.getVideoName(), l.getVideoBytes(),
+                                l.getDurationSeconds(), l.isPreview()),
+                        Collectors.toList())));
+        return chapters.findByCourseIdOrderByPosition(courseId).stream()
+                .map(c -> new ChapterInfo(c.getId(), c.getTitle(), byChapter.getOrDefault(c.getId(), List.of())))
                 .toList();
     }
 
-    public UUID add(UUID ownerId, UUID courseId, String title) {
+    public UUID addChapter(UUID ownerId, UUID courseId, String title) {
+        return transaction.execute(status -> {
+            changeable(ownerId, courseId);
+            return newChapter(courseId, clean(title)).getId();
+        });
+    }
+
+    public void renameChapter(UUID ownerId, UUID courseId, UUID chapterId, String title) {
+        transaction.executeWithoutResult(status -> {
+            changeable(ownerId, courseId);
+            chapter(courseId, chapterId).rename(clean(title));
+        });
+    }
+
+    /** Only an empty chapter, so no video is lost by accident. */
+    public void removeChapter(UUID ownerId, UUID courseId, UUID chapterId) {
+        transaction.executeWithoutResult(status -> {
+            changeable(ownerId, courseId);
+            Chapter chapter = chapter(courseId, chapterId);
+            if (lessons.findByCourseIdOrderByPosition(courseId).stream()
+                    .anyMatch(l -> l.getChapterId().equals(chapterId))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "chapter has lessons");
+            }
+            chapters.delete(chapter);
+        });
+    }
+
+    /** @param chapterId null for the last chapter, which is created if the course has none */
+    public UUID add(UUID ownerId, UUID courseId, UUID chapterId, String title) {
         return transaction.execute(status -> {
             changeable(ownerId, courseId);
             List<Lesson> existing = lessons.findByCourseIdOrderByPosition(courseId);
             if (existing.size() >= MAX_LESSONS) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "too many lessons");
             }
+            Chapter chapter = chapterId != null ? chapter(courseId, chapterId)
+                    : chapters.findByCourseIdOrderByPosition(courseId).stream()
+                            .reduce((first, second) -> second)
+                            .orElseGet(() -> newChapter(courseId, "فصل ۱"));
             int position = existing.isEmpty() ? 1 : existing.getLast().getPosition() + 1;
-            return lessons.save(new Lesson(courseId, PersianText.normalize(title.strip()), position)).getId();
+            return lessons.save(new Lesson(courseId, chapter.getId(), clean(title), position)).getId();
         });
     }
 
-    public void rename(UUID ownerId, UUID courseId, UUID lessonId, String title) {
+    /** @param preview null to leave it as it is */
+    public void update(UUID ownerId, UUID courseId, UUID lessonId, String title, Boolean preview) {
         transaction.executeWithoutResult(status -> {
             changeable(ownerId, courseId);
-            lesson(courseId, lessonId).rename(PersianText.normalize(title.strip()));
+            Lesson lesson = lesson(courseId, lessonId);
+            lesson.rename(clean(title));
+            if (preview != null) {
+                lesson.markPreview(preview);
+            }
         });
     }
 
-    /** @param order every lesson of the course, once each, in the new order */
-    public void reorder(UUID ownerId, UUID courseId, List<UUID> order) {
+    /** @param order every chapter and every lesson of the course, once each, as they should now be */
+    public void arrange(UUID ownerId, UUID courseId, List<ChapterOrder> order) {
         transaction.executeWithoutResult(status -> {
             changeable(ownerId, courseId);
-            Map<UUID, Lesson> byId = lessons.findByCourseIdOrderByPosition(courseId).stream()
+            Map<UUID, Chapter> chapterById = chapters.findByCourseIdOrderByPosition(courseId).stream()
+                    .collect(Collectors.toMap(Chapter::getId, Function.identity()));
+            Map<UUID, Lesson> lessonById = lessons.findByCourseIdOrderByPosition(courseId).stream()
                     .collect(Collectors.toMap(Lesson::getId, Function.identity()));
-            if (order.size() != byId.size() || !byId.keySet().equals(new HashSet<>(order))) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "order must list every lesson");
+            List<UUID> chapterIds = order.stream().map(ChapterOrder::id).toList();
+            List<UUID> lessonIds = order.stream().flatMap(c -> c.lessonIds().stream()).toList();
+            if (!sameOnce(chapterIds, chapterById.keySet()) || !sameOnce(lessonIds, lessonById.keySet())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "order must list everything once");
             }
+            int position = 1;
             for (int i = 0; i < order.size(); i++) {
-                byId.get(order.get(i)).moveTo(i + 1);
+                chapterById.get(order.get(i).id()).moveTo(i + 1);
+                for (UUID lessonId : order.get(i).lessonIds()) {
+                    lessonById.get(lessonId).moveTo(order.get(i).id(), position++);
+                }
             }
         });
+    }
+
+    private static boolean sameOnce(List<UUID> given, Set<UUID> existing) {
+        return given.size() == existing.size() && existing.equals(new HashSet<>(given));
+    }
+
+    private Chapter newChapter(UUID courseId, String title) {
+        List<Chapter> existing = chapters.findByCourseIdOrderByPosition(courseId);
+        if (existing.size() >= MAX_CHAPTERS) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "too many chapters");
+        }
+        int position = existing.isEmpty() ? 1 : existing.getLast().getPosition() + 1;
+        return chapters.save(new Chapter(courseId, title, position));
+    }
+
+    private Chapter chapter(UUID courseId, UUID chapterId) {
+        return chapters.findByIdAndCourseId(chapterId, courseId).orElseThrow(LessonService::notFound);
+    }
+
+    private static String clean(String title) {
+        return PersianText.normalize(title.strip());
     }
 
     public void remove(UUID ownerId, UUID courseId, UUID lessonId) {
@@ -115,12 +201,13 @@ public class LessonService {
         try {
             requireMp4(received);
             long size = Files.size(received);
+            Integer seconds = Mp4.durationSeconds(received);
             storage.store(received, key);
             String oldKey = transaction.execute(status -> {
                 changeable(ownerId, courseId);
                 Lesson lesson = lesson(courseId, lessonId);
                 String previous = lesson.getVideoKey();
-                lesson.attachVideo(key, displayName(fileName), size);
+                lesson.attachVideo(key, displayName(fileName), size, seconds);
                 return previous;
             });
             if (oldKey != null) {
@@ -140,6 +227,15 @@ public class LessonService {
         Course course = courses.findById(lesson.getCourseId()).orElseThrow(LessonService::notFound);
         boolean allowed = course.getOwnerAccountId().equals(accountId) || (reviewer && !course.isEditable());
         if (!allowed || lesson.getVideoKey() == null) {
+            throw notFound();
+        }
+        return storage.load(lesson.getVideoKey());
+    }
+
+    /** A preview lesson's video. The caller has checked that the course is published. */
+    public Resource preview(UUID courseId, UUID lessonId) {
+        Lesson lesson = lesson(courseId, lessonId);
+        if (!lesson.isPreview() || lesson.getVideoKey() == null) {
             throw notFound();
         }
         return storage.load(lesson.getVideoKey());

@@ -1,11 +1,13 @@
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 import { send } from '../../shared/api'
 import { INPUT } from '../../shared/styles'
+import { clock, total } from './duration'
 import { LessonList } from './LessonList'
-import type { Lesson } from './types'
+import { flatten, type Item, move, regroup } from './outline'
+import type { Chapter, Lesson } from './types'
 import { uploadVideo } from './upload'
 
 const UPLOAD_ERRORS: Record<number, string> = {
@@ -17,19 +19,21 @@ const FAILED = 'انجام نشد. دوباره امتحان کنید.'
 
 const titleFrom = (fileName: string) => fileName.replace(/\.mp4$/i, '').replaceAll('_', ' ').trim().slice(0, 120) || 'درس'
 
-export function LessonManager({ courseId, lessons, editable, reload }: {
+export function LessonManager({ courseId, chapters, editable, reload }: {
   courseId: string
-  lessons: Lesson[]
+  chapters: Chapter[]
   editable: boolean
   reload: () => void
 }) {
   const [progress, setProgress] = useState<{ name: string; percent: number }>()
   const [errors, setErrors] = useState<string[]>([])
   // The order just dropped, shown until the server's answer arrives.
-  const [dropped, setDropped] = useState<{ base: Lesson[]; items: Lesson[] }>()
-  const items = dropped?.base === lessons ? dropped.items : lessons
+  const [dropped, setDropped] = useState<{ base: Chapter[]; outline: Chapter[] }>()
+  const outline = dropped?.base === chapters ? dropped.outline : chapters
+  const items = flatten(outline)
   const busy = progress !== undefined
-  const base = `/api/courses/${courseId}/lessons`
+  const course = `/api/courses/${courseId}`
+  const base = `${course}/lessons`
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -55,33 +59,44 @@ export function LessonManager({ courseId, lessons, editable, reload }: {
     }
   }
 
-  /** Each chosen file becomes a lesson, uploaded one after another. */
-  const addFiles = (files: File[]) =>
+  /** Each chosen file becomes a lesson, uploaded one after another. Without a chapter, the last one gets them. */
+  const addFiles = (files: File[], chapterId?: string) =>
     run(async () => {
       for (const file of files) {
-        const res = await send('POST', base, { title: titleFrom(file.name) })
+        const res = await send('POST', base, { title: titleFrom(file.name), chapterId })
         if (res.status !== 201) throw new Error(`lesson: ${res.status}`)
         const { id } = await res.json()
         await upload(id, file)
       }
     })
 
-  const change = (method: 'PUT' | 'DELETE', url: string, body?: object) =>
+  const change = (method: 'POST' | 'PUT' | 'DELETE', url: string, body?: object) =>
     run(async () => {
       const res = await send(method, url, body)
-      if (res.status !== 204) setErrors([FAILED])
+      if (res.status !== 204 && res.status !== 201) setErrors([FAILED])
     })
+
+  function arrange(next: Chapter[]) {
+    setDropped({ base: chapters, outline: next })
+    change('PUT', `${course}/outline`, {
+      chapters: next.map((c) => ({ id: c.id, lessonIds: c.lessons.map((l) => l.id) })),
+    })
+  }
 
   function reorder({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return
-    const from = items.findIndex((l) => l.id === active.id)
-    const to = items.findIndex((l) => l.id === over.id)
-    const next = arrayMove(items, from, to)
-    setDropped({ base: lessons, items: next })
-    change('PUT', `/api/courses/${courseId}/lesson-order`, { lessonIds: next.map((l) => l.id) })
+    arrange(regroup(move(items, String(active.id), String(over.id))))
   }
 
-  if (!editable) return <LessonList lessons={lessons} />
+  function swapChapters(index: number, other: number) {
+    const next = [...outline]
+    ;[next[index], next[other]] = [next[other], next[index]]
+    arrange(next)
+  }
+
+  if (!editable) return <LessonList chapters={chapters} />
+
+  let number = 0
 
   return (
     <div className="flex flex-col gap-3">
@@ -108,33 +123,101 @@ export function LessonManager({ courseId, lessons, editable, reload }: {
         </p>
       )}
       {errors.map((error) => <p key={error} role="alert" className="text-brand-red">{error}</p>)}
-      {items.length > 1 && <p className="text-sm">برای تغییر ترتیب، دستگیره‌ی ⠿ را بکشید.</p>}
+      {items.length > 2 && <p className="text-sm">دستگیره‌ی ⠿ را بکشید؛ درس را می‌توانید به فصل دیگر هم ببرید.</p>}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
-        <SortableContext items={items.map((l) => l.id)} strategy={verticalListSortingStrategy}>
-          <ol className="flex flex-col gap-2">
-            {items.map((lesson, index) => (
-              <SortableLesson key={lesson.id} lesson={lesson} number={index + 1} busy={busy}
-                onRename={(title) => change('PUT', `${base}/${lesson.id}`, { title })}
-                onReplace={(file) => run(() => upload(lesson.id, file))}
-                onRemove={() => {
-                  if (window.confirm(`درس «${lesson.title}» و ویدیوی آن حذف شود؟`)) {
-                    change('DELETE', `${base}/${lesson.id}`)
-                  }
-                }} />
-            ))}
-          </ol>
+        <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+          <ul className="flex flex-col gap-2">
+            {items.map((item: Item) => {
+              if (item.kind === 'chapter') {
+                const { chapter } = item
+                const index = outline.findIndex((c) => c.id === chapter.id)
+                return (
+                  <ChapterRow key={chapter.id} chapter={chapter} number={index + 1} busy={busy}
+                    onUp={index > 0 ? () => swapChapters(index, index - 1) : undefined}
+                    onDown={index < outline.length - 1 ? () => swapChapters(index, index + 1) : undefined}
+                    onRename={(title) => change('PUT', `${course}/chapters/${chapter.id}`, { title })}
+                    onRemove={() => change('DELETE', `${course}/chapters/${chapter.id}`)}
+                    onAdd={(files) => addFiles(files, chapter.id)} />
+                )
+              }
+              const { lesson } = item
+              number += 1
+              return (
+                <SortableLesson key={lesson.id} lesson={lesson} number={number} busy={busy}
+                  onChange={(title, preview) => change('PUT', `${base}/${lesson.id}`, { title, preview })}
+                  onReplace={(file) => run(() => upload(lesson.id, file))}
+                  onRemove={() => {
+                    if (window.confirm(`درس «${lesson.title}» و ویدیوی آن حذف شود؟`)) {
+                      change('DELETE', `${base}/${lesson.id}`)
+                    }
+                  }} />
+              )
+            })}
+          </ul>
         </SortableContext>
       </DndContext>
+      <button type="button" className="self-start underline" disabled={busy}
+        onClick={() => change('POST', `${course}/chapters`, {
+          title: `فصل ${(outline.length + 1).toLocaleString('fa')}`,
+        })}>
+        + فصل جدید
+      </button>
     </div>
   )
 }
 
-function SortableLesson({ lesson, number, busy, onRename, onReplace, onRemove }: {
+/** A chapter's title bar. It does not drag itself, but lessons can be dropped around it. */
+function ChapterRow({ chapter, number, busy, onUp, onDown, onRename, onRemove, onAdd }: {
+  chapter: Chapter
+  number: number
+  busy: boolean
+  onUp?: () => void
+  onDown?: () => void
+  onRename: (title: string) => void
+  onRemove: () => void
+  onAdd: (files: File[]) => void
+}) {
+  const { setNodeRef, transform, transition } = useSortable({ id: chapter.id, disabled: { draggable: true } })
+  const length = total(chapter.lessons)
+
+  return (
+    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
+      className="mt-3 flex flex-col gap-2 rounded-lg bg-brand-sky/20 p-3">
+      <input className={`${INPUT} font-bold`} aria-label={`عنوان فصل ${number}`} maxLength={150}
+        key={chapter.title} defaultValue={chapter.title}
+        onBlur={(e) => {
+          const title = e.target.value.trim()
+          if (title && title !== chapter.title) onRename(title)
+        }} />
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span>{chapter.lessons.length.toLocaleString('fa')} درس{length && `، ${length}`}</span>
+        <label className="cursor-pointer underline">
+          افزودن ویدیو به این فصل
+          <input type="file" accept="video/mp4" multiple className="sr-only" disabled={busy}
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])]
+              e.target.value = ''
+              if (files.length) onAdd(files)
+            }} />
+        </label>
+        <button type="button" className="px-2 disabled:opacity-30" aria-label={`بالا بردن ${chapter.title}`} disabled={busy || !onUp}
+          onClick={onUp}>↑</button>
+        <button type="button" className="px-2 disabled:opacity-30" aria-label={`پایین بردن ${chapter.title}`} disabled={busy || !onDown}
+          onClick={onDown}>↓</button>
+        {chapter.lessons.length === 0 && (
+          <button type="button" className="text-brand-red underline" disabled={busy} onClick={onRemove}>حذف فصل</button>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }: {
   lesson: Lesson
   number: number
   busy: boolean
-  onRename: (title: string) => void
+  onChange: (title: string, preview?: boolean) => void
   onReplace: (file: File) => void
   onRemove: () => void
 }) {
@@ -153,16 +236,22 @@ function SortableLesson({ lesson, number, busy, onRename, onReplace, onRemove }:
         <input className={INPUT} aria-label={`عنوان درس ${number}`} maxLength={120} defaultValue={lesson.title}
           onBlur={(e) => {
             const title = e.target.value.trim()
-            if (title && title !== lesson.title) onRename(title)
+            if (title && title !== lesson.title) onChange(title)
           }} />
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {lesson.videoName ? <bdi>{lesson.videoName}</bdi> : <span className="text-brand-red">هنوز ویدیو ندارد.</span>}
         {lesson.videoName && (
           <button type="button" className="underline" onClick={() => setWatching(!watching)}>
-            {watching ? 'بستن' : 'پیش‌نمایش'}
+            {watching ? 'بستن' : 'تماشا'}
           </button>
         )}
+        {lesson.durationSeconds && <span>{clock(lesson.durationSeconds)}</span>}
+        <label className="flex items-center gap-1">
+          <input type="checkbox" key={String(lesson.preview)} defaultChecked={lesson.preview} disabled={busy}
+            onChange={(e) => onChange(lesson.title, e.target.checked)} />
+          پیش‌نمایش رایگان
+        </label>
         <label className="cursor-pointer underline">
           {lesson.videoName ? 'جایگزینی ویدیو' : 'انتخاب ویدیو'}
           <input type="file" accept="video/mp4" className="sr-only" disabled={busy}
@@ -175,7 +264,7 @@ function SortableLesson({ lesson, number, busy, onRename, onReplace, onRemove }:
         <button type="button" className="text-brand-red underline" disabled={busy} onClick={onRemove}>حذف</button>
       </div>
       {watching && (
-        <video key={lesson.videoBytes} className="w-full rounded" controls
+        <video key={lesson.videoBytes} className="aspect-video w-full rounded bg-black" controls
           src={`/api/lessons/${lesson.id}/video`} />
       )}
     </li>

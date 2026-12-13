@@ -24,6 +24,17 @@ public class Lesson {
     @Column(nullable = false)
     private int position;
 
+    @Column(name = "chapter_id", nullable = false)
+    private UUID chapterId;
+
+    /** Anyone may watch a preview lesson of a published course. */
+    @Column(name = "is_preview", nullable = false)
+    private boolean preview;
+
+    /** Read from the video itself; null without a video or if unreadable. */
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
+
     @Column(name = "video_key", length = 200)
     private String videoKey;
 
@@ -36,8 +47,9 @@ public class Lesson {
     protected Lesson() {
     }
 
-    public Lesson(UUID courseId, String title, int position) {
+    public Lesson(UUID courseId, UUID chapterId, String title, int position) {
         this.courseId = courseId;
+        this.chapterId = chapterId;
         this.title = title;
         this.position = position;
     }
@@ -46,11 +58,21 @@ public class Lesson {
         this.title = title;
     }
 
-    public void moveTo(int position) {
+    public void moveTo(UUID chapterId, int position) {
+        this.chapterId = chapterId;
         this.position = position;
     }
 
-    public void attachVideo(String key, String name, long bytes) {
+    public void markPreview(boolean preview) {
+        this.preview = preview;
+    }
+
+    public void measured(Integer seconds) {
+        this.durationSeconds = seconds;
+    }
+
+    public void attachVideo(String key, String name, long bytes, Integer seconds) {
+        this.durationSeconds = seconds;
         this.videoKey = key;
         this.videoName = name;
         this.videoBytes = bytes;
@@ -62,6 +84,18 @@ public class Lesson {
 
     public UUID getCourseId() {
         return courseId;
+    }
+
+    public UUID getChapterId() {
+        return chapterId;
+    }
+
+    public boolean isPreview() {
+        return preview;
+    }
+
+    public Integer getDurationSeconds() {
+        return durationSeconds;
     }
 
     public String getTitle() {

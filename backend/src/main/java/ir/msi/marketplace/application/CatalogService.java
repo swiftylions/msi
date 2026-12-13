@@ -3,15 +3,16 @@ package ir.msi.marketplace.application;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.application.CoverService;
 import ir.msi.education.application.LessonService;
-import ir.msi.education.application.LessonService.LessonInfo;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.education.domain.CourseLevel;
 import ir.msi.education.domain.CourseType;
 import ir.msi.identity.application.ProfileService;
 import ir.msi.identity.domain.UserProfile;
+import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.domain.ListingStatus;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +32,15 @@ public class CatalogService {
     public record Instructor(String username, String displayName) {
     }
 
-    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<String> lessons,
-            String cover) {
+    public record PublicLesson(UUID id, String title, Integer durationSeconds, boolean preview) {
+    }
+
+    public record PublicChapter(String title, List<PublicLesson> lessons) {
+    }
+
+    /** Chapters and the publication date are filled in for a single course, not for search results. */
+    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<PublicChapter> chapters,
+            String cover, Instant publishedAt) {
     }
 
     public record Results(List<PublicCourse> items, boolean hasMore) {
@@ -59,13 +67,28 @@ public class CatalogService {
     }
 
     public PublicCourse course(UUID id) {
-        if (!listings.existsByCourseIdAndStatus(id, ListingStatus.PUBLISHED)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        CourseListing listing = published(id);
         PublicCourse found = present(List.of(courses.get(id))).getFirst();
-        // Titles only: videos are not public until there is a way to buy access.
-        return new PublicCourse(found.id(), found.details(), found.instructor(),
-                lessons.of(id).stream().map(LessonInfo::title).toList(), found.cover());
+        // No file names or sizes; only preview lessons can be watched without buying.
+        List<PublicChapter> chapters = lessons.outline(id).stream()
+                .filter(c -> !c.lessons().isEmpty())
+                .map(c -> new PublicChapter(c.title(), c.lessons().stream()
+                        .map(l -> new PublicLesson(l.id(), l.title(), l.durationSeconds(), l.preview()))
+                        .toList()))
+                .toList();
+        return new PublicCourse(found.id(), found.details(), found.instructor(), chapters, found.cover(),
+                listing.getReviewedAt());
+    }
+
+    public Resource preview(UUID courseId, UUID lessonId) {
+        published(courseId);
+        return lessons.preview(courseId, lessonId);
+    }
+
+    private CourseListing published(UUID courseId) {
+        return listings.findById(courseId)
+                .filter(l -> l.getStatus() == ListingStatus.PUBLISHED)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public Resource cover(UUID courseId, UUID accountId, boolean reviewer) {
@@ -82,7 +105,7 @@ public class CatalogService {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             return new PublicCourse(course.getId(), course.details(),
                     owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of(),
-                    course.coverVersion());
+                    course.coverVersion(), null);
         }).toList();
     }
 }

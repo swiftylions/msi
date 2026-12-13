@@ -45,6 +45,14 @@ class CatalogController {
         return catalog.course(id);
     }
 
+    /** Free for everyone, for lessons the owner marked as preview in a published course. */
+    @GetMapping("/{id}/lessons/{lessonId}/preview")
+    ResponseEntity<Resource> preview(@PathVariable UUID id, @PathVariable UUID lessonId) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("video/mp4"))
+                .body(catalog.preview(id, lessonId));
+    }
+
     /** Also serves the owner's and the reviewer's preview before publication; {@code me} is null for visitors. */
     @GetMapping("/{id}/cover")
     ResponseEntity<Resource> cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {

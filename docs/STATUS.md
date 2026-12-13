@@ -5,7 +5,7 @@
 ## شاخه‌ها
 **شاخه‌ی پایه برای کار بعدی: `claude/handoff-docs`** (شامل همه‌ی کد و مستندات).
 `main` هنوز خالی است. زنجیره‌ی قبلی: `s0-skeleton` → … → `s6-wizard` → `claude/handoff-docs`.
-**منتظر تأیید مالک: `claude/course-review`** (رده‌ی دوره، «نیاز به اصلاح» و «رد دائمی»، منع بررسی دوره‌ی خود) و روی آن `claude/cover-image` (تصویر کاور).
+**منتظر تأیید مالک: `claude/course-review`** (رده‌ی دوره، «نیاز به اصلاح» و «رد دائمی»، منع بررسی دوره‌ی خود) و روی آن `claude/cover-image` (تصویر کاور) و `claude/chapters` (فصل‌ها و پیش‌نمایش).
 هر مدل از شاخه‌ی پایه، شاخه‌ی خودش را می‌سازد (`<model>/<task>`). مالک بعد از تأیید، شاخه‌ی پایه را عوض می‌کند.
 نام‌های `s0` تا `s6` با شماره‌ی برش‌های Build Spec یکی نیستند.
 
@@ -17,13 +17,15 @@
 | ساخت دوره‌ی چندمرحله‌ای | `education` ، `features/courses/CourseEditor.tsx` |
 | آپلود ویدیو (محلی، MP4)، تغییر ترتیب درس با کشیدن | `LessonService` ، `LessonManager.tsx` |
 | دسته و زیردسته (حداکثر ۵ زیردسته) | `backend/src/main/resources/categories.txt` |
+| فصل‌ها (یک سطح)، کشیدن درس بین فصل‌ها، پیش‌نمایش رایگان، مدت ویدیو از خود فایل | `LessonService` ، `Mp4` ، `outline.ts` |
+| صفحه‌ی دوره: پلیر ۱۶:۹، مشخصات، سرفصل بازشو با جستجو | `features/catalog/Curriculum.tsx` |
 | تصویر کاور: برش ۱۶:۹ در مرورگر، بررسی و ذخیره‌ی JPEG در سرور، اجباری برای ارسال | `CoverService` ، `features/courses/cover.ts` |
 | رده‌ی دوره (Silver/Gold/Diamond): پیشنهاد مدرس، تثبیت ادمین | `CourseTier` |
 | بررسی ادمین: تأیید، برگشت برای اصلاح، رد دائمی، اصلاح با اعلام تغییرات | `marketplace` ، `features/review` |
 | فهرست عمومی، جستجو، صفحه‌ی دوره | `CatalogController` ، `features/catalog` |
 | **ماکت** قیمت (ذخیره نمی‌شود) | `features/pricing` ، `/admin/pricing-mock` |
 
-مهاجرت‌ها: V1 تا V9. بعدی V10.
+مهاجرت‌ها: V1 تا V10. بعدی V11.
 
 ## تست
 CI (GitHub Actions) روی هر push بک‌اند و فرانت را تست می‌کند.
@@ -53,7 +55,7 @@ docker compose exec postgres psql -U msi -d msi -c "UPDATE identity.user_account
 | access و refresh token، فهرست نشست‌ها | session cookie | باز |
 | وضعیت ARCHIVED؛ «پس‌گرفتن» دوره‌ی در انتظار | ندارد | در برنامه |
 | تاریخچه‌ی بررسی `course_review_events` | فقط آخرین توضیح | در برنامه (S8، Audit) |
-| فصل، slug، پیش‌نمایش، ضمیمه | ندارد | در برنامه |
+| slug، پیش‌نمایش، ضمیمه | ندارد | در برنامه |
 | دسته‌ی دوسطحی seed و قابل ویرایش در ادمین؛ تگ ساز | فهرست ثابت `categories.txt`، بدون تگ | باز |
 | حداکثر ۳ دسته با یک دسته‌ی اصلی | حداکثر ۵ زیردسته | باز |
 | نام کاربری `a-z 0-9 _ . -`، تغییر هر ۳۰ روز | `a-z 0-9 _`، یک‌بار | باز |

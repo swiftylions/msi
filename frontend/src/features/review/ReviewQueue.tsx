@@ -57,7 +57,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics} />
       <p className="whitespace-pre-line">{description}</p>
-      <LessonList lessons={course.lessons} />
+      <LessonList chapters={course.chapters} />
       <button type="button" className="self-start underline"
         onClick={() => setEdited(edited ? undefined : course.details)}>
         {edited ? 'انصراف از اصلاح' : 'اصلاح توسط ادمین'}

@@ -32,7 +32,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover",
+                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories").permitAll()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
                         // Fail closed: everything not listed above needs a session.
