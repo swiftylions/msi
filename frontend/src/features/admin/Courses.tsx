@@ -7,13 +7,48 @@ import { useLoad } from '../../shared/useLoad'
 import { showToast } from '../../shared/toast'
 import { DeleteCourseDialog, type DeleteCourseDetails } from './DeleteCourseDialog'
 
-type CourseRow = { id: string; ownerAccountId: string; details: { title: string }; createdAt: string }
+type CourseRow = {
+  id: string
+  ownerAccountId: string
+  details: { title: string }
+  createdAt: string
+  ownedByCurrentAccount: boolean
+}
 
 export function Courses() {
   const { data, status, reload } = useLoad<CourseRow[]>('/api/admin/courses')
   const [selected, setSelected] = useState<CourseRow>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  async function softDeleteOwned(course: CourseRow) {
+    if (!window.confirm(`دوره «${course.details.title}» به سطل شخصی شما منتقل شود؟`)) return
+    setBusy(true)
+    setError('')
+    try {
+      const response = await send('DELETE', '/api/courses/' + course.id)
+      if (response.status === 204) {
+        reload()
+        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
+      } else {
+        setError(response.status === 401 || response.status === 403
+          ? 'اجازه‌ی حذف این دوره را ندارید.'
+          : 'حذف دوره انجام نشد.')
+      }
+    } catch {
+      setError('ارتباط با سرور برقرار نشد.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function requestDelete(course: CourseRow) {
+    if (course.ownedByCurrentAccount) {
+      void softDeleteOwned(course)
+    } else {
+      setSelected(course)
+    }
+  }
 
   async function softDelete(details: DeleteCourseDetails) {
     if (!selected) return
@@ -43,7 +78,10 @@ export function Courses() {
     <section className="w-full max-w-5xl space-y-4 text-right">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">مدیریت دوره‌ها</h2>
-        <Link className="underline" to="/admin/trash">سطل زباله‌ی دوره‌ها</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link className="underline" to="/account/courses/trash">سطل شخصی دوره‌های من</Link>
+          <Link className="underline" to="/admin/trash">سطل مدیریتی دوره‌ها</Link>
+        </div>
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.length === 0 ? <p>دوره‌ای برای نمایش وجود ندارد.</p> : (
@@ -64,8 +102,9 @@ export function Courses() {
                   <td className="p-2"><bdi dir="ltr">{course.ownerAccountId}</bdi></td>
                   <td className="p-2"><bdi dir="ltr">{new Date(course.createdAt).toLocaleDateString('fa-IR')}</bdi></td>
                   <td className="p-2">
-                    <button type="button" className={BUTTON + ' bg-brand-red'} onClick={() => setSelected(course)}>
-                      حذف نرم
+                    <button type="button" className={BUTTON + ' bg-brand-red'} disabled={busy}
+                      onClick={() => requestDelete(course)}>
+                      {course.ownedByCurrentAccount ? 'انتقال به سطل شخصی' : 'حذف نرم مدیریتی'}
                     </button>
                   </td>
                 </tr>
