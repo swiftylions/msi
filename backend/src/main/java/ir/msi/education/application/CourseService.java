@@ -43,6 +43,8 @@ public class CourseService {
         return courses.findByIdAndOwnerAccountId(courseId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+    public List<Course> allActive() { return courses.findTop200ByOrderByCreatedAtDesc(); }
+
     public List<Course> ownedBy(UUID ownerId) { return courses.findTop100ByOwnerAccountIdOrderByCreatedAtDesc(ownerId); }
     public Slice<Course> search(Collection<UUID> ids, String text, CourseType type, CourseLevel level, int page) {
         if (ids.isEmpty()) return new SliceImpl<>(List.of());

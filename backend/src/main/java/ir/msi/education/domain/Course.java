@@ -101,6 +101,8 @@ public class Course {
         return id;
     }
 
+    public Instant getCreatedAt() { return createdAt; }
+
     public UUID getOwnerAccountId() {
         return ownerAccountId;
     }
