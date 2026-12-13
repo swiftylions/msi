@@ -13,7 +13,7 @@ class CourseTrashRetentionJob {
         this.trash = trash;
     }
 
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "${msi.course-trash.purge-cron:0 * * * * *}")
     void purgeExpiredCourses() {
         trash.purgeExpired();
     }
