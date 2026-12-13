@@ -68,12 +68,12 @@ export function Trash() {
   return (
     <section className="w-full max-w-5xl space-y-4 text-right">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">سطل زباله‌ی دوره‌ها</h2>
+        <h2 className="text-xl font-bold">سطل مدیریتی دوره‌ها</h2>
         <Link className="underline" to="/admin/courses">بازگشت به مدیریت دوره‌ها</Link>
       </div>
       <p className="text-sm opacity-75">دوره‌ها تا ۳۰ روز پس از حذف نگهداری می‌شوند و سپس به‌صورت خودکار پاک خواهند شد.</p>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      {data.length === 0 ? <p>سطل زباله خالی است.</p> : (
+      {data.length === 0 ? <p>سطل مدیریتی خالی است.</p> : (
         <ul className="flex flex-col gap-3">
           {data.map((item) => (
             <li key={item.id} className="rounded-xl border border-brand-moss/20 p-4">
