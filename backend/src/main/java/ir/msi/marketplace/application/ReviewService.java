@@ -29,6 +29,10 @@ public class ReviewService {
     public record Change(String field, String before, String after) {
     }
 
+    /** @param siteOwner the OWNER role, the only one that may review its own courses */
+    public record Reviewer(UUID id, boolean siteOwner) {
+    }
+
     private final CourseService courses;
     private final LessonService lessons;
     private final CourseListingRepository listings;
@@ -95,8 +99,9 @@ public class ReviewService {
      * @param corrected the fields as they should be published, or null to keep them
      * @param note explanation for the owner; required when anything changes
      */
-    public void approve(UUID reviewerId, UUID courseId, CourseDetails corrected, String note) {
-        CourseListing listing = reviewable(reviewerId, courseId);
+    public void approve(Reviewer reviewer, UUID courseId, CourseDetails corrected, String note) {
+        CourseListing listing = reviewable(reviewer, courseId);
+        UUID reviewerId = reviewer.id();
         CourseDetails current = courses.get(courseId).details();
         if ((corrected == null ? current : corrected).tier() == null) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "tier required");
@@ -126,21 +131,21 @@ public class ReviewService {
         }
     }
 
-    public void requestChanges(UUID reviewerId, UUID courseId, String note) {
-        reviewable(reviewerId, courseId).requestChanges(reviewerId, note);
+    public void requestChanges(Reviewer reviewer, UUID courseId, String note) {
+        reviewable(reviewer, courseId).requestChanges(reviewer.id(), note);
         courses.get(courseId).unlock();
     }
 
     /** Final. The course stays locked. */
-    public void reject(UUID reviewerId, UUID courseId, String note) {
-        reviewable(reviewerId, courseId).reject(reviewerId, note);
+    public void reject(Reviewer reviewer, UUID courseId, String note) {
+        reviewable(reviewer, courseId).reject(reviewer.id(), note);
     }
 
-    /** A pending listing of someone else's course; nobody reviews their own. */
-    private CourseListing reviewable(UUID reviewerId, UUID courseId) {
+    /** A pending listing. An admin needs someone else to review their own course. */
+    private CourseListing reviewable(Reviewer reviewer, UUID courseId) {
         CourseListing listing = listings.findById(courseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (courses.get(courseId).getOwnerAccountId().equals(reviewerId)) {
+        if (!reviewer.siteOwner() && courses.get(courseId).getOwnerAccountId().equals(reviewer.id())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "own course");
         }
         if (listing.getStatus() != ListingStatus.PENDING) {

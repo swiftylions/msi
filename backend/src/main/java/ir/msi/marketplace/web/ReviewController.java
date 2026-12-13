@@ -4,6 +4,7 @@ import ir.msi.education.application.CourseInput;
 import ir.msi.identity.AccountPrincipal;
 import ir.msi.marketplace.application.ReviewService;
 import ir.msi.marketplace.application.ReviewService.CourseState;
+import ir.msi.marketplace.application.ReviewService.Reviewer;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -61,20 +62,25 @@ class ReviewController {
             @Valid @RequestBody(required = false) Approval body) {
         var corrected = body == null || body.course() == null ? null : body.course().toDetails();
         var note = body == null || body.note() == null || body.note().isBlank() ? null : body.note().strip();
-        reviews.approve(me.accountId(), id, corrected, note);
+        reviews.approve(reviewer(me), id, corrected, note);
     }
 
     @PostMapping("/api/admin/reviews/{id}/request-changes")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void requestChanges(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @Valid @RequestBody Reason body) {
-        reviews.requestChanges(me.accountId(), id, body.note().strip());
+        reviews.requestChanges(reviewer(me), id, body.note().strip());
     }
 
     @PostMapping("/api/admin/reviews/{id}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void reject(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @Valid @RequestBody Reason body) {
-        reviews.reject(me.accountId(), id, body.note().strip());
+        reviews.reject(reviewer(me), id, body.note().strip());
+    }
+
+    private static Reviewer reviewer(AccountPrincipal me) {
+        return new Reviewer(me.accountId(),
+                me.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_OWNER")));
     }
 }

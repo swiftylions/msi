@@ -89,8 +89,8 @@ class CourseReviewFlowTest {
     }
 
     @Test
-    void nobodyReviewsTheirOwnCourse() throws Exception {
-        TestBrowser admin = signedIn("OWNER");
+    void adminsCannotReviewTheirOwnCourse() throws Exception {
+        TestBrowser admin = signedIn("ADMIN");
         String id = create(admin, "text");
         admin.addCover(id);
         admin.addLesson(id);
@@ -100,6 +100,18 @@ class CourseReviewFlowTest {
         assertThat(admin.post(decision(id, "request-changes"), "{\"note\":\"x\"}").statusCode()).isEqualTo(403);
         assertThat(admin.post(decision(id, "reject"), "{\"note\":\"x\"}").statusCode()).isEqualTo(403);
         assertThat(admin.get("/api/my-courses/" + id).body()).contains("PENDING");
+    }
+
+    @Test
+    void theSiteOwnerPublishesTheirOwnCourse() throws Exception {
+        TestBrowser owner = signedIn("OWNER");
+        String id = create(owner, "text");
+        owner.addCover(id);
+        owner.addLesson(id);
+        assertThat(owner.post(submit(id), "").statusCode()).isEqualTo(204);
+
+        assertThat(owner.post(decision(id, "approve"), "").statusCode()).isEqualTo(204);
+        assertThat(owner.get("/api/my-courses/" + id).body()).contains("PUBLISHED");
     }
 
     @Test

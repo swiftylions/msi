@@ -40,7 +40,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       const body = action !== 'approve' ? { note } : changed ? { course: edited, note } : { note }
       const res = await send('POST', `/api/admin/reviews/${course.id}/${action}`, body)
       if (res.status === 204 || res.status === 409) return done()
-      if (res.status === 403) return setError('دوره‌ی خودتان را نمی‌توانید بررسی کنید.')
+      if (res.status === 403) return setError('دوره‌ی خودتان را مدیر دیگر یا مالک سایت بررسی می‌کند.')
       if (res.status === 400 || res.status === 422) return setError('مقدارها، رده‌ی دوره و توضیح را بررسی کنید.')
       setError('انجام نشد.')
     } catch {
