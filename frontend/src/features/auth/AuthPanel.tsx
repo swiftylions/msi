@@ -94,6 +94,11 @@ export function AuthPanel() {
             مدیریت کاربران
           </Link>
         )}
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/trash">
+            سطل زباله‌ی دوره‌ها
+          </Link>
+        )}
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
           خروج
         </button>

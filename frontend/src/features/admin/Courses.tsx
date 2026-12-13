@@ -4,26 +4,34 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { DeleteCourseDialog, type DeleteCourseDetails } from './DeleteCourseDialog'
 
 type CourseRow = { id: string; ownerAccountId: string; details: { title: string }; createdAt: string }
 
 export function Courses() {
   const { data, status, reload } = useLoad<CourseRow[]>('/api/admin/courses')
-  const [busyId, setBusyId] = useState<string>()
+  const [selected, setSelected] = useState<CourseRow>()
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function softDelete(course: CourseRow) {
-    if (!window.confirm(`دوره «${course.details.title}» به‌صورت نرم حذف شود؟`)) return
-    setBusyId(course.id)
+  async function softDelete(details: DeleteCourseDetails) {
+    if (!selected) return
+    setBusy(true)
     setError('')
     try {
-      const response = await send('DELETE', `/api/admin/courses/${course.id}`)
-      if (response.status === 204) reload()
-      else setError('حذف دوره انجام نشد.')
+      const response = await send('DELETE', '/api/admin/courses/' + selected.id, details)
+      if (response.status === 204) {
+        setSelected(undefined)
+        reload()
+      } else {
+        setError(response.status === 401 || response.status === 403
+          ? 'اجازه‌ی حذف این دوره را ندارید.'
+          : 'حذف دوره انجام نشد.')
+      }
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
     } finally {
-      setBusyId(undefined)
+      setBusy(false)
     }
   }
 
@@ -31,7 +39,10 @@ export function Courses() {
 
   return (
     <section className="w-full max-w-5xl space-y-4 text-right">
-      <h2 className="text-xl font-bold">مدیریت دوره‌ها</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">مدیریت دوره‌ها</h2>
+        <Link className="underline" to="/admin/trash">سطل زباله‌ی دوره‌ها</Link>
+      </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.length === 0 ? <p>دوره‌ای برای نمایش وجود ندارد.</p> : (
         <div className="overflow-x-auto">
@@ -51,8 +62,9 @@ export function Courses() {
                   <td className="p-2"><bdi dir="ltr">{course.ownerAccountId}</bdi></td>
                   <td className="p-2"><bdi dir="ltr">{new Date(course.createdAt).toLocaleDateString('fa-IR')}</bdi></td>
                   <td className="p-2">
-                    <button type="button" className={BUTTON} disabled={busyId === course.id}
-                      onClick={() => softDelete(course)}>حذف نرم</button>
+                    <button type="button" className={BUTTON + ' bg-brand-red'} onClick={() => setSelected(course)}>
+                      حذف نرم
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -61,6 +73,10 @@ export function Courses() {
         </div>
       )}
       <Link className="underline" to="/account">بازگشت به حساب</Link>
+      {selected && (
+        <DeleteCourseDialog courseTitle={selected.details.title} busy={busy}
+          onCancel={() => setSelected(undefined)} onConfirm={softDelete} />
+      )}
     </section>
   )
 }

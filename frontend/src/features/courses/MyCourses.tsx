@@ -6,8 +6,11 @@ import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { type CourseState, STATUS_LABEL } from './types'
 
+type DeletionNotice = { courseId: string; courseTitle: string; deletedAt: string; purgeAt: string; daysRemaining: number; message: string; ownerEditAllowedAfterRestore: boolean }
+
 export function MyCourses() {
   const { data, status, reload } = useLoad<CourseState[]>('/api/my-courses')
+  const { data: deletionNotices, reload: reloadNotices } = useLoad<DeletionNotice[]>('/api/my-courses/deletion-notices')
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,7 +41,7 @@ export function MyCourses() {
     setError('')
     try {
       const response = await send('DELETE', `/api/courses/${course.id}`)
-      if (response.status === 204) reload()
+      if (response.status === 204) { reload(); reloadNotices() }
       else setError('حذف دوره انجام نشد.')
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
@@ -52,6 +55,25 @@ export function MyCourses() {
   return (
     <section className="flex w-full max-w-md flex-col gap-4 text-right">
       <h2 className="text-xl font-bold">دوره‌های من</h2>
+      {deletionNotices && deletionNotices.length > 0 && (
+        <section aria-label="پیام‌های مربوط به دوره‌های حذف‌شده" className="flex flex-col gap-2 rounded-xl border border-brand-red/30 p-3">
+          <h3 className="font-bold">پیام‌های مربوط به دوره‌های حذف‌شده</h3>
+          {deletionNotices.map((notice) => (
+            <article key={notice.courseId} className="rounded-lg bg-brand-sky/15 p-3">
+              <p className="font-bold">{notice.courseTitle}</p>
+              <p className="whitespace-pre-line text-sm">{notice.message}</p>
+              <p className="mt-2 text-sm text-brand-red">
+                تا حذف دائمی: {notice.daysRemaining.toLocaleString('fa')} روز
+              </p>
+              <p className="text-xs opacity-70">
+                {notice.ownerEditAllowedAfterRestore
+                  ? 'در صورت بازیابی توسط Staff، امکان اصلاح و ارسال مجدد دارید.'
+                  : 'در صورت بازیابی، اجازه‌ی ویرایش این دوره داده نخواهد شد.'}
+              </p>
+            </article>
+          ))}
+        </section>
+      )}
       {data.length === 0 && <p>هنوز دوره‌ای نساخته‌اید.</p>}
       <ul className="flex flex-col gap-2">
         {data.map((c) => (

@@ -69,12 +69,23 @@ test.each(['USER', null])('%s cannot see the soft-delete action', async (role) =
 test('an admin soft-deletes the course through the staff endpoint', async () => {
   const fetchMock = server('ADMIN')
   document.cookie = 'XSRF-TOKEN=test-token; Path=/'
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderCourse()
   fireEvent.click(await screen.findByRole('button', { name: 'حذف نرم دوره' }))
+  fireEvent.change(await screen.findByLabelText('گزارش داخلی (فقط برای Staff)'), {
+    target: { value: 'policy violation' },
+  })
+  fireEvent.change(screen.getByLabelText('پیام برای صاحب دوره'), {
+    target: { value: 'لطفاً موارد اعلام‌شده را اصلاح کنید.' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'انتقال به سطل زباله' }))
   await waitFor(() => {
     expect(fetchMock).toHaveBeenCalledWith('/api/admin/courses/course-1', expect.objectContaining({
       method: 'DELETE',
+      body: JSON.stringify({
+        internalReport: 'policy violation',
+        ownerMessage: 'لطفاً موارد اعلام‌شده را اصلاح کنید.',
+        allowOwnerEditAfterRestore: false,
+      }),
     }))
   })
   expect(await screen.findByText('فهرست دوره‌ها')).toBeDefined()

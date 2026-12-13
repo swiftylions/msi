@@ -5,6 +5,7 @@ import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { fetchMe, type Me } from '../auth/api'
+import { DeleteCourseDialog, type DeleteCourseDetails } from '../admin/DeleteCourseDialog'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
@@ -22,6 +23,7 @@ function Course({ id }: { id: string }) {
   useTitle(data?.details.title)
   const [me, setMe] = useState<Me | null>()
   const [deleting, setDeleting] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const [playing, setPlaying] = useState<PublicLesson>()
@@ -48,13 +50,13 @@ function Course({ id }: { id: string }) {
     ['به‌روزرسانی', data.publishedAt ? new Date(data.publishedAt).toLocaleDateString('fa-IR') : ''],
   ].filter(([, value]) => value)
 
-  async function softDelete() {
-    if (!window.confirm('دوره «' + title + '» به‌صورت نرم حذف شود؟')) return
+  async function softDelete(details: DeleteCourseDetails) {
     setDeleting(true)
     setError('')
     try {
-      const response = await send('DELETE', '/api/admin/courses/' + courseId)
+      const response = await send('DELETE', '/api/admin/courses/' + courseId, details)
       if (response.status === 204) {
+        setShowDeleteDialog(false)
         navigate('/')
       } else if (response.status === 401 || response.status === 403) {
         setError('اجازه‌ی حذف این دوره را ندارید.')
@@ -79,7 +81,7 @@ function Course({ id }: { id: string }) {
         <h2 className="text-2xl font-bold">{title}</h2>
         {canSoftDelete && (
           <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
-            disabled={deleting} onClick={softDelete}>
+            disabled={deleting} onClick={() => setShowDeleteDialog(true)}>
             {deleting ? 'در حال حذف…' : 'حذف نرم دوره'}
           </button>
         )}
@@ -124,6 +126,10 @@ function Course({ id }: { id: string }) {
         <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play} />
       )}
       <Link className="underline" to="/">همه‌ی دوره‌ها</Link>
+      {showDeleteDialog && (
+        <DeleteCourseDialog courseTitle={title} busy={deleting}
+          onCancel={() => setShowDeleteDialog(false)} onConfirm={softDelete} />
+      )}
     </article>
   )
 }
