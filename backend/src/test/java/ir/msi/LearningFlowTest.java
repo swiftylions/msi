@@ -53,10 +53,10 @@ class LearningFlowTest {
         assertThat(student.browser().get(video).statusCode()).isEqualTo(200);
         assertThat(student.browser().get(learn + "/cover").statusCode()).isEqualTo(200);
         assertThat(stranger.browser().get(video).statusCode()).isEqualTo(404);
-        assertThat(stranger.browser().put(progress, "{\"positionSeconds\":0}").statusCode()).isEqualTo(404);
+        assertThat(stranger.browser().put(progress, "{\"positionSeconds\":0,\"ended\":false}").statusCode()).isEqualTo(404);
         assertThat(new TestBrowser(port).get(video).statusCode()).isEqualTo(401);
 
-        assertThat(student.browser().put(progress, "{\"positionSeconds\":-1}").statusCode()).isEqualTo(400);
+        assertThat(student.browser().put(progress, "{\"positionSeconds\":-1,\"ended\":false}").statusCode()).isEqualTo(400);
         assertThat(student.browser().put(progress, "{\"positionSeconds\":0,\"ended\":true}").statusCode())
                 .isEqualTo(204);
         assertThat(student.browser().get("/api/learn").body()).contains(course, "\"percent\":100");
