@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
+import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
