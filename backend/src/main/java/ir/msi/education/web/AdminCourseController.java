@@ -24,7 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class AdminCourseController {
 
-    record CourseRow(UUID id, UUID ownerAccountId, CourseDetails details, Instant createdAt) {
+    record CourseRow(UUID id, UUID ownerAccountId, CourseDetails details, Instant createdAt,
+            boolean ownedByCurrentAccount) {
     }
 
     record DeleteRequest(@NotBlank @Size(max = 2000) String internalReport,
@@ -40,9 +41,10 @@ class AdminCourseController {
     }
 
     @GetMapping("/api/admin/courses")
-    List<CourseRow> list() {
+    List<CourseRow> list(@AuthenticationPrincipal AccountPrincipal me) {
         return courses.allActive().stream()
-                .map(c -> new CourseRow(c.getId(), c.getOwnerAccountId(), c.details(), c.getCreatedAt()))
+                .map(c -> new CourseRow(c.getId(), c.getOwnerAccountId(), c.details(), c.getCreatedAt(),
+                        me.accountId().equals(c.getOwnerAccountId())))
                 .toList();
     }
 
