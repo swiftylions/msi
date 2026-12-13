@@ -37,6 +37,7 @@ function Course({ id }: { id: string }) {
 
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
+  const courseId = data.id
   const canSoftDelete = me?.role === 'ADMIN' || me?.role === 'OWNER'
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
@@ -52,7 +53,7 @@ function Course({ id }: { id: string }) {
     setDeleting(true)
     setError('')
     try {
-      const response = await send('DELETE', '/api/admin/courses/' + data.id)
+      const response = await send('DELETE', '/api/admin/courses/' + courseId)
       if (response.status === 204) {
         navigate('/')
       } else if (response.status === 401 || response.status === 403) {
