@@ -60,7 +60,9 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
     if (!editable || current === saved) return true
     const res = await send('PUT', `/api/courses/${course.id}`, details)
     if (res.status !== 204) {
-      setMessage('ذخیره نشد. عنوان نباید خالی باشد و دسته‌بندی‌ها باید از فهرست باشند.')
+      setMessage(res.status >= 500
+        ? 'ذخیره نشد؛ سرور خطا داد. کمی بعد دوباره امتحان کنید.'
+        : 'ذخیره نشد. عنوان نباید خالی باشد و دسته‌بندی‌ها باید از فهرست باشند.')
       return false
     }
     setSaved(current)
