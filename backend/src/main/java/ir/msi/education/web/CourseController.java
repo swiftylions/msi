@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -40,6 +41,12 @@ class CourseController {
     void cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id, HttpServletRequest request)
             throws IOException {
         covers.upload(me.accountId(), id, request.getInputStream());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        courses.softDeleteOwned(me.accountId(), id);
     }
 
     @PostMapping

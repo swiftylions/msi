@@ -89,6 +89,7 @@ public class ReviewService {
 
     public List<CourseState> pending() {
         return listings.findTop100ByStatusOrderBySubmittedAt(ListingStatus.PENDING).stream()
+                .filter(l -> courses.isActive(l.getCourseId()))
                 .map(l -> state(courses.get(l.getCourseId()), l, List.of(), lessons.outline(l.getCourseId())))
                 .toList();
     }

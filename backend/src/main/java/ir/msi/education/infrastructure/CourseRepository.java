@@ -24,6 +24,8 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
 
     List<Course> findTop100ByOwnerAccountIdOrderByCreatedAtDesc(UUID ownerAccountId);
 
+    List<Course> findTop200ByOrderByCreatedAtDesc();
+
     /** @param pattern a lower-case LIKE pattern with '!' as the escape character */
     @Query("""
             select c from Course c

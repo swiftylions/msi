@@ -84,6 +84,16 @@ export function AuthPanel() {
             ماکت قیمت
           </Link>
         )}
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/courses">
+            مدیریت دوره‌ها
+          </Link>
+        )}
+        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
+          <Link className="underline" to="/admin/users">
+            مدیریت کاربران
+          </Link>
+        )}
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
           خروج
         </button>

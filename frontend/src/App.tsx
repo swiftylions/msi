@@ -11,6 +11,8 @@ const MyCourses = lazy(() => import('./features/courses/MyCourses').then((m) => 
 const CourseEditor = lazy(() => import('./features/courses/CourseEditor').then((m) => ({ default: m.CourseEditor })))
 const PricingMock = lazy(() => import('./features/pricing/PricingMock').then((m) => ({ default: m.PricingMock })))
 const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
+const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
+const AdminUsers = lazy(() => import('./features/admin/Users').then((m) => ({ default: m.Users })))
 
 export function App() {
   return (
@@ -34,6 +36,8 @@ export function App() {
             <Route path="/account/courses/uploaded" element={<MyCourses />} />
             <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
             <Route path="/admin/reviews" element={<ReviewQueue />} />
+            <Route path="/admin/courses" element={<AdminCourses />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/pricing-mock" element={<PricingMock />} />
             <Route path="/:username" element={<PublicProfile />} />
             <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />

@@ -32,11 +32,12 @@ public class ProfileService {
     }
 
     public Optional<UserProfile> byUsername(String username) {
-        return profiles.findByUsername(username);
+        return profiles.findByUsername(username).filter(profile -> accounts.existsById(profile.getAccountId()));
     }
 
     public List<UserProfile> byAccountIds(Collection<UUID> accountIds) {
-        return profiles.findAllById(accountIds);
+        return profiles.findAllById(accountIds).stream()
+                .filter(profile -> accounts.existsById(profile.getAccountId())).toList();
     }
 
     /** The account always comes from the session, never from the request. */

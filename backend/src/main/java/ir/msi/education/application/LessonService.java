@@ -232,8 +232,9 @@ public class LessonService {
         return storage.load(lesson.getVideoKey());
     }
 
-    /** A preview lesson's video. The caller has checked that the course is published. */
+    /** A preview lesson's video. The course must still exist and the caller checks publication. */
     public Resource preview(UUID courseId, UUID lessonId) {
+        courses.findById(courseId).orElseThrow(LessonService::notFound);
         Lesson lesson = lesson(courseId, lessonId);
         if (!lesson.isPreview() || lesson.getVideoKey() == null) {
             throw notFound();

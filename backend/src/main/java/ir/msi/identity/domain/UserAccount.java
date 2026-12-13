@@ -8,10 +8,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Table(schema = "identity", name = "user_account")
+@SQLRestriction("deleted_at IS NULL")
 public class UserAccount {
 
     @Id
@@ -37,6 +39,9 @@ public class UserAccount {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     protected UserAccount() {
     }
@@ -65,5 +70,19 @@ public class UserAccount {
 
     public StaffRole getStaffRole() {
         return staffRole;
+    }
+
+    public AccountType getAccountType() {
+        return accountType;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void softDelete() {
+        if (deletedAt == null) {
+            deletedAt = Instant.now();
+        }
     }
 }

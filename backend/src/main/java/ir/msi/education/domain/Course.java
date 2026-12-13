@@ -16,10 +16,12 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Table(schema = "education", name = "course")
+@SQLRestriction("deleted_at IS NULL")
 public class Course {
 
     @Id
@@ -66,6 +68,9 @@ public class Course {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     protected Course() {
     }
 
@@ -107,12 +112,22 @@ public class Course {
         this.editable = true;
     }
 
+    public void softDelete() {
+        if (deletedAt == null) {
+            deletedAt = Instant.now();
+        }
+    }
+
     public UUID getId() {
         return id;
     }
 
     public UUID getOwnerAccountId() {
         return ownerAccountId;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public boolean isEditable() {

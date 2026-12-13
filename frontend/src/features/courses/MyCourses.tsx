@@ -7,10 +7,11 @@ import { useLoad } from '../../shared/useLoad'
 import { type CourseState, STATUS_LABEL } from './types'
 
 export function MyCourses() {
-  const { data, status } = useLoad<CourseState[]>('/api/my-courses')
+  const { data, status, reload } = useLoad<CourseState[]>('/api/my-courses')
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [deletingId, setDeletingId] = useState<string>()
   const navigate = useNavigate()
 
   async function create(event: FormEvent) {
@@ -31,6 +32,21 @@ export function MyCourses() {
     }
   }
 
+  async function softDelete(course: CourseState) {
+    if (!window.confirm(`دوره «${course.details.title}» به‌صورت نرم حذف شود؟`)) return
+    setDeletingId(course.id)
+    setError('')
+    try {
+      const response = await send('DELETE', `/api/courses/${course.id}`)
+      if (response.status === 204) reload()
+      else setError('حذف دوره انجام نشد.')
+    } catch {
+      setError('ارتباط با سرور برقرار نشد.')
+    } finally {
+      setDeletingId(undefined)
+    }
+  }
+
   if (!data) return <LoadState status={status} />
 
   return (
@@ -42,6 +58,8 @@ export function MyCourses() {
           <li key={c.id} className="rounded-lg border border-brand-moss/20 p-3">
             <Link className="underline" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
             <span className="mr-2 text-sm text-brand-violet">{STATUS_LABEL[c.status]}</span>
+            <button type="button" className="mr-3 text-sm text-brand-red underline disabled:opacity-50"
+              disabled={deletingId === c.id} onClick={() => softDelete(c)}>حذف نرم</button>
             {c.reviewNote && <span className="mr-2 text-sm">· پیام ادمین دارد</span>}
           </li>
         ))}
