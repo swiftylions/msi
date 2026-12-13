@@ -65,6 +65,7 @@ class CourseTrashFlowTest {
     void ownerCanTrashRestoreAndPermanentlyDeleteTheirPublishedCourse() throws Exception {
         TestBrowser owner = signedIn(null);
         TestBrowser anotherOwner = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
         String id = createSubmittedCourse(owner);
 
         jdbc.update("UPDATE marketplace.course_listing SET status = 'PUBLISHED' WHERE course_id = ?::uuid", id);
@@ -76,6 +77,8 @@ class CourseTrashFlowTest {
         assertThat(owner.get("/api/my-courses/trash").body()).contains(id);
         assertThat(owner.get("/api/my-courses/trash").body()).doesNotContain("internalReport");
         assertThat(owner.get("/api/my-courses/deletion-notices").body()).doesNotContain(id);
+        // Owner-initiated deletions belong exclusively to personal trash, not the staff trash.
+        assertThat(admin.get("/api/admin/trash/courses").body()).doesNotContain(id);
 
         // Personal trash and its actions are scoped to both the course owner and the deleting owner.
         assertThat(anotherOwner.get("/api/my-courses/trash").body()).doesNotContain(id);
