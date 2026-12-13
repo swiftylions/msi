@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
+import { fetchMe, type Me } from '../auth/api'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
@@ -18,10 +19,24 @@ export function CoursePage() {
 function Course({ id }: { id: string }) {
   const { data, status } = useLoad<PublicCourse>(`/api/catalog/${encodeURIComponent(id)}`)
   useTitle(data?.details.title)
+  const [me, setMe] = useState<Me | null>()
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
   const [playing, setPlaying] = useState<PublicLesson>()
   const player = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let current = true
+    fetchMe()
+      .then((account) => { if (current) setMe(account) })
+      .catch(() => { if (current) setMe(null) })
+    return () => { current = false }
+  }, [])
+
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
+  const canSoftDelete = me?.role === 'ADMIN' || me?.role === 'OWNER'
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
   const facts = [
@@ -31,6 +46,26 @@ function Course({ id }: { id: string }) {
     ['به‌روزرسانی', data.publishedAt ? new Date(data.publishedAt).toLocaleDateString('fa-IR') : ''],
   ].filter(([, value]) => value)
 
+  async function softDelete() {
+    if (!window.confirm('دوره «' + title + '» به‌صورت نرم حذف شود؟')) return
+    setDeleting(true)
+    setError('')
+    try {
+      const response = await send('DELETE', '/api/admin/courses/' + data.id)
+      if (response.status === 204) {
+        navigate('/')
+      } else if (response.status === 401 || response.status === 403) {
+        setError('اجازه‌ی حذف این دوره را ندارید.')
+      } else {
+        setError('حذف دوره انجام نشد.')
+      }
+    } catch {
+      setError('ارتباط با سرور برقرار نشد.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   function play(lesson: PublicLesson) {
     setPlaying(lesson)
     player.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
@@ -38,7 +73,16 @@ function Course({ id }: { id: string }) {
 
   return (
     <article className="flex w-full max-w-2xl flex-col gap-3 text-right break-words">
-      <h2 className="text-2xl font-bold">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">{title}</h2>
+        {canSoftDelete && (
+          <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
+            disabled={deleting} onClick={softDelete}>
+            {deleting ? 'در حال حذف…' : 'حذف نرم دوره'}
+          </button>
+        )}
+      </div>
+      {error && <p role="alert" className="text-brand-red">{error}</p>}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
       <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
