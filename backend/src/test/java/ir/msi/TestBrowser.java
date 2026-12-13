@@ -38,6 +38,10 @@ public class TestBrowser {
         return write("DELETE", path, "");
     }
 
+    public HttpResponse<String> delete(String path, String json) throws Exception {
+        return write("DELETE", path, json);
+    }
+
     /** Uploads raw bytes as a video. */
     public HttpResponse<String> putVideo(String path, byte[] bytes) throws Exception {
         return putFile(path, "video/mp4", bytes);

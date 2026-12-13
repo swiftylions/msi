@@ -35,7 +35,8 @@ class SoftDeleteFlowTest {
 
         String teacherCourse = createCourse(teacher);
         assertThat(owner.delete("/api/courses/" + teacherCourse).statusCode()).isEqualTo(404);
-        assertThat(admin.delete("/api/admin/courses/" + teacherCourse).statusCode()).isEqualTo(204);
+        assertThat(admin.delete("/api/admin/courses/" + teacherCourse,
+                deleteReason("گزارش داخلی", "پیام برای صاحب دوره", false)).statusCode()).isEqualTo(204);
         assertThat(teacher.get("/api/my-courses/" + teacherCourse).statusCode()).isEqualTo(404);
     }
 
@@ -95,9 +96,15 @@ class SoftDeleteFlowTest {
     private String createCourse(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", COURSE);
         assertThat(response.statusCode()).isEqualTo(201);
-        var matcher = Pattern.compile("\"id\":\"([^\"]+)\"").matcher(response.body());
+        var matcher = Pattern.compile("\\"id\\":\\"([^\\"]+)\\"").matcher(response.body());
         assertThat(matcher.find()).isTrue();
         return matcher.group(1);
+    }
+
+    private static String deleteReason(String report, String message, boolean allowEdit) {
+        return """
+                {"internalReport":"%s","ownerMessage":"%s","allowOwnerEditAfterRestore":%s}
+                """.formatted(report, message, allowEdit);
     }
 
     private String accountId(String phone) {
@@ -106,6 +113,6 @@ class SoftDeleteFlowTest {
     }
 
     private static String credentials(String phone) {
-        return "{\"phone\":\"%s\",\"password\":\"a-good-password\"}".formatted(phone);
+        return "{\\"phone\\":\\"%s\\",\\"password\\":\\"a-good-password\\"}".formatted(phone);
     }
 }

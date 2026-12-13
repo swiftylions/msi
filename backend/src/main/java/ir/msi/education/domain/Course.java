@@ -71,6 +71,18 @@ public class Course {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(name = "deleted_by_account_id")
+    private UUID deletedByAccountId;
+
+    @Column(name = "deletion_internal_report", length = 2000)
+    private String deletionInternalReport;
+
+    @Column(name = "deletion_owner_message", length = 1000)
+    private String deletionOwnerMessage;
+
+    @Column(name = "allow_owner_edit_after_restore", nullable = false)
+    private boolean ownerEditAllowedAfterRestore;
+
     protected Course() {
     }
 
@@ -112,10 +124,23 @@ public class Course {
         this.editable = true;
     }
 
-    public void softDelete() {
-        if (deletedAt == null) {
-            deletedAt = Instant.now();
+    public void softDelete(UUID actorId, String internalReport, String ownerMessage,
+            boolean ownerEditAllowedAfterRestore) {
+        if (deletedAt != null) {
+            throw new IllegalStateException("course is already in trash");
         }
+        deletedAt = Instant.now();
+        deletedByAccountId = actorId;
+        deletionInternalReport = internalReport;
+        deletionOwnerMessage = ownerMessage;
+        this.ownerEditAllowedAfterRestore = ownerEditAllowedAfterRestore;
+    }
+
+    public void restore() {
+        if (deletedAt == null) {
+            throw new IllegalStateException("course is not in trash");
+        }
+        deletedAt = null;
     }
 
     public UUID getId() {
@@ -128,6 +153,26 @@ public class Course {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public UUID getDeletedByAccountId() {
+        return deletedByAccountId;
+    }
+
+    public String getDeletionInternalReport() {
+        return deletionInternalReport;
+    }
+
+    public String getDeletionOwnerMessage() {
+        return deletionOwnerMessage;
+    }
+
+    public boolean isOwnerEditAllowedAfterRestore() {
+        return ownerEditAllowedAfterRestore;
     }
 
     public boolean isEditable() {

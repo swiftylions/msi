@@ -37,6 +37,7 @@ class SecurityConfig {
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/trash/courses/*").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
                         // Fail closed: everything not listed above needs a session.
                         .anyRequest().authenticated())

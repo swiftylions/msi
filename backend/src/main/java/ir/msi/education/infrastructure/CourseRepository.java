@@ -4,6 +4,7 @@ import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseLevel;
 import ir.msi.education.domain.CourseType;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -12,7 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CourseRepository extends JpaRepository<Course, UUID> {
 
@@ -25,6 +28,27 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     List<Course> findTop100ByOwnerAccountIdOrderByCreatedAtDesc(UUID ownerAccountId);
 
     List<Course> findTop200ByOrderByCreatedAtDesc();
+
+    // Native queries intentionally bypass @SQLRestriction so staff can manage the trash.
+    @Query(value = "SELECT * FROM education.course WHERE id = :id AND deleted_at IS NOT NULL",
+            nativeQuery = true)
+    Optional<Course> findDeletedById(@Param("id") UUID id);
+
+    @Query(value = "SELECT * FROM education.course WHERE deleted_at IS NOT NULL ORDER BY deleted_at ASC",
+            nativeQuery = true)
+    List<Course> findDeletedCourses();
+
+    @Query(value = "SELECT * FROM education.course WHERE owner_account_id = :ownerId AND deleted_at IS NOT NULL ORDER BY deleted_at DESC",
+            nativeQuery = true)
+    List<Course> findDeletedByOwnerAccountId(@Param("ownerId") UUID ownerId);
+
+    @Query(value = "SELECT id FROM education.course WHERE deleted_at <= :cutoff ORDER BY deleted_at ASC LIMIT 100",
+            nativeQuery = true)
+    List<UUID> findExpiredDeletedIds(@Param("cutoff") Instant cutoff);
+
+    @Modifying
+    @Query(value = "DELETE FROM education.course_topic WHERE course_id = :courseId", nativeQuery = true)
+    void deleteTopicsByCourseId(@Param("courseId") UUID courseId);
 
     /** @param pattern a lower-case LIKE pattern with '!' as the escape character */
     @Query("""

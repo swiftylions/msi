@@ -2,6 +2,7 @@ package ir.msi.education.web;
 
 import ir.msi.education.application.CourseInput;
 import ir.msi.education.application.CourseService;
+import ir.msi.education.application.CourseTrashService;
 import ir.msi.education.application.CoverService;
 import ir.msi.identity.AccountPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,12 +28,13 @@ class CourseController {
     }
 
     private final CourseService courses;
-
     private final CoverService covers;
+    private final CourseTrashService trash;
 
-    CourseController(CourseService courses, CoverService covers) {
+    CourseController(CourseService courses, CoverService covers, CourseTrashService trash) {
         this.courses = courses;
         this.covers = covers;
+        this.trash = trash;
     }
 
     /** The request body is the image itself. */
@@ -46,7 +48,7 @@ class CourseController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
-        courses.softDeleteOwned(me.accountId(), id);
+        trash.softDeleteOwned(me.accountId(), id);
     }
 
     @PostMapping

@@ -1,0 +1,128 @@
+package ir.msi;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class CourseTrashFlowTest {
+
+    private static final String COURSE = """
+            {"title":"Trash lifecycle test","topics":["مسترینگ"],"type":"SHORT","level":"BEGINNER","tier":"GOLD","description":"Course description"}
+            """;
+
+    @LocalServerPort
+    int port;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Test
+    void staffDeleteNotifiesOwnerAndRestoresForChangesWhenAllowed() throws Exception {
+        TestBrowser owner = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        String id = createSubmittedCourse(owner);
+
+        assertThat(admin.delete("/api/admin/courses/" + id,
+                deletion("staff-only report", "Please revise the course before resubmitting.", true))
+                .statusCode()).isEqualTo(204);
+
+        var trash = admin.get("/api/admin/trash/courses");
+        assertThat(trash.statusCode()).isEqualTo(200);
+        assertThat(trash.body()).contains(id, "staff-only report", "Please revise the course before resubmitting.");
+
+        var notices = owner.get("/api/my-courses/deletion-notices");
+        assertThat(notices.statusCode()).isEqualTo(200);
+        assertThat(notices.body()).contains("Please revise the course before resubmitting.");
+        assertThat(notices.body()).doesNotContain("staff-only report");
+        assertThat(owner.get("/api/my-courses/" + id).statusCode()).isEqualTo(404);
+
+        assertThat(admin.post("/api/admin/trash/courses/" + id + "/restore", "{}").statusCode()).isEqualTo(204);
+        var restored = owner.get("/api/my-courses/" + id);
+        assertThat(restored.statusCode()).isEqualTo(200);
+        assertThat(restored.body()).contains("\\"status\\":\\"NEEDS_CHANGES\\"");
+        assertThat(restored.body()).contains("Please revise the course before resubmitting.");
+
+        assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(204);
+        assertThat(owner.post("/api/my-courses/" + id + "/submit", "{}").statusCode()).isEqualTo(204);
+        assertThat(owner.get("/api/my-courses/" + id).body()).contains("\\"status\\":\\"PENDING\\"");
+    }
+
+    @Test
+    void restoreWithoutEditPermissionKeepsCourseLockedAndRejected() throws Exception {
+        TestBrowser owner = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        String id = createCourse(owner);
+
+        assertThat(admin.delete("/api/admin/courses/" + id,
+                deletion("compliance report", "This course cannot be edited or resubmitted.", false))
+                .statusCode()).isEqualTo(204);
+        assertThat(admin.post("/api/admin/trash/courses/" + id + "/restore", "{}").statusCode()).isEqualTo(204);
+
+        var restored = owner.get("/api/my-courses/" + id);
+        assertThat(restored.statusCode()).isEqualTo(200);
+        assertThat(restored.body()).contains("\\"status\\":\\"REJECTED\\"");
+        assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(409);
+    }
+
+    @Test
+    void onlyOwnerCanPermanentlyDeleteAndExpiredCoursesCannotBeRestored() throws Exception {
+        TestBrowser owner = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        TestBrowser siteOwner = signedIn("OWNER");
+        String id = createCourse(owner);
+
+        assertThat(admin.delete("/api/admin/courses/" + id,
+                deletion("report", "Owner notice", true)).statusCode()).isEqualTo(204);
+        assertThat(admin.delete("/api/admin/trash/courses/" + id).statusCode()).isEqualTo(403);
+        assertThat(siteOwner.delete("/api/admin/trash/courses/" + id).statusCode()).isEqualTo(204);
+        assertThat(admin.get("/api/admin/trash/courses").body()).doesNotContain(id);
+
+        String expiredId = createCourse(owner);
+        assertThat(admin.delete("/api/admin/courses/" + expiredId,
+                deletion("report", "Owner notice", true)).statusCode()).isEqualTo(204);
+        jdbc.update("UPDATE education.course SET deleted_at = now() - interval '31 days' WHERE id = ?::uuid",
+                expiredId);
+        assertThat(admin.post("/api/admin/trash/courses/" + expiredId + "/restore", "{}").statusCode())
+                .isEqualTo(410);
+    }
+
+    private String createSubmittedCourse(TestBrowser browser) throws Exception {
+        String id = createCourse(browser);
+        browser.addCover(id);
+        browser.addLesson(id);
+        assertThat(browser.post("/api/my-courses/" + id + "/submit", "{}").statusCode()).isEqualTo(204);
+        return id;
+    }
+
+    private String createCourse(TestBrowser browser) throws Exception {
+        var response = browser.post("/api/courses", COURSE);
+        assertThat(response.statusCode()).isEqualTo(201);
+        return response.body().split("\\"")[3];
+    }
+
+    private TestBrowser signedIn(String role) throws Exception {
+        TestBrowser browser = new TestBrowser(port);
+        int digits = ThreadLocalRandom.current().nextInt(10_000_000);
+        String phone = "0936%07d".formatted(digits);
+        String json = "{\\"phone\\":\\"%s\\",\\"password\\":\\"a-good-password\\"}".formatted(phone);
+        assertThat(browser.post("/api/auth/register", json).statusCode()).isEqualTo(201);
+        if (role != null) {
+            jdbc.update("UPDATE identity.user_account SET staff_role = ? WHERE phone = ?",
+                    role, "+98" + phone.substring(1));
+        }
+        assertThat(browser.post("/api/auth/login", json).statusCode()).isEqualTo(204);
+        return browser;
+    }
+
+    private static String deletion(String report, String message, boolean allowEdit) {
+        return """
+                {"internalReport":"%s","ownerMessage":"%s","allowOwnerEditAfterRestore":%s}
+                """.formatted(report, message, allowEdit);
+    }
+}

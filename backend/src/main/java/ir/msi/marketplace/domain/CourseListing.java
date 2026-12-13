@@ -48,9 +48,45 @@ public class CourseListing {
         return listing;
     }
 
+    public static CourseListing restoredForChanges(UUID courseId, UUID reviewer, String note) {
+        CourseListing listing = new CourseListing();
+        listing.courseId = courseId;
+        listing.status = ListingStatus.NEEDS_CHANGES;
+        listing.reviewNote = note;
+        listing.reviewerId = reviewer;
+        listing.submittedAt = Instant.now();
+        listing.reviewedAt = Instant.now();
+        return listing;
+    }
+
+    public static CourseListing restoredRejected(UUID courseId, UUID reviewer, String note) {
+        CourseListing listing = new CourseListing();
+        listing.courseId = courseId;
+        listing.status = ListingStatus.REJECTED;
+        listing.reviewNote = note;
+        listing.reviewerId = reviewer;
+        listing.submittedAt = Instant.now();
+        listing.reviewedAt = Instant.now();
+        return listing;
+    }
+
     public void resubmit() {
         require(ListingStatus.NEEDS_CHANGES);
         pending();
+    }
+
+    public void restoreForChanges(UUID reviewer, String note) {
+        status = ListingStatus.NEEDS_CHANGES;
+        reviewNote = note;
+        reviewerId = reviewer;
+        reviewedAt = Instant.now();
+    }
+
+    public void restoreRejected(UUID reviewer, String note) {
+        status = ListingStatus.REJECTED;
+        reviewNote = note;
+        reviewerId = reviewer;
+        reviewedAt = Instant.now();
     }
 
     public void approve(UUID reviewer, String note) {
