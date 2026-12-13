@@ -1,6 +1,6 @@
 import { INPUT } from '../../shared/styles'
 import { TopicPicker } from './TopicPicker'
-import { type CourseDetails, LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from './types'
+import { type CourseDetails, FIELD_LABEL, LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from './types'
 
 type Props = { value: CourseDetails; onChange: (value: CourseDetails) => void }
 
@@ -32,12 +32,27 @@ export function BasicFields(props: Props) {
   )
 }
 
+/** One item per line; the server drops blank lines. */
+function ListField({ value, onChange, name }: Props & { name: 'outcomes' | 'requirements' | 'audience' }) {
+  return (
+    <label>
+      {FIELD_LABEL[name]}
+      <textarea className={INPUT} rows={4} maxLength={2000} value={value[name].join('\n')}
+        onChange={(e) => onChange({ ...value, [name]: e.target.value.split('\n') })} />
+      <span className="text-sm opacity-70">هر مورد در یک خط؛ حداکثر ۱۰ مورد و هر مورد ۲۰۰ نویسه (اختیاری)</span>
+    </label>
+  )
+}
+
 export function AboutFields(props: Props) {
   const field = binder(props)
   return (
     <>
       <label>توضیحات<textarea rows={8} maxLength={5000} {...field('description')} /></label>
       <TopicPicker value={props.value.topics} onChange={(topics) => props.onChange({ ...props.value, topics })} />
+      <ListField {...props} name="outcomes" />
+      <ListField {...props} name="requirements" />
+      <ListField {...props} name="audience" />
     </>
   )
 }

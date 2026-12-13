@@ -5,6 +5,9 @@ export type CourseDetails = {
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
   tier: 'SILVER' | 'GOLD' | 'DIAMOND' | null
   description: string
+  outcomes: string[]
+  requirements: string[]
+  audience: string[]
 }
 
 export type Lesson = {
@@ -49,6 +52,9 @@ export const FIELD_LABEL = {
   level: 'سطح',
   tier: 'رده',
   description: 'توضیحات',
+  outcomes: 'آنچه یاد می‌گیرید',
+  requirements: 'پیش‌نیازها',
+  audience: 'مناسب چه کسانی',
 }
 /** «، رده‌ی طلایی», or nothing for a course without a tier. */
 export const tierSuffix = (tier: CourseDetails['tier']) => (tier ? `، رده‌ی ${TIER_LABEL[tier]}` : '')

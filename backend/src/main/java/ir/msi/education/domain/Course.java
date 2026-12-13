@@ -2,6 +2,7 @@ package ir.msi.education.domain;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +14,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
@@ -54,6 +56,18 @@ public class Course {
 
     @Column(nullable = false, length = 5000)
     private String description;
+
+    @Convert(converter = LineListConverter.class)
+    @Column(name = "learning_outcomes", nullable = false, length = 2100)
+    private List<String> outcomes = List.of();
+
+    @Convert(converter = LineListConverter.class)
+    @Column(nullable = false, length = 2100)
+    private List<String> requirements = List.of();
+
+    @Convert(converter = LineListConverter.class)
+    @Column(name = "target_audience", nullable = false, length = 2100)
+    private List<String> audience = List.of();
 
     @Column(name = "cover_key")
     private String coverKey;
@@ -101,6 +115,9 @@ public class Course {
         this.level = details.level();
         this.tier = details.tier();
         this.description = details.description();
+        this.outcomes = details.outcomes();
+        this.requirements = details.requirements();
+        this.audience = details.audience();
     }
 
     public void attachCover(String key) {
@@ -180,6 +197,7 @@ public class Course {
     }
 
     public CourseDetails details() {
-        return new CourseDetails(title, topics.stream().sorted().toList(), type, level, tier, description);
+        return new CourseDetails(title, topics.stream().sorted().toList(), type, level, tier, description,
+                outcomes, requirements, audience);
     }
 }

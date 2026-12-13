@@ -13,7 +13,7 @@ afterEach(() => {
 
 const course = {
   id: 'course-1',
-  details: { title: 'دوره آزمایشی', topics: [], type: 'SHORT', level: 'BEGINNER', tier: null, description: '' },
+  details: { title: 'دوره آزمایشی', topics: [], type: 'SHORT', level: 'BEGINNER', tier: null, description: '', outcomes: ['میکس یک آهنگ'], requirements: [], audience: [] },
   cover: null,
   chapters: [],
   publishedAt: null,

@@ -121,6 +121,10 @@ public class ReviewService {
             record(courseId, reviewerId, "level", current.level().name(), corrected.level().name());
             record(courseId, reviewerId, "tier", name(current.tier()), name(corrected.tier()));
             record(courseId, reviewerId, "description", current.description(), corrected.description());
+            record(courseId, reviewerId, "outcomes", lines(current.outcomes()), lines(corrected.outcomes()));
+            record(courseId, reviewerId, "requirements", lines(current.requirements()),
+                    lines(corrected.requirements()));
+            record(courseId, reviewerId, "audience", lines(current.audience()), lines(corrected.audience()));
             courses.correct(courseId, corrected);
         }
         listing.approve(reviewerId, note);
@@ -153,6 +157,10 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "not pending");
         }
         return listing;
+    }
+
+    private static String lines(List<String> items) {
+        return String.join("\n", items);
     }
 
     private static String name(Enum<?> value) {

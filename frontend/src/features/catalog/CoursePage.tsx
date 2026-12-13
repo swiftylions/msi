@@ -9,6 +9,7 @@ import { fetchMe, type Me } from '../auth/api'
 import { DeleteCourseDialog, type DeleteCourseDetails } from '../admin/DeleteCourseDialog'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
+import { GoalList } from '../courses/GoalList'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
 import { Curriculum } from './Curriculum'
@@ -182,10 +183,13 @@ function Course({ id }: { id: string }) {
           مدرس: <Link className="underline" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
         </p>
       )}
-      <p className="whitespace-pre-line">{description}</p>
+      <GoalList details={data.details} name="outcomes" />
       {data.chapters.length > 0 && (
         <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play} />
       )}
+      <GoalList details={data.details} name="requirements" />
+      <p className="whitespace-pre-line">{description}</p>
+      <GoalList details={data.details} name="audience" />
       <Link className="underline" to="/">همه‌ی دوره‌ها</Link>
       {showDeleteDialog && (
         <DeleteCourseDialog courseTitle={title} busy={deleting}

@@ -18,7 +18,7 @@ const course = (status: string) => ({
   chapters: [{ id: 'ch1', title: 'فصل ۱', lessons: [
     { id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null, durationSeconds: null, preview: false },
   ] }],
-  details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', tier: null, description: 'متن' },
+  details: { title: 'میکس', topics: ['میکس'], type: 'SHORT', level: 'BEGINNER', tier: null, description: 'متن', outcomes: [], requirements: [], audience: [] },
 })
 
 const answer = (body: unknown) => ({ status: 200, ok: true, json: async () => body })

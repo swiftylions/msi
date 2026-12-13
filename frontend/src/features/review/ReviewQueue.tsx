@@ -6,6 +6,7 @@ import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { coverUrl } from '../courses/cover'
 import { CourseFields } from '../courses/CourseFields'
+import { GoalList } from '../courses/GoalList'
 import { LessonList } from '../courses/LessonList'
 import { TopicList } from '../courses/TopicPicker'
 import { type CourseDetails, type CourseState, LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
@@ -57,6 +58,9 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics} />
       <p className="whitespace-pre-line">{description}</p>
+      <GoalList details={course.details} name="outcomes" />
+      <GoalList details={course.details} name="requirements" />
+      <GoalList details={course.details} name="audience" />
       <LessonList chapters={course.chapters} />
       <button type="button" className="self-start underline"
         onClick={() => setEdited(edited ? undefined : course.details)}>

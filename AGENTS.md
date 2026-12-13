@@ -7,6 +7,7 @@ Online marketplace for music and audio courses. You have no memory of earlier wo
 - **`main` is reserved for major releases only.** Never bring work to `main` until it is ready to be presented as an MVP / major release and the owner explicitly approves it. Unfinished work remains on work branches.
 - **Never commit, push, or merge to `main`.** Only the owner promotes reviewed, release-ready work to `main`.
 - ChatGPT branches use `ChatGPT/<sequence>-<change-name>`. The sequence is chronological across ChatGPT changes; `01` identifies the first ChatGPT change (example: `ChatGPT/01-soft-delete`).
+- Claude branches use `claude/<sequence>-<change-name>`, numbered from `05` on, continuing after `ChatGPT/04` so the order of versions stays visible (first: `claude/05-course-outcomes`).
 - **Never touch a branch you did not create** in this work: no commit, push, rebase, reset, rename or delete. To build on another model's work, branch from it.
 - Never force-push, rewrite pushed history, delete branches or tags, or use `--no-verify`. Never set `ALLOW_MAIN` or `ALLOW_HISTORY_CHANGE`; those are the owner's.
 - Small commits with clear messages, so any step can be undone with `git revert`.

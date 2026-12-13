@@ -3,6 +3,7 @@
 آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۳
 
 ## شاخه‌ها
+**آخرین کار: `claude/05-course-outcomes`** (از `ChatGPT/04-soft-delete`)؛ کار بعدی را از همین شروع کن مگر مالک چیز دیگری بگوید. متن زیر تاریخچه‌ی زنجیره‌ی Soft Delete است.
 **شاخه‌ی پایه‌ی تعیین‌شده برای تغییر Soft Delete: `claude/chapters`**؛ این شاخه شامل Tier، کاور، فصل‌بندی و پیش‌نمایش است و Migrationهای V8 تا V10 را دارد.
 شاخه‌ی `ChatGPT/02-soft-delete` نسخه‌ی پایه‌ی Soft Delete است. شاخه‌ی `chatgpt/03-soft-delete` تکمیل سطل مدیریتی است؛ انشعاب مستقیم از `ChatGPT/02-soft-delete`.
 شاخه‌ی فعلی توسعه‌ی سطل شخصی صاحب دوره: `ChatGPT/04-soft-delete`؛ انشعاب مستقیم از آخرین commit برنچ `chatgpt/03-soft-delete`.
@@ -26,12 +27,13 @@
 | رده‌ی دوره (Silver/Gold/Diamond): پیشنهاد مدرس، تثبیت ادمین | `CourseTier` |
 | بررسی ادمین: تأیید، برگشت برای اصلاح، رد دائمی، اصلاح با اعلام تغییرات | `marketplace` ، `features/review` |
 | فهرست عمومی، جستجو، صفحه‌ی دوره | `CatalogController` ، `features/catalog` |
+| «آنچه یاد می‌گیرید»، پیش‌نیازها، مناسب چه کسانی (اختیاری؛ هر کدام حداکثر ۱۰ مورد ۲۰۰ نویسه‌ای) | `CourseInput`، `features/courses/GoalList.tsx`، V13 |
 | **ماکت** قیمت (ذخیره نمی‌شود) | `features/pricing` ، `/admin/pricing-mock` |
 | حذف نرم دوره با گزارش داخلی و پیام صاحب دوره؛ سطل مدیریتی، بازیابی، حذف دائمی Owner-only، پاک‌سازی خودکار حداکثر ۳۰ روز پس از حذف | `CourseTrashService`، `/admin/trash`، `/api/my-courses/deletion-notices` و Migration V12 |
 | سطل زباله‌ی شخصی صاحب دوره؛ حذف دوره‌ی منتشرشده، بازیابی با حفظ وضعیت قبلی انتشار، حذف دائمی دوره‌های حذف‌شده توسط خود صاحب دوره | `/account/courses/trash` و `/api/my-courses/trash` |
 | حذف نرم حساب کاربری از پنل مدیریت | `identity.user_account.deleted_at` و `/admin/users` |
 
-مهاجرت‌ها: V1 تا V12. بعدی V13.
+مهاجرت‌ها: V1 تا V13. بعدی V14.
 
 ## سطل زباله‌ی دوره
 - سطل مدیریتی فقط حذف‌های انجام‌شده توسط Staff را نمایش می‌دهد؛ حذف دائمی دستی در این بخش فقط برای Owner مجاز است.

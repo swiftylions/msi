@@ -146,6 +146,29 @@ class CourseReviewFlowTest {
                 .doesNotContain("\"field\":\"title\"");
     }
 
+    @Test
+    void courseGoalsAreTidiedLimitedAndPublished() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        String id = create(teacher, "text");
+        teacher.addCover(id);
+        teacher.addLesson(id);
+        String course = COURSE.formatted("text").strip();
+        String open = course.substring(0, course.length() - 1);
+
+        String goals = open + ",\"outcomes\":[\" mix a song \",\"\",\"master it\"],"
+                + "\"requirements\":[\"a DAW\"],\"audience\":[\"new producers\"]}";
+        assertThat(teacher.put("/api/courses/" + id, goals).statusCode()).isEqualTo(204);
+        assertThat(teacher.get("/api/my-courses/" + id).body())
+                .contains("\"outcomes\":[\"mix a song\",\"master it\"]", "a DAW", "new producers");
+
+        String tooLong = open + ",\"outcomes\":[\"" + "x".repeat(201) + "\"]}";
+        assertThat(teacher.put("/api/courses/" + id, tooLong).statusCode()).isEqualTo(400);
+
+        assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
+        assertThat(signedIn("ADMIN").post(decision(id, "approve"), "").statusCode()).isEqualTo(204);
+        assertThat(new TestBrowser(port).get("/api/catalog/" + id).body()).contains("mix a song", "new producers");
+    }
+
     private static String submit(String id) {
         return "/api/my-courses/" + id + "/submit";
     }

@@ -8,6 +8,7 @@ import { PriceRangeStep } from '../pricing/PriceRangeStep'
 import { coverUrl } from './cover'
 import { AboutFields, BasicFields } from './CourseFields'
 import { CoverField } from './CoverField'
+import { GoalList } from './GoalList'
 import { LessonManager } from './LessonManager'
 import { TopicList } from './TopicPicker'
 import {
@@ -62,7 +63,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
     if (res.status !== 204) {
       setMessage(res.status >= 500
         ? 'ذخیره نشد؛ سرور خطا داد. کمی بعد دوباره امتحان کنید.'
-        : 'ذخیره نشد. عنوان نباید خالی باشد و دسته‌بندی‌ها باید از فهرست باشند.')
+        : 'ذخیره نشد. عنوان نباید خالی باشد، دسته‌بندی‌ها باید از فهرست باشند و هر فهرست حداکثر ۱۰ مورد ۲۰۰ نویسه‌ای دارد.')
       return false
     }
     setSaved(current)
@@ -154,6 +155,11 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
           <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}{tierSuffix(details.tier)}</dd>
           <dd>{details.topics.length > 0 ? <TopicList names={details.topics} /> : 'بدون دسته‌بندی'}</dd>
           <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>
+          <dd className="flex flex-col gap-2">
+            <GoalList details={details} name="outcomes" />
+            <GoalList details={details} name="requirements" />
+            <GoalList details={details} name="audience" />
+          </dd>
           <dd>
             {course.chapters.length.toLocaleString('fa')} فصل،{' '}
             {lessons.length.toLocaleString('fa')} درس،{' '}
