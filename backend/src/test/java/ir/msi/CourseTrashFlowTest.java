@@ -2,12 +2,14 @@ package ir.msi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import ir.msi.education.application.CourseTrashService;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class CourseTrashFlowTest {
@@ -21,6 +23,9 @@ class CourseTrashFlowTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    CourseTrashService trash;
 
     @Test
     void staffDeleteNotifiesOwnerAndRestoresForChangesWhenAllowed() throws Exception {
@@ -75,21 +80,42 @@ class CourseTrashFlowTest {
         TestBrowser owner = signedIn(null);
         TestBrowser admin = signedIn("ADMIN");
         TestBrowser siteOwner = signedIn("OWNER");
-        String id = createCourse(owner);
+        String id = createSubmittedCourse(owner);
+        jdbc.update("""
+                INSERT INTO marketplace.course_correction
+                    (id, course_id, reviewer_id, field, old_value, new_value, created_at)
+                VALUES (?::uuid, ?::uuid, ?::uuid, 'title', 'Old title', 'New title', now())
+                """, UUID.randomUUID().toString(), id, UUID.randomUUID().toString());
 
         assertThat(admin.delete("/api/admin/courses/" + id,
                 deletion("report", "Owner notice", true)).statusCode()).isEqualTo(204);
         assertThat(admin.delete("/api/admin/trash/courses/" + id).statusCode()).isEqualTo(403);
         assertThat(siteOwner.delete("/api/admin/trash/courses/" + id).statusCode()).isEqualTo(204);
         assertThat(admin.get("/api/admin/trash/courses").body()).doesNotContain(id);
+        assertCourseDataRemoved(id);
 
-        String expiredId = createCourse(owner);
+        String expiredId = createSubmittedCourse(owner);
         assertThat(admin.delete("/api/admin/courses/" + expiredId,
                 deletion("report", "Owner notice", true)).statusCode()).isEqualTo(204);
         jdbc.update("UPDATE education.course SET deleted_at = now() - interval '31 days' WHERE id = ?::uuid",
                 expiredId);
         assertThat(admin.post("/api/admin/trash/courses/" + expiredId + "/restore", "{}").statusCode())
                 .isEqualTo(410);
+        assertThat(trash.purgeExpired()).isEqualTo(1);
+        assertCourseDataRemoved(expiredId);
+    }
+
+    private void assertCourseDataRemoved(String courseId) {
+        assertThat(count("SELECT count(*) FROM education.course WHERE id = ?::uuid", courseId)).isZero();
+        assertThat(count("SELECT count(*) FROM education.lesson WHERE course_id = ?::uuid", courseId)).isZero();
+        assertThat(count("SELECT count(*) FROM education.chapter WHERE course_id = ?::uuid", courseId)).isZero();
+        assertThat(count("SELECT count(*) FROM education.course_topic WHERE course_id = ?::uuid", courseId)).isZero();
+        assertThat(count("SELECT count(*) FROM marketplace.course_listing WHERE course_id = ?::uuid", courseId)).isZero();
+        assertThat(count("SELECT count(*) FROM marketplace.course_correction WHERE course_id = ?::uuid", courseId)).isZero();
+    }
+
+    private int count(String sql, String courseId) {
+        return jdbc.queryForObject(sql, Integer.class, courseId);
     }
 
     private String createSubmittedCourse(TestBrowser browser) throws Exception {

@@ -42,7 +42,7 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
             nativeQuery = true)
     List<Course> findDeletedByOwnerAccountId(@Param("ownerId") UUID ownerId);
 
-    @Query(value = "SELECT id FROM education.course WHERE deleted_at <= :cutoff ORDER BY deleted_at ASC LIMIT 100",
+    @Query(value = "SELECT id FROM education.course WHERE deleted_at <= :cutoff ORDER BY deleted_at ASC",
             nativeQuery = true)
     List<UUID> findExpiredDeletedIds(@Param("cutoff") Instant cutoff);
 

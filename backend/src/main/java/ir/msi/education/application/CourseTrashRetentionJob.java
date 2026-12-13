@@ -13,7 +13,7 @@ class CourseTrashRetentionJob {
         this.trash = trash;
     }
 
-    @Scheduled(cron = "0 12 * * * *")
+    @Scheduled(cron = "0 * * * * *")
     void purgeExpiredCourses() {
         trash.purgeExpired();
     }
