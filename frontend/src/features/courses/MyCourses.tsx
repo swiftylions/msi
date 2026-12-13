@@ -66,6 +66,9 @@ export function MyCourses() {
                 تا حذف دائمی: {notice.daysRemaining.toLocaleString('fa')} روز
               </p>
               <p className="text-xs opacity-70">
+                حذف دائمی پس از: {new Date(notice.purgeAt).toLocaleString('fa-IR')}
+              </p>
+              <p className="text-xs opacity-70">
                 {notice.ownerEditAllowedAfterRestore
                   ? 'در صورت بازیابی توسط Staff، امکان اصلاح و ارسال مجدد دارید.'
                   : 'در صورت بازیابی، اجازه‌ی ویرایش این دوره داده نخواهد شد.'}

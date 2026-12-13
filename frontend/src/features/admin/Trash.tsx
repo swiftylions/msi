@@ -81,6 +81,7 @@ export function Trash() {
                   <h3 className="font-bold">{item.title}</h3>
                   <p className="text-sm opacity-75">صاحب دوره: <bdi dir="ltr">{item.ownerAccountId}</bdi></p>
                   <p className="text-sm">تاریخ انتقال: {new Date(item.deletedAt).toLocaleString('fa-IR')}</p>
+                  <p className="text-sm">حذف دائمی پس از: {new Date(item.purgeAt).toLocaleString('fa-IR')}</p>
                   <p className="text-sm text-brand-red">زمان باقی‌مانده: {item.daysRemaining.toLocaleString('fa')} روز</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
