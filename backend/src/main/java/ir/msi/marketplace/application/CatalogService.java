@@ -8,6 +8,7 @@ import ir.msi.education.domain.CourseDetails;
 import ir.msi.education.domain.CourseLevel;
 import ir.msi.education.domain.CourseType;
 import ir.msi.identity.application.ProfileService;
+import ir.msi.identity.application.UserAdministrationService;
 import ir.msi.identity.domain.UserProfile;
 import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.domain.ListingStatus;
@@ -15,6 +16,7 @@ import ir.msi.marketplace.infrastructure.CourseListingRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -47,13 +49,15 @@ public class CatalogService {
     }
 
     private final CourseService courses;
+    private final UserAdministrationService accounts;
     private final LessonService lessons;
     private final ProfileService profiles;
     private final CourseListingRepository listings;
     private final CoverService covers;
 
     CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings,
-            CoverService covers) {
+            CoverService covers, UserAdministrationService accounts) {
+        this.accounts = accounts;
         this.courses = courses;
         this.lessons = lessons;
         this.profiles = profiles;
@@ -62,13 +66,14 @@ public class CatalogService {
     }
 
     public Results search(String text, CourseType type, CourseLevel level, int page) {
-        var slice = courses.search(listings.courseIdsByStatus(ListingStatus.PUBLISHED), text, type, level, page);
+        var slice = courses.search(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), text,
+                type, level, page);
         return new Results(present(slice.getContent()), slice.hasNext());
     }
 
     public PublicCourse course(UUID id) {
         CourseListing listing = published(id);
-        PublicCourse found = present(List.of(courses.get(id))).getFirst();
+        PublicCourse found = present(List.of(visible(id).orElseThrow(CatalogService::notFound))).getFirst();
         // No file names or sizes; only preview lessons can be watched without buying.
         List<PublicChapter> chapters = lessons.outline(id).stream()
                 .filter(c -> !c.lessons().isEmpty())
@@ -82,18 +87,30 @@ public class CatalogService {
 
     public Resource preview(UUID courseId, UUID lessonId) {
         published(courseId);
+        visible(courseId).orElseThrow(CatalogService::notFound);
         return lessons.preview(courseId, lessonId);
     }
 
     private CourseListing published(UUID courseId) {
         return listings.findById(courseId)
                 .filter(l -> l.getStatus() == ListingStatus.PUBLISHED)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(CatalogService::notFound);
+    }
+
+    /** The one rule for a single course, next to publication; the search query states the same. */
+    private Optional<Course> visible(UUID courseId) {
+        return courses.find(courseId)
+                .filter(c -> c.isVisible() && accounts.isActive(c.getOwnerAccountId()));
     }
 
     public Resource cover(UUID courseId, UUID accountId, boolean reviewer) {
-        boolean published = listings.existsByCourseIdAndStatus(courseId, ListingStatus.PUBLISHED);
+        boolean published = listings.existsByCourseIdAndStatus(courseId, ListingStatus.PUBLISHED)
+                && visible(courseId).isPresent();
         return covers.load(courseId, published, accountId, reviewer);
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
     private List<PublicCourse> present(List<Course> found) {

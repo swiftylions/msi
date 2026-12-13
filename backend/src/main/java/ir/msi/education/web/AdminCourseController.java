@@ -1,7 +1,8 @@
 package ir.msi.education.web;
 
+import ir.msi.education.application.CourseLifecycleService;
+import ir.msi.education.application.CourseLifecycleService.Suspension;
 import ir.msi.education.application.CourseService;
-import ir.msi.education.application.CourseTrashService;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.identity.AccountPrincipal;
 import jakarta.validation.Valid;
@@ -24,53 +25,65 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class AdminCourseController {
 
-    record CourseRow(UUID id, UUID ownerAccountId, CourseDetails details, Instant createdAt,
+    record CourseRow(UUID id, UUID ownerAccountId, CourseDetails details, Instant createdAt, boolean archived,
             boolean ownedByCurrentAccount) {
     }
 
-    record DeleteRequest(@NotBlank @Size(max = 2000) String internalReport,
-            @NotBlank @Size(max = 1000) String ownerMessage, boolean allowOwnerEditAfterRestore) {
+    record SuspendRequest(@NotBlank @Size(max = 2000) String internalReport,
+            @NotBlank @Size(max = 1000) String ownerMessage) {
+    }
+
+    record Note(@NotBlank @Size(max = 1000) String note) {
     }
 
     private final CourseService courses;
-    private final CourseTrashService trash;
+    private final CourseLifecycleService lifecycle;
 
-    AdminCourseController(CourseService courses, CourseTrashService trash) {
+    AdminCourseController(CourseService courses, CourseLifecycleService lifecycle) {
         this.courses = courses;
-        this.trash = trash;
+        this.lifecycle = lifecycle;
     }
 
     @GetMapping("/api/admin/courses")
     List<CourseRow> list(@AuthenticationPrincipal AccountPrincipal me) {
-        return courses.allActive().stream()
+        return courses.manageable().stream()
                 .map(c -> new CourseRow(c.getId(), c.getOwnerAccountId(), c.details(), c.getCreatedAt(),
-                        me.accountId().equals(c.getOwnerAccountId())))
+                        c.isArchived(), me.accountId().equals(c.getOwnerAccountId())))
                 .toList();
     }
 
-    @DeleteMapping("/api/admin/courses/{id}")
+    @PostMapping("/api/admin/courses/{id}/suspend")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-            @Valid @RequestBody DeleteRequest body) {
-        trash.softDeleteByStaff(me.accountId(), id, body.internalReport(), body.ownerMessage(),
-                body.allowOwnerEditAfterRestore());
+    void suspend(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+            @Valid @RequestBody SuspendRequest body) {
+        lifecycle.suspend(me.accountId(), id, body.internalReport(), body.ownerMessage());
     }
 
-    @GetMapping("/api/admin/trash/courses")
-    List<CourseTrashService.TrashItem> trash() {
-        return trash.trash();
+    @GetMapping("/api/admin/suspensions")
+    List<Suspension> suspensions() {
+        return lifecycle.suspensions();
     }
 
-    @PostMapping("/api/admin/trash/courses/{id}/restore")
+    @PostMapping("/api/admin/suspensions/{id}/lift")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void restore(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
-        trash.restore(me.accountId(), id);
+    void lift(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        lifecycle.liftSuspension(me.accountId(), siteOwner(me), id);
     }
 
-    /** Deliberately reserved for OWNER; this physically removes course content and media. */
-    @DeleteMapping("/api/admin/trash/courses/{id}")
+    @PostMapping("/api/admin/suspensions/{id}/request-changes")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void permanentlyDelete(@PathVariable UUID id) {
-        trash.permanentlyDelete(id);
+    void sendBack(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id, @Valid @RequestBody Note body) {
+        lifecycle.sendBack(me.accountId(), siteOwner(me), id, body.note());
+    }
+
+    /** Deliberately reserved for OWNER in SecurityConfig: physically removes course content and media. */
+    @DeleteMapping("/api/admin/suspensions/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        lifecycle.deleteSuspended(me.accountId(), id);
+    }
+
+    private static boolean siteOwner(AccountPrincipal me) {
+        return me.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
     }
 }

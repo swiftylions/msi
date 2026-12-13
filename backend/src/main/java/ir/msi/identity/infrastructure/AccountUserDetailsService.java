@@ -21,6 +21,7 @@ class AccountUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String phone) {
         UserAccount account = accounts.findByPhone(phone)
+                .filter(UserAccount::isActive)
                 .orElseThrow(() -> new UsernameNotFoundException("unknown account"));
         String role = account.getStaffRole() == null ? "USER" : account.getStaffRole().name();
         return new AccountPrincipal(account.getId(), account.getPhone(), account.getPasswordHash(),

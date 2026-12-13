@@ -10,6 +10,7 @@ type UserRow = {
   phone: string
   accountType: string
   staffRole: string | null
+  status: 'ACTIVE' | 'SUSPENDED'
   createdAt: string
 }
 
@@ -26,16 +27,23 @@ export function Users() {
   const [busyId, setBusyId] = useState<string>()
   const [error, setError] = useState('')
 
-  async function softDelete(user: UserRow) {
-    if (!window.confirm(`حساب ${user.phone} به‌صورت نرم حذف شود؟`)) return
+  async function change(user: UserRow) {
+    const suspended = user.status === 'SUSPENDED'
+    let body: object | undefined
+    if (suspended) {
+      if (!window.confirm(`تعلیق حساب ${user.phone} برداشته شود؟`)) return
+    } else {
+      const reason = window.prompt(`دلیل تعلیق حساب ${user.phone}:`)?.trim()
+      if (!reason) return
+      body = { reason: reason.slice(0, 1000) }
+    }
     setBusyId(user.id)
     setError('')
     try {
-      const response = await send('DELETE', `/api/admin/users/${user.id}`)
+      const response = await send('POST', `/api/admin/users/${user.id}/${suspended ? 'reactivate' : 'suspend'}`, body)
       if (response.status === 204) reload()
-      else if (response.status === 403) setError('اجازه حذف این حساب را ندارید.')
-      else if (response.status === 409) setError('نمی‌توانید حساب جاری خودتان را حذف کنید.')
-      else setError('حذف حساب انجام نشد.')
+      else if (response.status === 403) setError('اجازه‌ی تغییر این حساب را ندارید.')
+      else setError('انجام نشد. صفحه را دوباره بارگذاری کنید.')
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
     } finally {
@@ -58,6 +66,7 @@ export function Users() {
                 <th className="p-2">نوع حساب</th>
                 <th className="p-2">نقش</th>
                 <th className="p-2">تاریخ ثبت‌نام</th>
+                <th className="p-2">وضعیت</th>
                 <th className="p-2">عملیات</th>
               </tr>
             </thead>
@@ -68,10 +77,11 @@ export function Users() {
                   <td className="p-2">{user.accountType}</td>
                   <td className="p-2">{ROLE_LABEL[user.staffRole ?? 'USER'] ?? user.staffRole}</td>
                   <td className="p-2"><bdi dir="ltr">{new Date(user.createdAt).toLocaleDateString('fa-IR')}</bdi></td>
+                  <td className="p-2">{user.status === 'SUSPENDED' ? 'معلق' : 'فعال'}</td>
                   <td className="p-2">
                     <button type="button" className={BUTTON}
                       disabled={busyId === user.id || user.staffRole === 'OWNER'}
-                      onClick={() => softDelete(user)}>حذف نرم</button>
+                      onClick={() => change(user)}>{user.status === 'SUSPENDED' ? 'رفع تعلیق' : 'تعلیق'}</button>
                   </td>
                 </tr>
               ))}

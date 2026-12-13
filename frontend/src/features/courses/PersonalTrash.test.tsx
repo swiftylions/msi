@@ -14,12 +14,10 @@ afterEach(() => {
 
 const item = {
   courseId: 'course-1',
-  courseTitle: 'دوره‌ی منتشرشده‌ی من',
+  courseTitle: 'پیش‌نویس من',
   deletedAt: '2026-12-01T10:00:00Z',
   purgeAt: '2026-12-31T10:00:00Z',
   daysRemaining: 18,
-  message: 'این دوره به درخواست شما به سطل زباله منتقل شده است.',
-  ownerEditAllowedAfterRestore: true,
 }
 
 function setup() {

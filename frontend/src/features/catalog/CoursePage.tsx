@@ -6,10 +6,11 @@ import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { showToast } from '../../shared/toast'
 import { fetchMe, type Me } from '../auth/api'
-import { DeleteCourseDialog, type DeleteCourseDetails } from '../admin/DeleteCourseDialog'
+import { SuspendCourseDialog, type SuspendDetails } from '../admin/SuspendCourseDialog'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
 import { GoalList } from '../courses/GoalList'
+import { changeVisibility } from '../courses/removal'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
 import { Curriculum } from './Curriculum'
@@ -25,8 +26,8 @@ function Course({ id }: { id: string }) {
   useTitle(data?.details.title)
   const [me, setMe] = useState<Me | null>()
   const [ownership, setOwnership] = useState<'checking' | 'owner' | 'not-owner' | 'error'>('checking')
-  const [deleting, setDeleting] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [suspending, setSuspending] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const [playing, setPlaying] = useState<PublicLesson>()
@@ -69,7 +70,7 @@ function Course({ id }: { id: string }) {
   const { title, topics, type, level, tier, description } = data.details
   const courseId = data.id
   const isCourseOwner = ownership === 'owner'
-  const canStaffDelete = ownership === 'not-owner' && (me?.role === 'ADMIN' || me?.role === 'OWNER')
+  const canSuspend = ownership === 'not-owner' && (me?.role === 'ADMIN' || me?.role === 'OWNER')
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
   const facts = [
@@ -79,45 +80,33 @@ function Course({ id }: { id: string }) {
     ['به‌روزرسانی', data.publishedAt ? new Date(data.publishedAt).toLocaleDateString('fa-IR') : ''],
   ].filter(([, value]) => value)
 
-  async function softDeleteOwned() {
-    if (!window.confirm(`دوره «${title}» به سطل شخصی شما منتقل شود؟`)) return
-    setDeleting(true)
+  async function archive() {
+    setBusy(true)
     setError('')
-    try {
-      const response = await send('DELETE', '/api/courses/' + courseId)
-      if (response.status === 204) {
-        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
-        navigate('/')
-      } else if (response.status === 401 || response.status === 403) {
-        setError('اجازه‌ی حذف این دوره را ندارید.')
-      } else {
-        setError('حذف دوره انجام نشد.')
-      }
-    } catch {
-      setError('ارتباط با سرور برقرار نشد.')
-    } finally {
-      setDeleting(false)
-    }
+    const problem = await changeVisibility('archive', courseId, title)
+    if (problem) setError(problem)
+    else if (problem === '') navigate('/')
+    setBusy(false)
   }
 
-  async function softDelete(details: DeleteCourseDetails) {
-    setDeleting(true)
+  async function suspend(details: SuspendDetails) {
+    setBusy(true)
     setError('')
     try {
-      const response = await send('DELETE', '/api/admin/courses/' + courseId, details)
+      const response = await send('POST', `/api/admin/courses/${courseId}/suspend`, details)
       if (response.status === 204) {
-        setShowDeleteDialog(false)
-        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
+        setSuspending(false)
+        showToast('دوره توقیف شد')
         navigate('/')
       } else if (response.status === 401 || response.status === 403) {
-        setError('اجازه‌ی حذف این دوره را ندارید.')
+        setError('اجازه‌ی توقیف این دوره را ندارید.')
       } else {
-        setError('حذف دوره انجام نشد.')
+        setError('توقیف دوره انجام نشد.')
       }
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
     } finally {
-      setDeleting(false)
+      setBusy(false)
     }
   }
 
@@ -132,21 +121,17 @@ function Course({ id }: { id: string }) {
         <h2 className="text-2xl font-bold">{title}</h2>
         {isCourseOwner && (
           <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
-            disabled={deleting} onClick={softDeleteOwned}>
-            {deleting ? 'در حال حذف…' : 'انتقال به سطل شخصی'}
-          </button>
+            disabled={busy} onClick={archive}>بایگانی دوره</button>
         )}
-        {canStaffDelete && (
+        {canSuspend && (
           <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
-            disabled={deleting} onClick={() => setShowDeleteDialog(true)}>
-            {deleting ? 'در حال حذف…' : 'حذف نرم مدیریتی دوره'}
-          </button>
+            disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>
         )}
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {ownership === 'error' && me && (
         <p role="alert" className="text-brand-red">
-          برای جلوگیری از انتقال به سطل اشتباه، مالکیت دوره قابل بررسی نیست. صفحه را دوباره بارگذاری کنید.
+          مالکیت دوره قابل بررسی نیست. صفحه را دوباره بارگذاری کنید.
         </p>
       )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
@@ -191,9 +176,9 @@ function Course({ id }: { id: string }) {
       <p className="whitespace-pre-line">{description}</p>
       <GoalList details={data.details} name="audience" />
       <Link className="underline" to="/">همه‌ی دوره‌ها</Link>
-      {showDeleteDialog && (
-        <DeleteCourseDialog courseTitle={title} busy={deleting}
-          onCancel={() => setShowDeleteDialog(false)} onConfirm={softDelete} />
+      {suspending && (
+        <SuspendCourseDialog courseTitle={title} busy={busy}
+          onCancel={() => setSuspending(false)} onConfirm={suspend} />
       )}
     </article>
   )

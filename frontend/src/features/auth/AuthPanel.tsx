@@ -75,7 +75,7 @@ export function AuthPanel() {
           دوره‌های من
         </Link>
         <Link className="underline" to="/account/courses/trash">
-          سطل شخصی دوره‌های من
+          سطل زباله‌ی من
         </Link>
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
           <Link className="underline" to="/admin/reviews">
@@ -98,8 +98,8 @@ export function AuthPanel() {
           </Link>
         )}
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/trash">
-            سطل مدیریتی دوره‌ها
+          <Link className="underline" to="/admin/suspensions">
+            دوره‌های توقیف‌شده
           </Link>
         )}
         <button type="button" className={BUTTON} disabled={busy} onClick={logout}>

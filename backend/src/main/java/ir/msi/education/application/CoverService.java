@@ -44,7 +44,7 @@ public class CoverService {
 
     public void upload(UUID ownerId, UUID courseId, InputStream body) throws IOException {
         // Refuse before accepting the bytes.
-        transaction.executeWithoutResult(status -> editable(courses.findByIdAndOwnerAccountId(courseId, ownerId)
+        transaction.executeWithoutResult(status -> editable(courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                 .orElseThrow(CoverService::notFound)));
         Path received = storage.receive(body, MAX_BYTES);
         String key = "users/%s/courses/%s/covers/%s.jpg".formatted(ownerId, courseId, UUID.randomUUID());
@@ -52,7 +52,7 @@ public class CoverService {
             writeJpeg(read(received), received);
             storage.store(received, key);
             String oldKey = transaction.execute(status -> {
-                Course course = courses.findForChangeByIdAndOwnerAccountId(courseId, ownerId)
+                Course course = courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                         .orElseThrow(CoverService::notFound);
                 editable(course);
                 String previous = course.getCoverKey();
@@ -72,7 +72,7 @@ public class CoverService {
 
     /** Public once published; before that for the owner, and for reviewers once submitted. */
     public Resource load(UUID courseId, boolean published, UUID accountId, boolean reviewer) {
-        Course course = courses.findById(courseId).orElseThrow(CoverService::notFound);
+        Course course = courses.findByIdAndDeletedAtIsNull(courseId).orElseThrow(CoverService::notFound);
         boolean allowed = published || course.getOwnerAccountId().equals(accountId)
                 || (reviewer && !course.isEditable());
         if (!allowed || course.getCoverKey() == null) {

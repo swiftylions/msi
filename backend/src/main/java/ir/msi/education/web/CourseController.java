@@ -2,7 +2,7 @@ package ir.msi.education.web;
 
 import ir.msi.education.application.CourseInput;
 import ir.msi.education.application.CourseService;
-import ir.msi.education.application.CourseTrashService;
+import ir.msi.education.application.CourseLifecycleService;
 import ir.msi.education.application.CoverService;
 import ir.msi.identity.AccountPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,12 +29,12 @@ class CourseController {
 
     private final CourseService courses;
     private final CoverService covers;
-    private final CourseTrashService trash;
+    private final CourseLifecycleService lifecycle;
 
-    CourseController(CourseService courses, CoverService covers, CourseTrashService trash) {
+    CourseController(CourseService courses, CoverService covers, CourseLifecycleService lifecycle) {
         this.courses = courses;
         this.covers = covers;
-        this.trash = trash;
+        this.lifecycle = lifecycle;
     }
 
     /** The request body is the image itself. */
@@ -48,7 +48,19 @@ class CourseController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
-        trash.softDeleteOwned(me.accountId(), id);
+        lifecycle.trash(me.accountId(), id);
+    }
+
+    @PostMapping("/{id}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void archive(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        lifecycle.archive(me.accountId(), id);
+    }
+
+    @PostMapping("/{id}/unarchive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unarchive(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        lifecycle.unarchive(me.accountId(), id);
     }
 
     @PostMapping

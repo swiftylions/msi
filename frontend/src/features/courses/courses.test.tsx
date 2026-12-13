@@ -15,6 +15,9 @@ const course = (status: string) => ({
   status,
   reviewNote: null,
   corrections: [],
+  everPublished: false,
+  archived: false,
+  suspensionMessage: null,
   chapters: [{ id: 'ch1', title: 'فصل ۱', lessons: [
     { id: 'l1', title: 'مقدمه', videoName: null, videoBytes: null, durationSeconds: null, preview: false },
   ] }],

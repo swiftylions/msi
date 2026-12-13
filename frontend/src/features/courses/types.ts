@@ -29,6 +29,10 @@ export type CourseState = {
   chapters: Chapter[]
   id: string
   cover: string | null
+  everPublished: boolean
+  archived: boolean
+  /** null unless staff suspended the course */
+  suspensionMessage: string | null
   details: CourseDetails
   status: 'DRAFT' | 'PENDING' | 'NEEDS_CHANGES' | 'PUBLISHED' | 'REJECTED'
   reviewNote: string | null

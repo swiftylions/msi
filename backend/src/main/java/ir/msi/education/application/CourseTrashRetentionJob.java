@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 class CourseTrashRetentionJob {
 
-    private final CourseTrashService trash;
+    private final CourseLifecycleService trash;
 
-    CourseTrashRetentionJob(CourseTrashService trash) {
+    CourseTrashRetentionJob(CourseLifecycleService trash) {
         this.trash = trash;
     }
 

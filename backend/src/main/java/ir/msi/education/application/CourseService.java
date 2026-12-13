@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Locale;
 import ir.msi.education.infrastructure.CourseRepository;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
@@ -47,13 +48,14 @@ public class CourseService {
         course.apply(details);
     }
 
-    /** Entity restrictions make deleted courses invisible to normal repository reads. */
-    public boolean isActive(UUID courseId) {
-        return courses.findById(courseId).isPresent();
+    /** Courses staff can act on: not in a trash and not already suspended. */
+    public List<Course> manageable() {
+        return courses.findTop200ByDeletedAtIsNullAndSuspendedAtIsNullOrderByCreatedAtDesc();
     }
 
-    public List<Course> allActive() {
-        return courses.findTop200ByOrderByCreatedAtDesc();
+    /** Empty for a course in the trash. */
+    public Optional<Course> find(UUID courseId) {
+        return courses.findByIdAndDeletedAtIsNull(courseId);
     }
 
     /** For the reviewer: changes a course that is locked for review. */
@@ -63,29 +65,35 @@ public class CourseService {
     }
 
     public Course owned(UUID ownerId, UUID courseId) {
-        return courses.findByIdAndOwnerAccountId(courseId, ownerId)
+        return courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     public List<Course> ownedBy(UUID ownerId) {
-        return courses.findTop100ByOwnerAccountIdOrderByCreatedAtDesc(ownerId);
+        return courses.findTop100ByOwnerAccountIdAndDeletedAtIsNullOrderByCreatedAtDesc(ownerId);
     }
 
-    /** Searches within the given courses. A null type or level means any. */
-    public Slice<Course> search(Collection<UUID> ids, String text, CourseType type, CourseLevel level, int page) {
+    /**
+     * Searches the visible courses among the given ones. A null type or level means any.
+     *
+     * @param hiddenOwners accounts whose courses must not show
+     */
+    public Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, String text, CourseType type,
+            CourseLevel level, int page) {
         if (ids.isEmpty()) {
             return new SliceImpl<>(List.of());
         }
         String literal = PersianText.normalize(text.strip()).toLowerCase(Locale.ROOT)
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        return courses.search(ids,
+        // "not in" needs at least one value.
+        return courses.search(ids, hiddenOwners.isEmpty() ? List.of(new UUID(0, 0)) : hiddenOwners,
                 type == null ? List.of(CourseType.values()) : List.of(type),
                 level == null ? List.of(CourseLevel.values()) : List.of(level),
                 "%" + literal + "%", PageRequest.of(page, PAGE_SIZE));
     }
 
     public Course get(UUID courseId) {
-        return courses.findById(courseId)
+        return courses.findByIdAndDeletedAtIsNull(courseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

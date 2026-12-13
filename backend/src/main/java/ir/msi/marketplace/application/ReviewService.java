@@ -11,6 +11,7 @@ import ir.msi.marketplace.domain.ListingStatus;
 import ir.msi.marketplace.infrastructure.CourseCorrectionRepository;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,8 @@ public class ReviewService {
 
     /** @param status DRAFT, or a {@link ListingStatus} name. */
     public record CourseState(UUID id, CourseDetails details, String status, String reviewNote,
-            List<Change> corrections, List<ChapterInfo> chapters, String cover) {
+            List<Change> corrections, List<ChapterInfo> chapters, String cover, boolean everPublished,
+            boolean archived, String suspensionMessage) {
     }
 
     public record Change(String field, String before, String after) {
@@ -89,8 +91,8 @@ public class ReviewService {
 
     public List<CourseState> pending() {
         return listings.findTop100ByStatusOrderBySubmittedAt(ListingStatus.PENDING).stream()
-                .filter(l -> courses.isActive(l.getCourseId()))
-                .map(l -> state(courses.get(l.getCourseId()), l, List.of(), lessons.outline(l.getCourseId())))
+                .flatMap(l -> courses.find(l.getCourseId()).filter(c -> !c.isSuspended()).stream()
+                        .map(c -> state(c, l, List.of(), lessons.outline(c.getId()))))
                 .toList();
     }
 
@@ -150,7 +152,12 @@ public class ReviewService {
     private CourseListing reviewable(Reviewer reviewer, UUID courseId) {
         CourseListing listing = listings.findById(courseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!reviewer.siteOwner() && courses.get(courseId).getOwnerAccountId().equals(reviewer.id())) {
+        // Also refuses a course that is in its owner's trash.
+        Course course = courses.get(courseId);
+        if (course.isSuspended()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "course is suspended");
+        }
+        if (!reviewer.siteOwner() && course.getOwnerAccountId().equals(reviewer.id())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "own course");
         }
         if (listing.getStatus() != ListingStatus.PENDING) {
@@ -175,6 +182,8 @@ public class ReviewService {
             List<ChapterInfo> content) {
         return new CourseState(course.getId(), course.details(),
                 listing == null ? "DRAFT" : listing.getStatus().name(),
-                listing == null ? null : listing.getReviewNote(), changes, content, course.coverVersion());
+                listing == null ? null : listing.getReviewNote(), changes, content, course.coverVersion(),
+                listing != null && listing.wasPublished(), course.isArchived(),
+                course.isSuspended() ? Objects.toString(course.getSuspensionMessage(), "") : null);
     }
 }

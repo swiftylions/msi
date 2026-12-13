@@ -12,8 +12,6 @@ type PersonalTrashItem = {
   deletedAt: string
   purgeAt: string
   daysRemaining: number
-  message: string
-  ownerEditAllowedAfterRestore: boolean
 }
 
 export function PersonalTrash() {
@@ -69,8 +67,8 @@ export function PersonalTrash() {
         <Link className="underline" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
       </div>
       <p className="text-sm opacity-75">
-        فقط دوره‌هایی که خودتان به سطل زباله منتقل کرده‌اید اینجا نمایش داده می‌شوند.
-        هر دوره تا ۳۰ روز پس از انتقال قابل بازیابی است و بعد از آن به‌صورت خودکار حذف می‌شود.
+        دوره‌هایی که هرگز منتشر نشده‌اند و خودتان به سطل منتقل کرده‌اید. تا ۳۰ روز قابل بازیابی‌اند و بعد
+        خودکار حذف می‌شوند. دوره‌ی منتشرشده حذف نمی‌شود؛ آن را بایگانی کنید.
       </p>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.length === 0 ? <p>سطل زباله‌ی شخصی شما خالی است.</p> : (
@@ -80,7 +78,6 @@ export function PersonalTrash() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold">{item.courseTitle}</h3>
-                  <p className="mt-1 whitespace-pre-line text-sm">{item.message}</p>
                   <p className="mt-2 text-sm">تاریخ انتقال: {new Date(item.deletedAt).toLocaleString('fa-IR')}</p>
                   <p className="text-sm">حذف دائمی پس از: {new Date(item.purgeAt).toLocaleString('fa-IR')}</p>
                   <p className="text-sm text-brand-red">زمان باقی‌مانده: {item.daysRemaining.toLocaleString('fa')} روز</p>

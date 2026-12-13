@@ -36,10 +36,7 @@ function server(role: string | null, isCourseOwner = false) {
     if (url === '/api/my-courses/course-1') {
       return { status: isCourseOwner ? 200 : 404, ok: isCourseOwner, json: async () => ({ id: 'course-1' }) } as Response
     }
-    if (url === '/api/courses/course-1' && init?.method === 'DELETE') {
-      return { status: 204, ok: true } as Response
-    }
-    if (url === '/api/admin/courses/course-1' && init?.method === 'DELETE') {
+    if (url === '/api/courses/course-1/archive' || url === '/api/admin/courses/course-1/suspend') {
       return { status: 204, ok: true } as Response
     }
     return { status: 404, ok: false, json: async () => ({}) } as Response
@@ -59,53 +56,45 @@ function renderCourse() {
   )
 }
 
-test.each(['ADMIN', 'OWNER'])('%s can see the soft-delete action', async (role) => {
+test.each(['ADMIN', 'OWNER'])('%s can suspend someone else\'s course', async (role) => {
   server(role)
   renderCourse()
-  expect(await screen.findByRole('button', { name: 'حذف نرم مدیریتی دوره' })).toBeDefined()
+  expect(await screen.findByRole('button', { name: 'توقیف دوره' })).toBeDefined()
 })
 
-test.each(['USER', null])('%s cannot see the soft-delete action', async (role) => {
+test.each(['USER', null])('%s cannot suspend', async (role) => {
   server(role)
   renderCourse()
   await screen.findByRole('heading', { name: 'دوره آزمایشی' })
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'حذف نرم مدیریتی دوره' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'توقیف دوره' })).toBeNull())
 })
 
-test.each(['USER', 'OWNER'])('%s deletes their own course into personal trash', async (role) => {
+test.each(['USER', 'OWNER'])('%s archives their own published course', async (role) => {
   const fetchMock = server(role, true)
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   document.cookie = 'XSRF-TOKEN=test-token; Path=/'
   renderCourse()
-  fireEvent.click(await screen.findByRole('button', { name: 'انتقال به سطل شخصی' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'بایگانی دوره' }))
   await waitFor(() => {
-    expect(fetchMock).toHaveBeenCalledWith('/api/courses/course-1', expect.objectContaining({
-      method: 'DELETE',
-    }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/courses/course-1/archive', expect.objectContaining({ method: 'POST' }))
   })
-  expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/courses/course-1', expect.anything())
+  expect(screen.queryByRole('button', { name: 'توقیف دوره' })).toBeNull()
 })
 
-test('an admin soft-deletes another owner\'s course through the staff endpoint', async () => {
+test('suspending needs an internal report and a message to the owner', async () => {
   const fetchMock = server('ADMIN', false)
   document.cookie = 'XSRF-TOKEN=test-token; Path=/'
   renderCourse()
-  fireEvent.click(await screen.findByRole('button', { name: 'حذف نرم مدیریتی دوره' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'توقیف دوره' }))
   fireEvent.change(await screen.findByLabelText('گزارش داخلی (فقط برای Staff)'), {
     target: { value: 'policy violation' },
   })
-  fireEvent.change(screen.getByLabelText('پیام برای صاحب دوره'), {
-    target: { value: 'لطفاً موارد اعلام‌شده را اصلاح کنید.' },
-  })
-  fireEvent.click(screen.getByRole('button', { name: 'انتقال به سطل زباله' }))
+  fireEvent.change(screen.getByLabelText('پیام برای صاحب دوره'), { target: { value: 'please fix' } })
+  fireEvent.click(screen.getByRole('button', { name: 'توقیف' }))
   await waitFor(() => {
-    expect(fetchMock).toHaveBeenCalledWith('/api/admin/courses/course-1', expect.objectContaining({
-      method: 'DELETE',
-      body: JSON.stringify({
-        internalReport: 'policy violation',
-        ownerMessage: 'لطفاً موارد اعلام‌شده را اصلاح کنید.',
-        allowOwnerEditAfterRestore: false,
-      }),
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/courses/course-1/suspend', expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ internalReport: 'policy violation', ownerMessage: 'please fix' }),
     }))
   })
   expect(await screen.findByText('فهرست دوره‌ها')).toBeDefined()

@@ -192,7 +192,7 @@ public class LessonService {
             throws IOException {
         // Refuse before accepting the bytes.
         transaction.executeWithoutResult(status -> {
-            editable(courses.findByIdAndOwnerAccountId(courseId, ownerId)
+            editable(courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                     .orElseThrow(LessonService::notFound));
             lesson(courseId, lessonId);
         });
@@ -224,7 +224,7 @@ public class LessonService {
     /** The owner may always watch; a reviewer only what has been submitted. */
     public Resource video(UUID accountId, boolean reviewer, UUID lessonId) {
         Lesson lesson = lessons.findById(lessonId).orElseThrow(LessonService::notFound);
-        Course course = courses.findById(lesson.getCourseId()).orElseThrow(LessonService::notFound);
+        Course course = courses.findByIdAndDeletedAtIsNull(lesson.getCourseId()).orElseThrow(LessonService::notFound);
         boolean allowed = course.getOwnerAccountId().equals(accountId) || (reviewer && !course.isEditable());
         if (!allowed || lesson.getVideoKey() == null) {
             throw notFound();
@@ -234,7 +234,7 @@ public class LessonService {
 
     /** A preview lesson's video. The course must still exist and the caller checks publication. */
     public Resource preview(UUID courseId, UUID lessonId) {
-        courses.findById(courseId).orElseThrow(LessonService::notFound);
+        courses.findByIdAndDeletedAtIsNull(courseId).orElseThrow(LessonService::notFound);
         Lesson lesson = lesson(courseId, lessonId);
         if (!lesson.isPreview() || lesson.getVideoKey() == null) {
             throw notFound();
@@ -243,7 +243,7 @@ public class LessonService {
     }
 
     private void changeable(UUID ownerId, UUID courseId) {
-        editable(courses.findForChangeByIdAndOwnerAccountId(courseId, ownerId)
+        editable(courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                 .orElseThrow(LessonService::notFound));
     }
 

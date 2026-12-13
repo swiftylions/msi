@@ -1,5 +1,6 @@
 package ir.msi.identity.infrastructure;
 
+import ir.msi.identity.domain.AccountStatus;
 import ir.msi.identity.AccountPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,7 +27,7 @@ class ActiveAccountFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal
-                && !accounts.existsById(principal.accountId())) {
+                && !accounts.existsByIdAndStatus(principal.accountId(), AccountStatus.ACTIVE)) {
             SecurityContextHolder.clearContext();
             HttpSession session = request.getSession(false);
             if (session != null) {

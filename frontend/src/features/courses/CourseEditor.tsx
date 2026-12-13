@@ -54,7 +54,8 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
   const [busy, setBusy] = useState(false)
   const [params, setParams] = useSearchParams()
   const step = Math.min(Math.max(Number(params.get('step')) || 1, 1), STEPS.length)
-  const editable = course.status === 'DRAFT' || course.status === 'NEEDS_CHANGES'
+  const suspended = course.suspensionMessage !== null
+  const editable = !suspended && (course.status === 'DRAFT' || course.status === 'NEEDS_CHANGES')
 
   async function save() {
     const current = JSON.stringify(details)
@@ -104,7 +105,13 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-4 text-right">
-      <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong></p>
+      <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong>{course.archived && ' (بایگانی‌شده)'}</p>
+      {suspended && (
+        <p role="alert" className="rounded-lg border border-brand-red/40 p-3">
+          <strong className="text-brand-red">دوره توقیف شده و قابل تغییر نیست. </strong>
+          {course.suspensionMessage}
+        </p>
+      )}
       {course.reviewNote && (
         <p role="note" className="rounded-lg bg-brand-sky/20 p-3">
           <strong>توضیح ادمین: </strong>

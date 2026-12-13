@@ -35,6 +35,10 @@ public class CourseListing {
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
 
+    /** Set once; a course that has it is never physically deleted. */
+    @Column(name = "first_published_at")
+    private Instant firstPublishedAt;
+
     @Version
     private Long version;
 
@@ -48,25 +52,12 @@ public class CourseListing {
         return listing;
     }
 
-    public static CourseListing restoredForChanges(UUID courseId, UUID reviewer, String note) {
+    /** For a course sent back to its owner before it was ever submitted. */
+    public static CourseListing sentBack(UUID courseId, UUID reviewer, String note) {
         CourseListing listing = new CourseListing();
         listing.courseId = courseId;
-        listing.status = ListingStatus.NEEDS_CHANGES;
-        listing.reviewNote = note;
-        listing.reviewerId = reviewer;
         listing.submittedAt = Instant.now();
-        listing.reviewedAt = Instant.now();
-        return listing;
-    }
-
-    public static CourseListing restoredRejected(UUID courseId, UUID reviewer, String note) {
-        CourseListing listing = new CourseListing();
-        listing.courseId = courseId;
-        listing.status = ListingStatus.REJECTED;
-        listing.reviewNote = note;
-        listing.reviewerId = reviewer;
-        listing.submittedAt = Instant.now();
-        listing.reviewedAt = Instant.now();
+        listing.sendBack(reviewer, note);
         return listing;
     }
 
@@ -75,22 +66,23 @@ public class CourseListing {
         pending();
     }
 
-    public void restoreForChanges(UUID reviewer, String note) {
+    /** Staff may do this from any state, after a suspension. */
+    public void sendBack(UUID reviewer, String note) {
         status = ListingStatus.NEEDS_CHANGES;
         reviewNote = note;
         reviewerId = reviewer;
         reviewedAt = Instant.now();
     }
 
-    public void restoreRejected(UUID reviewer, String note) {
-        status = ListingStatus.REJECTED;
-        reviewNote = note;
-        reviewerId = reviewer;
-        reviewedAt = Instant.now();
+    public boolean wasPublished() {
+        return firstPublishedAt != null;
     }
 
     public void approve(UUID reviewer, String note) {
         decide(ListingStatus.PUBLISHED, reviewer, note);
+        if (firstPublishedAt == null) {
+            firstPublishedAt = reviewedAt;
+        }
     }
 
     public void requestChanges(UUID reviewer, String note) {

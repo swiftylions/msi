@@ -2,12 +2,13 @@ package ir.msi.education.application;
 
 import java.util.UUID;
 
-/** Education-facing contract for lifecycle changes owned by the marketplace module. */
+/** Education-facing contract for publication state, which the marketplace module owns. */
 public interface CourseListingLifecyclePort {
 
-    void restoreForChanges(UUID courseId, UUID reviewerId, String ownerMessage);
+    /** Whether the course has ever been published. Such a course is never physically deleted. */
+    boolean wasPublished(UUID courseId);
 
-    void restoreRejected(UUID courseId, UUID reviewerId, String ownerMessage);
+    void sendBackForChanges(UUID courseId, UUID reviewerId, String note);
 
     void permanentlyDelete(UUID courseId);
 }

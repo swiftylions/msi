@@ -1,11 +1,13 @@
 package ir.msi.identity.application;
 
+import ir.msi.identity.domain.AccountStatus;
 import ir.msi.identity.domain.UserProfile;
 import ir.msi.identity.infrastructure.UserAccountRepository;
 import ir.msi.identity.infrastructure.UserProfileRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -32,12 +34,14 @@ public class ProfileService {
     }
 
     public Optional<UserProfile> byUsername(String username) {
-        return profiles.findByUsername(username).filter(profile -> accounts.existsById(profile.getAccountId()));
+        return profiles.findByUsername(username).filter(profile -> accounts.existsByIdAndStatus(profile.getAccountId(), AccountStatus.ACTIVE));
     }
 
     public List<UserProfile> byAccountIds(Collection<UUID> accountIds) {
+        Set<UUID> hidden = accounts.findInactiveIds();
         return profiles.findAllById(accountIds).stream()
-                .filter(profile -> accounts.existsById(profile.getAccountId())).toList();
+                .filter(profile -> !hidden.contains(profile.getAccountId()))
+                .toList();
     }
 
     /** The account always comes from the session, never from the request. */

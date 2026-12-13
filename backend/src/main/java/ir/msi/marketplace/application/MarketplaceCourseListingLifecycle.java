@@ -23,23 +23,16 @@ public class MarketplaceCourseListingLifecycle implements CourseListingLifecycle
     }
 
     @Override
-    public void restoreForChanges(UUID courseId, UUID reviewerId, String ownerMessage) {
-        CourseListing listing = listings.findById(courseId).orElse(null);
-        if (listing == null) {
-            listings.save(CourseListing.restoredForChanges(courseId, reviewerId, ownerMessage));
-        } else {
-            listing.restoreForChanges(reviewerId, ownerMessage);
-        }
+    @Transactional(readOnly = true)
+    public boolean wasPublished(UUID courseId) {
+        return listings.findById(courseId).map(CourseListing::wasPublished).orElse(false);
     }
 
     @Override
-    public void restoreRejected(UUID courseId, UUID reviewerId, String ownerMessage) {
-        CourseListing listing = listings.findById(courseId).orElse(null);
-        if (listing == null) {
-            listings.save(CourseListing.restoredRejected(courseId, reviewerId, ownerMessage));
-        } else {
-            listing.restoreRejected(reviewerId, ownerMessage);
-        }
+    public void sendBackForChanges(UUID courseId, UUID reviewerId, String note) {
+        listings.findById(courseId).ifPresentOrElse(
+                listing -> listing.sendBack(reviewerId, note),
+                () -> listings.save(CourseListing.sentBack(courseId, reviewerId, note)));
     }
 
     @Override

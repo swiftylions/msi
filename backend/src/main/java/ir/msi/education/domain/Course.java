@@ -18,12 +18,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UuidGenerator;
 
 @Entity
 @Table(schema = "education", name = "course")
-@SQLRestriction("deleted_at IS NULL")
 public class Course {
 
     @Id
@@ -82,20 +80,26 @@ public class Course {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** In the owner's trash. Only never-published courses get here. */
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
-    @Column(name = "deleted_by_account_id")
-    private UUID deletedByAccountId;
+    /** Withdrawn from sale by the owner; never purged. */
+    @Column(name = "archived_at")
+    private Instant archivedAt;
 
-    @Column(name = "deletion_internal_report", length = 2000)
-    private String deletionInternalReport;
+    /** Hidden by staff until lifted; the owner cannot change it meanwhile. */
+    @Column(name = "suspended_at")
+    private Instant suspendedAt;
 
-    @Column(name = "deletion_owner_message", length = 1000)
-    private String deletionOwnerMessage;
+    @Column(name = "suspended_by_account_id")
+    private UUID suspendedByAccountId;
 
-    @Column(name = "allow_owner_edit_after_restore", nullable = false)
-    private boolean ownerEditAllowedAfterRestore;
+    @Column(name = "suspension_report", length = 2000)
+    private String suspensionReport;
+
+    @Column(name = "suspension_message", length = 1000)
+    private String suspensionMessage;
 
     protected Course() {
     }
@@ -141,23 +145,47 @@ public class Course {
         this.editable = true;
     }
 
-    public void softDelete(UUID actorId, String internalReport, String ownerMessage,
-            boolean ownerEditAllowedAfterRestore) {
-        if (deletedAt != null) {
-            throw new IllegalStateException("course is already in trash");
-        }
+    public void trash() {
         deletedAt = Instant.now();
-        deletedByAccountId = actorId;
-        deletionInternalReport = internalReport;
-        deletionOwnerMessage = ownerMessage;
-        this.ownerEditAllowedAfterRestore = ownerEditAllowedAfterRestore;
     }
 
     public void restore() {
-        if (deletedAt == null) {
-            throw new IllegalStateException("course is not in trash");
-        }
         deletedAt = null;
+    }
+
+    public void archive() {
+        archivedAt = Instant.now();
+    }
+
+    public void unarchive() {
+        archivedAt = null;
+    }
+
+    public void suspend(UUID staffId, String internalReport, String ownerMessage) {
+        suspendedAt = Instant.now();
+        suspendedByAccountId = staffId;
+        suspensionReport = internalReport;
+        suspensionMessage = ownerMessage;
+    }
+
+    public void liftSuspension() {
+        suspendedAt = null;
+        suspendedByAccountId = null;
+        suspensionReport = null;
+        suspensionMessage = null;
+    }
+
+    /** Whether nothing on the course itself hides it; publication and the owner's account are separate. */
+    public boolean isVisible() {
+        return deletedAt == null && archivedAt == null && suspendedAt == null;
+    }
+
+    public boolean isArchived() {
+        return archivedAt != null;
+    }
+
+    public boolean isSuspended() {
+        return suspendedAt != null;
     }
 
     public UUID getId() {
@@ -176,24 +204,21 @@ public class Course {
         return deletedAt;
     }
 
-    public UUID getDeletedByAccountId() {
-        return deletedByAccountId;
+    public Instant getSuspendedAt() {
+        return suspendedAt;
     }
 
-    public String getDeletionInternalReport() {
-        return deletionInternalReport;
+    public String getSuspensionReport() {
+        return suspensionReport;
     }
 
-    public String getDeletionOwnerMessage() {
-        return deletionOwnerMessage;
+    public String getSuspensionMessage() {
+        return suspensionMessage;
     }
 
-    public boolean isOwnerEditAllowedAfterRestore() {
-        return ownerEditAllowedAfterRestore;
-    }
-
+    /** A suspended course cannot be changed, whatever its review state. */
     public boolean isEditable() {
-        return editable;
+        return editable && suspendedAt == null;
     }
 
     public CourseDetails details() {

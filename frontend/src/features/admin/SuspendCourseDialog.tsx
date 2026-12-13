@@ -1,38 +1,33 @@
 import { useState, type FormEvent } from 'react'
 import { BUTTON, INPUT } from '../../shared/styles'
 
-export type DeleteCourseDetails = {
-  internalReport: string
-  ownerMessage: string
-  allowOwnerEditAfterRestore: boolean
-}
+export type SuspendDetails = { internalReport: string; ownerMessage: string }
 
 /** Staff must record an internal audit report and a separate message for the course owner. */
-export function DeleteCourseDialog({ courseTitle, busy, onCancel, onConfirm }: {
+export function SuspendCourseDialog({ courseTitle, busy, onCancel, onConfirm }: {
   courseTitle: string
   busy: boolean
   onCancel: () => void
-  onConfirm: (details: DeleteCourseDetails) => void
+  onConfirm: (details: SuspendDetails) => void
 }) {
   const [internalReport, setInternalReport] = useState('')
   const [ownerMessage, setOwnerMessage] = useState('')
-  const [allowOwnerEditAfterRestore, setAllowOwnerEditAfterRestore] = useState(false)
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!internalReport.trim() || !ownerMessage.trim()) return
-    onConfirm({ internalReport: internalReport.trim(), ownerMessage: ownerMessage.trim(), allowOwnerEditAfterRestore })
+    onConfirm({ internalReport: internalReport.trim(), ownerMessage: ownerMessage.trim() })
   }
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !busy) onCancel()
     }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="soft-delete-title"
+      <section role="dialog" aria-modal="true" aria-labelledby="suspend-title"
         className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white p-5 text-right text-brand-moss shadow-xl">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
-            <h2 id="soft-delete-title" className="text-lg font-bold">انتقال دوره به سطل زباله</h2>
+            <h2 id="suspend-title" className="text-lg font-bold">توقیف دوره</h2>
             <p className="mt-1 text-sm opacity-75">{courseTitle}</p>
           </div>
           <label className="flex flex-col gap-1">
@@ -47,25 +42,13 @@ export function DeleteCourseDialog({ courseTitle, busy, onCancel, onConfirm }: {
               placeholder="توضیحی که صاحب دوره در حساب خودش می‌بیند…"
               value={ownerMessage} onChange={(event) => setOwnerMessage(event.target.value)} />
           </label>
-          <label className="flex items-start gap-2 rounded-lg bg-brand-sky/15 p-3">
-            <input type="checkbox" className="mt-1 size-4" checked={allowOwnerEditAfterRestore}
-              onChange={(event) => setAllowOwnerEditAfterRestore(event.target.checked)} />
-            <span>
-              <span className="block font-bold">پس از بازیابی، اجازه‌ی ویرایش و ارسال مجدد برای صاحب دوره داده شود.</span>
-              <span className="block text-sm opacity-75">
-                در صورت غیرفعال بودن، دوره پس از بازیابی قفل می‌ماند و وضعیت آن «رد شده» خواهد بود.
-              </span>
-            </span>
-          </label>
-          <p className="text-sm text-brand-red">
-            دوره تا ۳۰ روز در سطل زباله می‌ماند؛ سپس به‌صورت خودکار برای همیشه حذف می‌شود.
-          </p>
+          <p className="text-sm">دوره تا رفع توقیف دیده نمی‌شود و صاحبش نمی‌تواند تغییرش دهد. چیزی پاک نمی‌شود.</p>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className="rounded-lg border border-brand-moss/30 px-4 py-2"
               disabled={busy} onClick={onCancel}>انصراف</button>
             <button type="submit" className={BUTTON + ' bg-brand-red'}
               disabled={busy || !internalReport.trim() || !ownerMessage.trim()}>
-              {busy ? 'در حال انتقال…' : 'انتقال به سطل زباله'}
+              {busy ? 'در حال توقیف…' : 'توقیف'}
             </button>
           </div>
         </form>

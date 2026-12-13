@@ -19,7 +19,7 @@ public class RegistrationService {
 
     /** @return false if the phone is already registered. */
     public boolean register(String normalizedPhone, String password) {
-        if (accounts.existsByPhoneIncludingDeleted(normalizedPhone)) {
+        if (accounts.existsByPhone(normalizedPhone)) {
             return false;
         }
         try {
@@ -27,7 +27,7 @@ public class RegistrationService {
             return true;
         } catch (DataIntegrityViolationException e) {
             // Lost a race against another registration of the same phone.
-            if (accounts.existsByPhoneIncludingDeleted(normalizedPhone)) {
+            if (accounts.existsByPhone(normalizedPhone)) {
                 return false;
             }
             throw e;
