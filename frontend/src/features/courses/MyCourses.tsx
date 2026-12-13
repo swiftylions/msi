@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { showToast } from '../../shared/toast'
 import { type CourseState, STATUS_LABEL } from './types'
 
 type DeletionNotice = { courseId: string; courseTitle: string; deletedAt: string; purgeAt: string; daysRemaining: number; message: string; ownerEditAllowedAfterRestore: boolean }
@@ -41,7 +42,11 @@ export function MyCourses() {
     setError('')
     try {
       const response = await send('DELETE', `/api/courses/${course.id}`)
-      if (response.status === 204) { reload(); reloadNotices() }
+      if (response.status === 204) {
+        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
+        reload()
+        reloadNotices()
+      }
       else setError('حذف دوره انجام نشد.')
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
@@ -54,7 +59,7 @@ export function MyCourses() {
 
   return (
     <section className="flex w-full max-w-md flex-col gap-4 text-right">
-      <h2 className="text-xl font-bold">دوره‌های من</h2>
+      <div className="flex items-center justify-between gap-3">\n        <h2 className="text-xl font-bold">دوره‌های من</h2>\n        <Link className="underline" to="/account/courses/trash">سطل زباله‌ی من</Link>\n      </div>
       {deletionNotices && deletionNotices.length > 0 && (
         <section aria-label="پیام‌های مربوط به دوره‌های حذف‌شده" className="flex flex-col gap-2 rounded-xl border border-brand-red/30 p-3">
           <h3 className="font-bold">پیام‌های مربوط به دوره‌های حذف‌شده</h3>

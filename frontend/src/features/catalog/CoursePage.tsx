@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
+import { showToast } from '../../shared/toast'
 import { fetchMe, type Me } from '../auth/api'
 import { DeleteCourseDialog, type DeleteCourseDetails } from '../admin/DeleteCourseDialog'
 import { coverUrl } from '../courses/cover'
@@ -57,6 +58,7 @@ function Course({ id }: { id: string }) {
       const response = await send('DELETE', '/api/admin/courses/' + courseId, details)
       if (response.status === 204) {
         setShowDeleteDialog(false)
+        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
         navigate('/')
       } else if (response.status === 401 || response.status === 403) {
         setError('اجازه‌ی حذف این دوره را ندارید.')

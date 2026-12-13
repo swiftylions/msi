@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { Catalog } from './features/catalog/Catalog'
 import { CoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
+import { ToastHost } from './shared/ToastHost'
 
 // Visitors do not download the signed-in pages.
 const AccountHome = lazy(() => import('./features/auth/AccountHome'))
@@ -14,10 +15,12 @@ const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) 
 const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
 const AdminUsers = lazy(() => import('./features/admin/Users').then((m) => ({ default: m.Users })))
 const Trash = lazy(() => import('./features/admin/Trash').then((m) => ({ default: m.Trash })))
+const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
 
 export function App() {
   return (
     <BrowserRouter>
+      <ToastHost />
       <a href="#content" className="sr-only focus:not-sr-only">پرش به محتوا</a>
       <header className="flex flex-wrap items-center justify-between gap-2 p-4">
         <h1 className="text-2xl font-bold text-brand-moss">
@@ -35,6 +38,7 @@ export function App() {
             <Route path="/account" element={<AccountHome />} />
             <Route path="/account/profile" element={<ProfileForm />} />
             <Route path="/account/courses/uploaded" element={<MyCourses />} />
+            <Route path="/account/courses/trash" element={<PersonalTrash />} />
             <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
             <Route path="/admin/reviews" element={<ReviewQueue />} />
             <Route path="/admin/courses" element={<AdminCourses />} />

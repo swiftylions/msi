@@ -46,6 +46,8 @@ class CourseTrashFlowTest {
         assertThat(notices.statusCode()).isEqualTo(200);
         assertThat(notices.body()).contains("Please revise the course before resubmitting.");
         assertThat(notices.body()).doesNotContain("staff-only report");
+        // Staff removals are owner notices, not entries in the owner's personal trash.
+        assertThat(owner.get("/api/my-courses/trash").body()).doesNotContain(id);
         assertThat(owner.get("/api/my-courses/" + id).statusCode()).isEqualTo(404);
 
         assertThat(admin.post("/api/admin/trash/courses/" + id + "/restore", "{}").statusCode()).isEqualTo(204);
@@ -57,6 +59,41 @@ class CourseTrashFlowTest {
         assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(204);
         assertThat(owner.post("/api/my-courses/" + id + "/submit", "{}").statusCode()).isEqualTo(204);
         assertThat(owner.get("/api/my-courses/" + id).body()).contains("PENDING");
+    }
+
+    @Test
+    void ownerCanTrashRestoreAndPermanentlyDeleteTheirPublishedCourse() throws Exception {
+        TestBrowser owner = signedIn(null);
+        TestBrowser anotherOwner = signedIn(null);
+        String id = createSubmittedCourse(owner);
+
+        jdbc.update("UPDATE marketplace.course_listing SET status = 'PUBLISHED' WHERE course_id = ?::uuid", id);
+        assertThat(owner.get("/api/catalog/" + id).statusCode()).isEqualTo(200);
+
+        // A regular course owner can remove a published course, not just drafts or pending courses.
+        assertThat(owner.delete("/api/courses/" + id).statusCode()).isEqualTo(204);
+        assertThat(owner.get("/api/catalog/" + id).statusCode()).isEqualTo(404);
+        assertThat(owner.get("/api/my-courses/trash").body()).contains(id);
+        assertThat(owner.get("/api/my-courses/trash").body()).doesNotContain("internalReport");
+        assertThat(owner.get("/api/my-courses/deletion-notices").body()).doesNotContain(id);
+
+        // Personal trash and its actions are scoped to both the course owner and the deleting owner.
+        assertThat(anotherOwner.get("/api/my-courses/trash").body()).doesNotContain(id);
+        assertThat(anotherOwner.post("/api/my-courses/trash/" + id + "/restore", "{}").statusCode())
+                .isEqualTo(404);
+        assertThat(anotherOwner.delete("/api/my-courses/trash/" + id).statusCode()).isEqualTo(404);
+
+        // Owner restoration preserves publication instead of converting the course into a new review.
+        assertThat(owner.post("/api/my-courses/trash/" + id + "/restore", "{}").statusCode()).isEqualTo(204);
+        assertThat(owner.get("/api/my-courses/" + id).body()).contains("PUBLISHED");
+        assertThat(owner.get("/api/catalog/" + id).statusCode()).isEqualTo(200);
+        assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(409);
+
+        // The same owner may permanently remove the course from the personal trash.
+        assertThat(owner.delete("/api/courses/" + id).statusCode()).isEqualTo(204);
+        assertThat(owner.delete("/api/my-courses/trash/" + id).statusCode()).isEqualTo(204);
+        assertThat(owner.get("/api/my-courses/trash").body()).doesNotContain(id);
+        assertCourseDataRemoved(id);
     }
 
     @Test

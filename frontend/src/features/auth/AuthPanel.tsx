@@ -74,6 +74,9 @@ export function AuthPanel() {
         <Link className="underline" to="/account/courses/uploaded">
           دوره‌های من
         </Link>
+        <Link className="underline" to="/account/courses/trash">
+          سطل زباله‌ی شخصی من
+        </Link>
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
           <Link className="underline" to="/admin/reviews">
             بررسی دوره‌ها

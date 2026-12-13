@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { showToast } from '../../shared/toast'
 import { DeleteCourseDialog, type DeleteCourseDetails } from './DeleteCourseDialog'
 
 type CourseRow = { id: string; ownerAccountId: string; details: { title: string }; createdAt: string }
@@ -23,6 +24,7 @@ export function Courses() {
       if (response.status === 204) {
         setSelected(undefined)
         reload()
+        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
       } else {
         setError(response.status === 401 || response.status === 403
           ? 'اجازه‌ی حذف این دوره را ندارید.'

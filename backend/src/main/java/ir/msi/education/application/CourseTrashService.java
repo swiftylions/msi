@@ -102,13 +102,36 @@ public class CourseTrashService {
                 }).toList();
     }
 
+    /** Only courses explicitly moved to trash by this owner appear in the personal trash. */
+    public List<OwnerDeletionNotice> personalTrash(UUID ownerId) {
+        return personalTrashItems(courses.findOwnerDeletedCourses(ownerId));
+    }
+
+    private List<OwnerDeletionNotice> personalTrashItems(List<Course> deletedCourses) {
+        Instant now = Instant.now();
+        return deletedCourses.stream().map(course -> {
+            Instant purgeAt = course.getDeletedAt().plus(RETENTION);
+            return new OwnerDeletionNotice(course.getId(), course.details().title(), course.getDeletedAt(),
+                    purgeAt, daysRemaining(now, purgeAt), course.getDeletionOwnerMessage(),
+                    course.isOwnerEditAllowedAfterRestore());
+        }).toList();
+    }
+
+    /** Owners restore only their own deletions; publication and edit-lock state remain unchanged. */
+    public void restoreOwned(UUID ownerId, UUID courseId) {
+        transaction.executeWithoutResult(status -> {
+            Course course = courses.findOwnerDeletedCourse(courseId, ownerId)
+                    .orElseThrow(CourseTrashService::notFound);
+            ensureWithinRetention(course);
+            // Keep the original CourseListing status and editable flag (including PUBLISHED).
+            course.restore();
+        });
+    }
+
     public void restore(UUID reviewerId, UUID courseId) {
         transaction.executeWithoutResult(status -> {
             Course course = courses.findDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
-            Instant purgeAt = course.getDeletedAt().plus(RETENTION);
-            if (!purgeAt.isAfter(Instant.now())) {
-                throw new ResponseStatusException(HttpStatus.GONE, "course retention period has expired");
-            }
+            ensureWithinRetention(course);
             String ownerMessage = course.getDeletionOwnerMessage();
             boolean allowEdit = course.isOwnerEditAllowedAfterRestore();
             course.restore();
@@ -122,28 +145,53 @@ public class CourseTrashService {
         });
     }
 
-    /** Physical deletion is performed only after the retention window, or by the OWNER endpoint. */
+    /** Physical deletion from the staff trash (OWNER authorization is enforced at the controller). */
     public void permanentlyDelete(UUID courseId) {
         DeletionAssets assets = transaction.execute(status -> {
             Course course = courses.findDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
-            List<String> videoKeys = lessons.findVideoKeysByCourseId(courseId);
-            DeletionAssets deleted = new DeletionAssets(course.getCoverKey(), videoKeys);
-
-            // The marketplace module owns listing and review history; education owns course content.
-            listings.permanentlyDelete(courseId);
-            lessons.deleteAllByCourseId(courseId);
-            chapters.deleteAllByCourseId(courseId);
-            courses.deleteTopicsByCourseId(courseId);
-            courses.delete(course);
-            return deleted;
+            return purgeInsideTransaction(course);
         });
-        if (assets != null) {
-            if (assets.coverKey() != null) storage.delete(assets.coverKey());
-            assets.videoKeys().forEach(storage::delete);
+        deleteStoredAssets(assets);
+    }
+
+    /** A user may permanently delete only a course that they personally moved to their own trash. */
+    public void permanentlyDeleteOwned(UUID ownerId, UUID courseId) {
+        DeletionAssets assets = transaction.execute(status -> {
+            Course course = courses.findOwnerDeletedCourse(courseId, ownerId)
+                    .orElseThrow(CourseTrashService::notFound);
+            return purgeInsideTransaction(course);
+        });
+        deleteStoredAssets(assets);
+    }
+
+    private DeletionAssets purgeInsideTransaction(Course course) {
+        UUID courseId = course.getId();
+        List<String> videoKeys = lessons.findVideoKeysByCourseId(courseId);
+        DeletionAssets assets = new DeletionAssets(course.getCoverKey(), videoKeys);
+
+        // The marketplace module owns listing and review history; education owns course content.
+        listings.permanentlyDelete(courseId);
+        lessons.deleteAllByCourseId(courseId);
+        chapters.deleteAllByCourseId(courseId);
+        courses.deleteTopicsByCourseId(courseId);
+        courses.delete(course);
+        return assets;
+    }
+
+    private void deleteStoredAssets(DeletionAssets assets) {
+        if (assets == null) return;
+        if (assets.coverKey() != null) storage.delete(assets.coverKey());
+        assets.videoKeys().forEach(storage::delete);
+    }
+
+    private static void ensureWithinRetention(Course course) {
+        Instant purgeAt = course.getDeletedAt().plus(RETENTION);
+        if (!purgeAt.isAfter(Instant.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE, "course retention period has expired");
         }
     }
 
-    /** Called hourly; each course is purged in its own transaction. */
+    /** Called on startup and every minute; each course is purged in its own transaction. */
     public int purgeExpired() {
         List<UUID> expired = courses.findExpiredDeletedIds(Instant.now().minus(RETENTION));
         int purged = 0;

@@ -38,8 +38,13 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
             nativeQuery = true)
     List<Course> findDeletedCourses();
 
-    @Query(value = "SELECT * FROM education.course WHERE owner_account_id = :ownerId AND deleted_at IS NOT NULL ORDER BY deleted_at DESC",
-            nativeQuery = true)
+    @Query(value = """
+            SELECT * FROM education.course
+            WHERE owner_account_id = :ownerId
+              AND deleted_at IS NOT NULL
+              AND deleted_by_account_id IS DISTINCT FROM :ownerId
+            ORDER BY deleted_at DESC
+            """, nativeQuery = true)
     List<Course> findDeletedByOwnerAccountId(@Param("ownerId") UUID ownerId);
 
     @Query(value = "SELECT id FROM education.course WHERE deleted_at <= :cutoff ORDER BY deleted_at ASC",

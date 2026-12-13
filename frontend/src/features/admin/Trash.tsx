@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { showToast } from '../../shared/toast'
 import { fetchMe, type Me } from '../auth/api'
 
 type TrashItem = {
@@ -35,7 +36,7 @@ export function Trash() {
     setError('')
     try {
       const response = await send('POST', '/api/admin/trash/courses/' + item.id + '/restore', {})
-      if (response.status === 204) reload()
+      if (response.status === 204) { reload(); showToast('دوره بازیابی شد') }
       else setError(response.status === 410
         ? 'مهلت ۳۰ روزه تمام شده و دوره دیگر قابل بازیابی نیست.'
         : 'بازیابی دوره انجام نشد.')
@@ -52,7 +53,7 @@ export function Trash() {
     setError('')
     try {
       const response = await send('DELETE', '/api/admin/trash/courses/' + item.id)
-      if (response.status === 204) reload()
+      if (response.status === 204) { reload(); showToast('به طور کامل حذف شد') }
       else setError('حذف دائمی دوره انجام نشد.')
     } catch {
       setError('ارتباط با سرور برقرار نشد.')
