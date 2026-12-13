@@ -47,6 +47,26 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
             """, nativeQuery = true)
     List<Course> findDeletedByOwnerAccountId(@Param("ownerId") UUID ownerId);
 
+    /** Personal trash contains only courses deleted by their own owner. */
+    @Query(value = """
+            SELECT * FROM education.course
+            WHERE id = :courseId
+              AND owner_account_id = :ownerId
+              AND deleted_by_account_id = :ownerId
+              AND deleted_at IS NOT NULL
+            """, nativeQuery = true)
+    Optional<Course> findOwnerDeletedCourse(@Param("courseId") UUID courseId,
+            @Param("ownerId") UUID ownerId);
+
+    @Query(value = """
+            SELECT * FROM education.course
+            WHERE owner_account_id = :ownerId
+              AND deleted_by_account_id = :ownerId
+              AND deleted_at IS NOT NULL
+            ORDER BY deleted_at DESC
+            """, nativeQuery = true)
+    List<Course> findOwnerDeletedCourses(@Param("ownerId") UUID ownerId);
+
     @Query(value = "SELECT id FROM education.course WHERE deleted_at <= :cutoff ORDER BY deleted_at ASC",
             nativeQuery = true)
     List<UUID> findExpiredDeletedIds(@Param("cutoff") Instant cutoff);
