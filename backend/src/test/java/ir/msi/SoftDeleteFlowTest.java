@@ -94,7 +94,7 @@ class SoftDeleteFlowTest {
     private String createCourse(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", COURSE);
         assertThat(response.statusCode()).isEqualTo(201);
-        var matcher = Pattern.compile("\\"id\\":\\"([^\\"]+)\\"").matcher(response.body());
+        var matcher = Pattern.compile("\"id\":\"([^\"]+)\"").matcher(response.body());
         assertThat(matcher.find()).isTrue();
         return matcher.group(1);
     }
@@ -105,6 +105,6 @@ class SoftDeleteFlowTest {
     }
 
     private static String credentials(String phone) {
-        return "{\\"phone\\":\\"%s\\",\\"password\\":\\"a-good-password\\"}".formatted(phone);
+        return "{\"phone\":\"%s\",\"password\":\"a-good-password\"}".formatted(phone);
     }
 }
