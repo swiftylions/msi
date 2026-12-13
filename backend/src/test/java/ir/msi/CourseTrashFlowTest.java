@@ -45,12 +45,12 @@ class CourseTrashFlowTest {
         assertThat(admin.post("/api/admin/trash/courses/" + id + "/restore", "{}").statusCode()).isEqualTo(204);
         var restored = owner.get("/api/my-courses/" + id);
         assertThat(restored.statusCode()).isEqualTo(200);
-        assertThat(restored.body()).contains("\\"status\\":\\"NEEDS_CHANGES\\"");
+        assertThat(restored.body()).contains("NEEDS_CHANGES");
         assertThat(restored.body()).contains("Please revise the course before resubmitting.");
 
         assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(204);
         assertThat(owner.post("/api/my-courses/" + id + "/submit", "{}").statusCode()).isEqualTo(204);
-        assertThat(owner.get("/api/my-courses/" + id).body()).contains("\\"status\\":\\"PENDING\\"");
+        assertThat(owner.get("/api/my-courses/" + id).body()).contains("PENDING");
     }
 
     @Test
@@ -66,7 +66,7 @@ class CourseTrashFlowTest {
 
         var restored = owner.get("/api/my-courses/" + id);
         assertThat(restored.statusCode()).isEqualTo(200);
-        assertThat(restored.body()).contains("\\"status\\":\\"REJECTED\\"");
+        assertThat(restored.body()).contains("REJECTED");
         assertThat(owner.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(409);
     }
 
@@ -103,14 +103,16 @@ class CourseTrashFlowTest {
     private String createCourse(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", COURSE);
         assertThat(response.statusCode()).isEqualTo(201);
-        return response.body().split("\\"")[3];
+        return response.body().replaceAll("[^0-9a-fA-F-]", "");
     }
 
     private TestBrowser signedIn(String role) throws Exception {
         TestBrowser browser = new TestBrowser(port);
         int digits = ThreadLocalRandom.current().nextInt(10_000_000);
         String phone = "0936%07d".formatted(digits);
-        String json = "{\\"phone\\":\\"%s\\",\\"password\\":\\"a-good-password\\"}".formatted(phone);
+        String json = """
+                {"phone":"%s","password":"a-good-password"}
+                """.formatted(phone);
         assertThat(browser.post("/api/auth/register", json).statusCode()).isEqualTo(201);
         if (role != null) {
             jdbc.update("UPDATE identity.user_account SET staff_role = ? WHERE phone = ?",

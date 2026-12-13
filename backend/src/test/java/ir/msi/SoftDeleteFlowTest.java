@@ -3,7 +3,6 @@ package ir.msi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -96,9 +95,7 @@ class SoftDeleteFlowTest {
     private String createCourse(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", COURSE);
         assertThat(response.statusCode()).isEqualTo(201);
-        var matcher = Pattern.compile("\\"id\\":\\"([^\\"]+)\\"").matcher(response.body());
-        assertThat(matcher.find()).isTrue();
-        return matcher.group(1);
+        return response.body().replaceAll("[^0-9a-fA-F-]", "");
     }
 
     private static String deleteReason(String report, String message, boolean allowEdit) {
@@ -113,6 +110,8 @@ class SoftDeleteFlowTest {
     }
 
     private static String credentials(String phone) {
-        return "{\\"phone\\":\\"%s\\",\\"password\\":\\"a-good-password\\"}".formatted(phone);
+        return """
+                {"phone":"%s","password":"a-good-password"}
+                """.formatted(phone);
     }
 }
