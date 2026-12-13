@@ -95,7 +95,10 @@ class SoftDeleteFlowTest {
     private String createCourse(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", COURSE);
         assertThat(response.statusCode()).isEqualTo(201);
-        return response.body().replaceAll("[^0-9a-fA-F-]", "");
+        String body = response.body();
+        int start = body.indexOf(':') + 2;
+        int end = body.indexOf('"', start);
+        return body.substring(start, end);
     }
 
     private static String deleteReason(String report, String message, boolean allowEdit) {
