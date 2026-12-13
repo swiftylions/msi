@@ -63,7 +63,8 @@ class CourseTrashFlowTest {
 
     @Test
     void ownerCanTrashRestoreAndPermanentlyDeleteTheirPublishedCourse() throws Exception {
-        TestBrowser owner = signedIn(null);
+        // The same account has the platform OWNER role and owns this course.
+        TestBrowser owner = signedIn("OWNER");
         TestBrowser anotherOwner = signedIn(null);
         TestBrowser admin = signedIn("ADMIN");
         String id = createSubmittedCourse(owner);
@@ -71,7 +72,11 @@ class CourseTrashFlowTest {
         jdbc.update("UPDATE marketplace.course_listing SET status = 'PUBLISHED' WHERE course_id = ?::uuid", id);
         assertThat(owner.get("/api/catalog/" + id).statusCode()).isEqualTo(200);
 
-        // A regular course owner can remove a published course, not just drafts or pending courses.
+        // Even a platform OWNER must use the personal path for a course they own.
+        assertThat(owner.delete("/api/admin/courses/" + id,
+                deletion("self-moderation attempt", "Self-owned course", true)).statusCode()).isEqualTo(403);
+
+        // A course owner can remove a published course, not just drafts or pending courses.
         assertThat(owner.delete("/api/courses/" + id).statusCode()).isEqualTo(204);
         assertThat(owner.get("/api/catalog/" + id).statusCode()).isEqualTo(404);
         assertThat(owner.get("/api/my-courses/trash").body()).contains(id);
@@ -79,6 +84,8 @@ class CourseTrashFlowTest {
         assertThat(owner.get("/api/my-courses/deletion-notices").body()).doesNotContain(id);
         // Owner-initiated deletions belong exclusively to personal trash, not the staff trash.
         assertThat(admin.get("/api/admin/trash/courses").body()).doesNotContain(id);
+        assertThat(admin.post("/api/admin/trash/courses/" + id + "/restore", "{}").statusCode()).isEqualTo(404);
+        assertThat(owner.delete("/api/admin/trash/courses/" + id).statusCode()).isEqualTo(404);
 
         // Personal trash and its actions are scoped to both the course owner and the deleting owner.
         assertThat(anotherOwner.get("/api/my-courses/trash").body()).doesNotContain(id);
