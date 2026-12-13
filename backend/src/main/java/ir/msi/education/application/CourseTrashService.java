@@ -55,6 +55,10 @@ public class CourseTrashService {
         String message = required(ownerMessage, 1000, "owner message required");
         transaction.executeWithoutResult(status -> {
             Course course = courses.findById(courseId).orElseThrow(CourseTrashService::notFound);
+            if (course.getOwnerAccountId().equals(actorId)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "course owners must use their personal trash");
+            }
             try {
                 course.softDelete(actorId, report, message, ownerEditAllowedAfterRestore);
             } catch (IllegalStateException e) {
@@ -130,7 +134,7 @@ public class CourseTrashService {
 
     public void restore(UUID reviewerId, UUID courseId) {
         transaction.executeWithoutResult(status -> {
-            Course course = courses.findDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
+            Course course = courses.findStaffDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
             ensureWithinRetention(course);
             String ownerMessage = course.getDeletionOwnerMessage();
             boolean allowEdit = course.isOwnerEditAllowedAfterRestore();
@@ -148,7 +152,7 @@ public class CourseTrashService {
     /** Physical deletion from the staff trash (OWNER authorization is enforced at the controller). */
     public void permanentlyDelete(UUID courseId) {
         DeletionAssets assets = transaction.execute(status -> {
-            Course course = courses.findDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
+            Course course = courses.findStaffDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
             return purgeInsideTransaction(course);
         });
         deleteStoredAssets(assets);
@@ -159,6 +163,15 @@ public class CourseTrashService {
         DeletionAssets assets = transaction.execute(status -> {
             Course course = courses.findOwnerDeletedCourse(courseId, ownerId)
                     .orElseThrow(CourseTrashService::notFound);
+            return purgeInsideTransaction(course);
+        });
+        deleteStoredAssets(assets);
+    }
+
+    /** Scheduled retention cleanup is allowed to purge either kind of trash entry. */
+    private void permanentlyDeleteExpired(UUID courseId) {
+        DeletionAssets assets = transaction.execute(status -> {
+            Course course = courses.findDeletedById(courseId).orElseThrow(CourseTrashService::notFound);
             return purgeInsideTransaction(course);
         });
         deleteStoredAssets(assets);
@@ -197,7 +210,7 @@ public class CourseTrashService {
         int purged = 0;
         for (UUID id : expired) {
             try {
-                permanentlyDelete(id);
+                permanentlyDeleteExpired(id);
                 purged++;
             } catch (RuntimeException e) {
                 org.slf4j.LoggerFactory.getLogger(CourseTrashService.class)
