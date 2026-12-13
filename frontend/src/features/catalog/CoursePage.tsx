@@ -23,6 +23,7 @@ function Course({ id }: { id: string }) {
   const { data, status } = useLoad<PublicCourse>(`/api/catalog/${encodeURIComponent(id)}`)
   useTitle(data?.details.title)
   const [me, setMe] = useState<Me | null>()
+  const [ownership, setOwnership] = useState<'checking' | 'owner' | 'not-owner' | 'error'>('checking')
   const [deleting, setDeleting] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [error, setError] = useState('')
@@ -32,16 +33,42 @@ function Course({ id }: { id: string }) {
 
   useEffect(() => {
     let current = true
-    fetchMe()
-      .then((account) => { if (current) setMe(account) })
-      .catch(() => { if (current) setMe(null) })
+    setMe(undefined)
+    setOwnership('checking')
+    fetchMe().then(async (account) => {
+      if (!current) return
+      setMe(account)
+      if (!account) {
+        setOwnership('not-owner')
+        return
+      }
+      try {
+        // This owner-scoped endpoint is the source of truth; staff role alone does not imply ownership.
+        const response = await fetch('/api/my-courses/' + encodeURIComponent(id))
+        if (!current) return
+        if (response.status === 200) setOwnership('owner')
+        else if (response.status === 401 || response.status === 403 || response.status === 404) {
+          setOwnership('not-owner')
+        } else {
+          setOwnership('error')
+        }
+      } catch {
+        if (current) setOwnership('error')
+      }
+    }).catch(() => {
+      if (current) {
+        setMe(null)
+        setOwnership('error')
+      }
+    })
     return () => { current = false }
-  }, [])
+  }, [id])
 
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
   const courseId = data.id
-  const canSoftDelete = me?.role === 'ADMIN' || me?.role === 'OWNER'
+  const isCourseOwner = ownership === 'owner'
+  const canStaffDelete = ownership === 'not-owner' && (me?.role === 'ADMIN' || me?.role === 'OWNER')
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
   const facts = [
@@ -50,6 +77,27 @@ function Course({ id }: { id: string }) {
     ['سطح', LEVEL_LABEL[level]],
     ['به‌روزرسانی', data.publishedAt ? new Date(data.publishedAt).toLocaleDateString('fa-IR') : ''],
   ].filter(([, value]) => value)
+
+  async function softDeleteOwned() {
+    if (!window.confirm(`دوره «${title}» به سطل شخصی شما منتقل شود؟`)) return
+    setDeleting(true)
+    setError('')
+    try {
+      const response = await send('DELETE', '/api/courses/' + courseId)
+      if (response.status === 204) {
+        showToast('به سطل منتقل شد. برای حذف دائمی به سطل بروید')
+        navigate('/')
+      } else if (response.status === 401 || response.status === 403) {
+        setError('اجازه‌ی حذف این دوره را ندارید.')
+      } else {
+        setError('حذف دوره انجام نشد.')
+      }
+    } catch {
+      setError('ارتباط با سرور برقرار نشد.')
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   async function softDelete(details: DeleteCourseDetails) {
     setDeleting(true)
@@ -81,14 +129,25 @@ function Course({ id }: { id: string }) {
     <article className="flex w-full max-w-2xl flex-col gap-3 text-right break-words">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">{title}</h2>
-        {canSoftDelete && (
+        {isCourseOwner && (
+          <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
+            disabled={deleting} onClick={softDeleteOwned}>
+            {deleting ? 'در حال حذف…' : 'انتقال به سطل شخصی'}
+          </button>
+        )}
+        {canStaffDelete && (
           <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
             disabled={deleting} onClick={() => setShowDeleteDialog(true)}>
-            {deleting ? 'در حال حذف…' : 'حذف نرم دوره'}
+            {deleting ? 'در حال حذف…' : 'حذف نرم مدیریتی دوره'}
           </button>
         )}
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
+      {ownership === 'error' && me && (
+        <p role="alert" className="text-brand-red">
+          برای جلوگیری از انتقال به سطل اشتباه، مالکیت دوره قابل بررسی نیست. صفحه را دوباره بارگذاری کنید.
+        </p>
+      )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
       <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
