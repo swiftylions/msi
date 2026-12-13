@@ -33,6 +33,21 @@ public class Categories {
         return groups;
     }
 
+    /**
+     * The subcategories a visitor's filter stands for: those named, plus everything in the named group.
+     * Unknown names are refused rather than ignored.
+     */
+    public List<String> matching(String group, List<String> chosen) {
+        require(chosen);
+        List<String> matched = new ArrayList<>(chosen);
+        if (!group.isEmpty()) {
+            matched.addAll(groups.stream().filter(g -> g.name().equals(group)).findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category"))
+                    .categories());
+        }
+        return matched;
+    }
+
     void require(List<String> chosen) {
         if (!groups.stream().flatMap(g -> g.categories().stream()).toList().containsAll(chosen)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category");

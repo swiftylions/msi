@@ -2,6 +2,7 @@ package ir.msi.education.infrastructure;
 
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseLevel;
+import ir.msi.education.domain.CourseTier;
 import ir.msi.education.domain.CourseType;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
@@ -48,10 +49,18 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
             where c.id in :ids and c.type in :types and c.level in :levels
               and c.deletedAt is null and c.archivedAt is null and c.suspendedAt is null
               and c.ownerAccountId not in :hiddenOwners
+              and (:anyTier = true or c.tier in :tiers)
+              and (:anyTopic = true or exists (select 1 from Course y join y.topics u
+                                               where y = c and u in :topics))
+              and (select coalesce(sum(n.durationSeconds), 0L) from Lesson n where n.courseId = c.id)
+                  >= :minSeconds
+              and (select coalesce(sum(m.durationSeconds), 0L) from Lesson m where m.courseId = c.id)
+                  < :maxSeconds
               and (lower(c.title) like :pattern escape '!'
                    or exists (select 1 from Course x join x.topics t
                               where x = c and lower(t) like :pattern escape '!'))
             order by c.createdAt desc, c.id desc""")
     Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, Collection<CourseType> types,
-            Collection<CourseLevel> levels, String pattern, Pageable page);
+            Collection<CourseLevel> levels, boolean anyTier, Collection<CourseTier> tiers, boolean anyTopic,
+            Collection<String> topics, long minSeconds, long maxSeconds, String pattern, Pageable page);
 }

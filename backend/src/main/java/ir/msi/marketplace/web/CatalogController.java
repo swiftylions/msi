@@ -1,11 +1,16 @@
 package ir.msi.marketplace.web;
 
+import ir.msi.education.application.Categories;
+import ir.msi.education.application.CourseSearch;
+import ir.msi.education.application.CourseSearch.Length;
 import ir.msi.education.domain.CourseLevel;
+import ir.msi.education.domain.CourseTier;
 import ir.msi.education.domain.CourseType;
 import ir.msi.identity.AccountPrincipal;
 import ir.msi.marketplace.application.CatalogService;
 import ir.msi.marketplace.application.CatalogService.PublicCourse;
 import ir.msi.marketplace.application.CatalogService.Results;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -24,20 +29,27 @@ import org.springframework.web.server.ResponseStatusException;
 class CatalogController {
 
     private final CatalogService catalog;
+    private final Categories categories;
 
-    CatalogController(CatalogService catalog) {
+    CatalogController(CatalogService catalog, Categories categories) {
         this.catalog = catalog;
+        this.categories = categories;
     }
 
     @GetMapping
     Results search(@RequestParam(defaultValue = "") String q,
             @RequestParam(required = false) CourseType type,
             @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) List<CourseTier> tier,
+            @RequestParam(defaultValue = "") String group,
+            @RequestParam(required = false) List<String> category,
+            @RequestParam(required = false) Length duration,
             @RequestParam(defaultValue = "0") int page) {
         if (q.length() > 100 || page < 0 || page > 1000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        return catalog.search(q, type, level, page);
+        var topics = categories.matching(group, category == null ? List.of() : category);
+        return catalog.search(new CourseSearch(q, type, level, tier == null ? List.of() : tier, topics, duration), page);
     }
 
     @GetMapping("/{id}")

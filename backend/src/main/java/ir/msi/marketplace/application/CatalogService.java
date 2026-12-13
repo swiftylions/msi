@@ -1,12 +1,11 @@
 package ir.msi.marketplace.application;
 
+import ir.msi.education.application.CourseSearch;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.application.CoverService;
 import ir.msi.education.application.LessonService;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
-import ir.msi.education.domain.CourseLevel;
-import ir.msi.education.domain.CourseType;
 import ir.msi.identity.application.ProfileService;
 import ir.msi.identity.application.UserAdministrationService;
 import ir.msi.identity.domain.UserProfile;
@@ -65,9 +64,9 @@ public class CatalogService {
         this.covers = covers;
     }
 
-    public Results search(String text, CourseType type, CourseLevel level, int page) {
-        var slice = courses.search(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), text,
-                type, level, page);
+    public Results search(CourseSearch wanted, int page) {
+        var slice = courses.search(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), wanted,
+                page);
         return new Results(present(slice.getContent()), slice.hasNext());
     }
 

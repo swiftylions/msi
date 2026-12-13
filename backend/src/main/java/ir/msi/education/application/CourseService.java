@@ -3,6 +3,7 @@ package ir.msi.education.application;
 import ir.msi.education.domain.Course;
 import ir.msi.education.domain.CourseDetails;
 import ir.msi.education.domain.CourseLevel;
+import ir.msi.education.domain.CourseTier;
 import ir.msi.education.domain.CourseType;
 import ir.msi.education.domain.PersianText;
 import java.util.Collection;
@@ -78,17 +79,22 @@ public class CourseService {
      *
      * @param hiddenOwners accounts whose courses must not show
      */
-    public Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, String text, CourseType type,
-            CourseLevel level, int page) {
+    public Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, CourseSearch wanted, int page) {
         if (ids.isEmpty()) {
             return new SliceImpl<>(List.of());
         }
-        String literal = PersianText.normalize(text.strip()).toLowerCase(Locale.ROOT)
+        String literal = PersianText.normalize(wanted.text().strip()).toLowerCase(Locale.ROOT)
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        // "not in" needs at least one value.
+        CourseType type = wanted.type();
+        CourseLevel level = wanted.level();
+        CourseSearch.Length length = wanted.length();
+        // "in" and "not in" need at least one value.
         return courses.search(ids, hiddenOwners.isEmpty() ? List.of(new UUID(0, 0)) : hiddenOwners,
                 type == null ? List.of(CourseType.values()) : List.of(type),
                 level == null ? List.of(CourseLevel.values()) : List.of(level),
+                wanted.tiers().isEmpty(), wanted.tiers().isEmpty() ? List.of(CourseTier.values()) : wanted.tiers(),
+                wanted.topics().isEmpty(), wanted.topics().isEmpty() ? List.of("") : wanted.topics(),
+                length == null ? 0 : length.minSeconds, length == null ? Long.MAX_VALUE : length.maxSeconds,
                 "%" + literal + "%", PageRequest.of(page, PAGE_SIZE));
     }
 

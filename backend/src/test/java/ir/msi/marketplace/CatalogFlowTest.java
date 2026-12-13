@@ -47,6 +47,18 @@ class CatalogFlowTest {
                 .doesNotContain(draft, "owner", "reviewNote", "+98");
         assertThat(visitor.get("/api/catalog?q=" + marker + "&type=SHORT&level=BEGINNER").body()).contains(id);
         assertThat(visitor.get("/api/catalog?q=" + marker + "&level=ADVANCED").body()).doesNotContain(id);
+        // Filters: one of several values matches, different filters must all match.
+        String base = "/api/catalog?q=" + marker;
+        String subcategory = URLEncoder.encode("مسترینگ", StandardCharsets.UTF_8);
+        String group = URLEncoder.encode("میکس، مسترینگ و پردازش صوت", StandardCharsets.UTF_8);
+        assertThat(visitor.get(base + "&tier=SILVER&tier=GOLD&duration=UNDER_1H&category=" + subcategory
+                + "&group=" + group).body()).contains(id);
+        assertThat(visitor.get(base + "&tier=DIAMOND").body()).doesNotContain(id);
+        assertThat(visitor.get(base + "&duration=OVER_10H").body()).doesNotContain(id);
+        assertThat(visitor.get(base + "&group=" + URLEncoder.encode("طراحی صدا و سنتز", StandardCharsets.UTF_8))
+                .body()).doesNotContain(id);
+        assertThat(visitor.get(base + "&category=nothing").statusCode()).isEqualTo(400);
+        assertThat(visitor.get(base + "&duration=nothing").statusCode()).isEqualTo(400);
         // Wildcards are searched literally.
         assertThat(visitor.get("/api/catalog?q=%25" + marker).body()).doesNotContain(id);
         assertThat(visitor.get("/api/catalog/" + id).statusCode()).isEqualTo(200);

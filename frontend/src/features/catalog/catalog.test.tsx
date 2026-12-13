@@ -10,11 +10,11 @@ afterEach(() => {
 })
 
 test('searching asks the server with the typed text', async () => {
-  const fetchMock = vi.fn().mockResolvedValue({
+  const fetchMock = vi.fn(async (url: string) => ({
     status: 200,
     ok: true,
-    json: async () => ({ items: [], hasMore: false }),
-  })
+    json: async () => (url === '/api/categories' ? [] : { items: [], hasMore: false }),
+  }))
   vi.stubGlobal('fetch', fetchMock)
   render(<Catalog />, { wrapper: MemoryRouter })
   expect(await screen.findByText('دوره‌ای پیدا نشد.')).toBeDefined()
