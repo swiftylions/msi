@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
+import { coverUrl } from '../courses/cover'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
 import type { PublicCourse } from './types'
@@ -20,6 +21,7 @@ function Course({ id }: { id: string }) {
   return (
     <article className="flex w-full max-w-2xl flex-col gap-3 text-right break-words">
       <h2 className="text-2xl font-bold">{title}</h2>
+      {data.cover && <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(data.id, data.cover)} alt="" />}
       <p className="text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics}
         item={(name) => <Link className="underline" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />

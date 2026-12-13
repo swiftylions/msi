@@ -2,11 +2,16 @@ package ir.msi.marketplace.web;
 
 import ir.msi.education.domain.CourseLevel;
 import ir.msi.education.domain.CourseType;
+import ir.msi.identity.AccountPrincipal;
 import ir.msi.marketplace.application.CatalogService;
 import ir.msi.marketplace.application.CatalogService.PublicCourse;
 import ir.msi.marketplace.application.CatalogService.Results;
 import java.util.UUID;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,5 +43,15 @@ class CatalogController {
     @GetMapping("/{id}")
     PublicCourse course(@PathVariable UUID id) {
         return catalog.course(id);
+    }
+
+    /** Also serves the owner's and the reviewer's preview before publication; {@code me} is null for visitors. */
+    @GetMapping("/{id}/cover")
+    ResponseEntity<Resource> cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        boolean reviewer = me != null && me.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_OWNER"));
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(catalog.cover(id, me == null ? null : me.accountId(), reviewer));
     }
 }

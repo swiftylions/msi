@@ -5,7 +5,9 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { PriceRangeStep } from '../pricing/PriceRangeStep'
+import { coverUrl } from './cover'
 import { AboutFields, BasicFields } from './CourseFields'
+import { CoverField } from './CoverField'
 import { LessonManager } from './LessonManager'
 import { TopicList } from './TopicPicker'
 import {
@@ -87,7 +89,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       if (!(await save())) return
       const res = await send('POST', `/api/my-courses/${course.id}/submit`)
       if (res.status === 422) {
-        return setMessage('برای ارسال، رده، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
+        return setMessage('برای ارسال، تصویر کاور، رده، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
       }
       if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
       reload()
@@ -125,6 +127,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <fieldset disabled={!editable} className="flex flex-col gap-3">
           <BasicFields value={details} onChange={setDetails} />
         </fieldset>
+        <CoverField courseId={course.id} cover={course.cover} editable={editable} reload={reload} />
       </section>
       <section {...panel(2)}>
         <fieldset disabled={!editable} className="flex flex-col gap-3">
@@ -140,6 +143,11 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       <section {...panel(5)}>
         <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">
           <dt className="font-bold">{details.title}</dt>
+          <dd>
+            {course.cover
+              ? <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(course.id, course.cover)} alt="" />
+              : 'بدون کاور'}
+          </dd>
           <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}{tierSuffix(details.tier)}</dd>
           <dd>{details.topics.length > 0 ? <TopicList names={details.topics} /> : 'بدون دسته‌بندی'}</dd>
           <dd className="whitespace-pre-line">{details.description || 'بدون توضیحات'}</dd>

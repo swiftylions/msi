@@ -1,6 +1,7 @@
 package ir.msi.marketplace.application;
 
 import ir.msi.education.application.CourseService;
+import ir.msi.education.application.CoverService;
 import ir.msi.education.application.LessonService;
 import ir.msi.education.application.LessonService.LessonInfo;
 import ir.msi.education.domain.Course;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +31,8 @@ public class CatalogService {
     public record Instructor(String username, String displayName) {
     }
 
-    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<String> lessons) {
+    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<String> lessons,
+            String cover) {
     }
 
     public record Results(List<PublicCourse> items, boolean hasMore) {
@@ -39,12 +42,15 @@ public class CatalogService {
     private final LessonService lessons;
     private final ProfileService profiles;
     private final CourseListingRepository listings;
+    private final CoverService covers;
 
-    CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings) {
+    CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings,
+            CoverService covers) {
         this.courses = courses;
         this.lessons = lessons;
         this.profiles = profiles;
         this.listings = listings;
+        this.covers = covers;
     }
 
     public Results search(String text, CourseType type, CourseLevel level, int page) {
@@ -59,7 +65,12 @@ public class CatalogService {
         PublicCourse found = present(List.of(courses.get(id))).getFirst();
         // Titles only: videos are not public until there is a way to buy access.
         return new PublicCourse(found.id(), found.details(), found.instructor(),
-                lessons.of(id).stream().map(LessonInfo::title).toList());
+                lessons.of(id).stream().map(LessonInfo::title).toList(), found.cover());
+    }
+
+    public Resource cover(UUID courseId, UUID accountId, boolean reviewer) {
+        boolean published = listings.existsByCourseIdAndStatus(courseId, ListingStatus.PUBLISHED);
+        return covers.load(courseId, published, accountId, reviewer);
     }
 
     private List<PublicCourse> present(List<Course> found) {
@@ -70,7 +81,8 @@ public class CatalogService {
         return found.stream().map(course -> {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             return new PublicCourse(course.getId(), course.details(),
-                    owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of());
+                    owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of(),
+                    course.coverVersion());
         }).toList();
     }
 }

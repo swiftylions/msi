@@ -35,6 +35,7 @@ class CatalogFlowTest {
         TestBrowser visitor = new TestBrowser(port);
         assertThat(visitor.get("/api/catalog/" + id).statusCode()).isEqualTo(404);
 
+        teacher.addCover(id);
         teacher.addLesson(id);
         teacher.post("/api/my-courses/" + id + "/submit", "");
         assertThat(visitor.get("/api/catalog?q=" + marker).body()).doesNotContain(id);
@@ -49,6 +50,7 @@ class CatalogFlowTest {
         // Wildcards are searched literally.
         assertThat(visitor.get("/api/catalog?q=%25" + marker).body()).doesNotContain(id);
         assertThat(visitor.get("/api/catalog/" + id).statusCode()).isEqualTo(200);
+        assertThat(visitor.get("/api/catalog/" + id + "/cover").statusCode()).isEqualTo(200);
         assertThat(visitor.get("/api/catalog/" + draft).statusCode()).isEqualTo(404);
         assertThat(visitor.get("/api/catalog?page=-1").statusCode()).isEqualTo(400);
     }

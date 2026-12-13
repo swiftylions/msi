@@ -40,15 +40,31 @@ public class TestBrowser {
 
     /** Uploads raw bytes as a video. */
     public HttpResponse<String> putVideo(String path, byte[] bytes) throws Exception {
+        return putFile(path, "video/mp4", bytes);
+    }
+
+    public HttpResponse<String> putFile(String path, String contentType, byte[] bytes) throws Exception {
         if (csrfToken() == null) {
             get("/api/auth/me");
         }
         HttpRequest request = HttpRequest.newBuilder(uri(path))
-                .header("Content-Type", "video/mp4")
+                .header("Content-Type", contentType)
                 .header("X-XSRF-TOKEN", csrfToken())
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(bytes))
                 .build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** Adds the smallest accepted cover, which a course needs to be submitted. */
+    public void addCover(String courseId) throws Exception {
+        putFile("/api/courses/" + courseId + "/cover", "image/png", png(1280, 720));
+    }
+
+    public static byte[] png(int width, int height) throws java.io.IOException {
+        var out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(width, height,
+                java.awt.image.BufferedImage.TYPE_INT_RGB), "png", out);
+        return out.toByteArray();
     }
 
     public HttpResponse<byte[]> download(String path, String range) throws Exception {

@@ -17,6 +17,7 @@ export type Lesson = {
 export type CourseState = {
   lessons: Lesson[]
   id: string
+  cover: string | null
   details: CourseDetails
   status: 'DRAFT' | 'PENDING' | 'NEEDS_CHANGES' | 'PUBLISHED' | 'REJECTED'
   reviewNote: string | null

@@ -2,8 +2,11 @@ package ir.msi.education.web;
 
 import ir.msi.education.application.CourseInput;
 import ir.msi.education.application.CourseService;
+import ir.msi.education.application.CoverService;
 import ir.msi.identity.AccountPrincipal;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,8 +27,19 @@ class CourseController {
 
     private final CourseService courses;
 
-    CourseController(CourseService courses) {
+    private final CoverService covers;
+
+    CourseController(CourseService courses, CoverService covers) {
         this.courses = courses;
+        this.covers = covers;
+    }
+
+    /** The request body is the image itself. */
+    @PutMapping(path = "/{id}/cover", consumes = {"image/jpeg", "image/png"})
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id, HttpServletRequest request)
+            throws IOException {
+        covers.upload(me.accountId(), id, request.getInputStream());
     }
 
     @PostMapping

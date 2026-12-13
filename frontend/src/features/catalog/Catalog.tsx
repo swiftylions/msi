@@ -4,6 +4,7 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
+import { coverUrl } from '../courses/cover'
 import { LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 import { hashtag } from '../courses/TopicPicker'
 import type { PublicCourse } from './types'
@@ -61,6 +62,10 @@ export function Catalog() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((c) => (
             <li key={c.id} className="rounded-lg border border-brand-moss/20 p-4 break-words">
+              {c.cover && (
+                <img className="mb-2 aspect-video w-full rounded object-cover" src={coverUrl(c.id, c.cover)} alt=""
+                  loading="lazy" />
+              )}
               <h2 className="font-bold">
                 <Link className="underline" to={`/courses/${c.id}`}>{c.details.title}</Link>
               </h2>

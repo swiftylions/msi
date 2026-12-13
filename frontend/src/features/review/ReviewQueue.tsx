@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { coverUrl } from '../courses/cover'
 import { CourseFields } from '../courses/CourseFields'
 import { LessonList } from '../courses/LessonList'
 import { TopicList } from '../courses/TopicPicker'
@@ -52,6 +53,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-3 break-words">
       <h3 className="font-bold">{title}</h3>
+      {course.cover && <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(course.id, course.cover)} alt="" />}
       <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics} />
       <p className="whitespace-pre-line">{description}</p>

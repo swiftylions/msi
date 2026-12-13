@@ -29,6 +29,7 @@ class LessonUploadTest {
         TestBrowser admin = signedIn("ADMIN");
         TestBrowser stranger = signedIn(null);
         String course = create(teacher);
+        teacher.addCover(course);
         String lesson = teacher.addLesson(course);
         String video = "/api/lessons/" + lesson + "/video";
 

@@ -34,6 +34,7 @@ class CourseReviewFlowTest {
         assertThat(teacher.put("/api/courses/" + id, COURSE.formatted("first")).statusCode()).isEqualTo(204);
         // Still refused: no lesson with a video yet.
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(422);
+        teacher.addCover(id);
         teacher.addLesson(id);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
         // Locked while under review.
@@ -58,6 +59,7 @@ class CourseReviewFlowTest {
         TestBrowser teacher = signedIn(null);
         TestBrowser stranger = signedIn(null);
         String id = create(teacher, "text");
+        teacher.addCover(id);
         teacher.addLesson(id);
 
         assertThat(stranger.get("/api/my-courses/" + id).statusCode()).isEqualTo(404);
@@ -75,6 +77,7 @@ class CourseReviewFlowTest {
     void rejectionIsFinal() throws Exception {
         TestBrowser teacher = signedIn(null);
         String id = create(teacher, "text");
+        teacher.addCover(id);
         teacher.addLesson(id);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
 
@@ -89,6 +92,7 @@ class CourseReviewFlowTest {
     void nobodyReviewsTheirOwnCourse() throws Exception {
         TestBrowser admin = signedIn("OWNER");
         String id = create(admin, "text");
+        admin.addCover(id);
         admin.addLesson(id);
         assertThat(admin.post(submit(id), "").statusCode()).isEqualTo(204);
 
@@ -104,6 +108,7 @@ class CourseReviewFlowTest {
         var response = teacher.post("/api/courses", COURSE.formatted("text").replace("\"tier\":\"GOLD\",", ""));
         var matcher = Pattern.compile("\"id\":\"([^\"]+)\"").matcher(response.body());
         assertThat(matcher.find()).isTrue();
+        teacher.addCover(matcher.group(1));
         teacher.addLesson(matcher.group(1));
         assertThat(teacher.post(submit(matcher.group(1)), "").statusCode()).isEqualTo(422);
     }
@@ -113,6 +118,7 @@ class CourseReviewFlowTest {
         TestBrowser teacher = signedIn(null);
         TestBrowser admin = signedIn("ADMIN");
         String id = create(teacher, "typo text");
+        teacher.addCover(id);
         teacher.addLesson(id);
         assertThat(teacher.post(submit(id), "").statusCode()).isEqualTo(204);
 

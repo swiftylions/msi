@@ -53,6 +53,9 @@ public class Course {
     @Column(nullable = false, length = 5000)
     private String description;
 
+    @Column(name = "cover_key")
+    private String coverKey;
+
     /** False while under review or published, so what was reviewed is what goes out. */
     @Column(nullable = false)
     private boolean editable;
@@ -81,6 +84,19 @@ public class Course {
         this.level = details.level();
         this.tier = details.tier();
         this.description = details.description();
+    }
+
+    public void attachCover(String key) {
+        this.coverKey = key;
+    }
+
+    public String getCoverKey() {
+        return coverKey;
+    }
+
+    /** Changes with every new cover, so browsers do not show a cached one; null without a cover. */
+    public String coverVersion() {
+        return coverKey == null ? null : coverKey.substring(coverKey.lastIndexOf('/') + 1, coverKey.lastIndexOf('.'));
     }
 
     public void lock() {

@@ -23,7 +23,7 @@ public class ReviewService {
 
     /** @param status DRAFT, or a {@link ListingStatus} name. */
     public record CourseState(UUID id, CourseDetails details, String status, String reviewNote,
-            List<Change> corrections, List<LessonInfo> lessons) {
+            List<Change> corrections, List<LessonInfo> lessons, String cover) {
     }
 
     public record Change(String field, String before, String after) {
@@ -69,6 +69,9 @@ public class ReviewService {
         }
         if (course.details().topics().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "category required");
+        }
+        if (course.getCoverKey() == null) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "cover required");
         }
         var content = lessons.of(courseId);
         if (content.isEmpty() || content.stream().anyMatch(l -> l.videoName() == null)) {
@@ -158,6 +161,6 @@ public class ReviewService {
             List<LessonInfo> content) {
         return new CourseState(course.getId(), course.details(),
                 listing == null ? "DRAFT" : listing.getStatus().name(),
-                listing == null ? null : listing.getReviewNote(), changes, content);
+                listing == null ? null : listing.getReviewNote(), changes, content, course.coverVersion());
     }
 }
