@@ -47,16 +47,6 @@ public class CourseService {
         course.apply(details);
     }
 
-    /** Soft-deletes a course only when it belongs to the authenticated owner. */
-    public void softDeleteOwned(UUID ownerId, UUID courseId) {
-        owned(ownerId, courseId).softDelete();
-    }
-
-    /** Soft-deletes a course on behalf of an authorized staff member. */
-    public void softDeleteByStaff(UUID courseId) {
-        get(courseId).softDelete();
-    }
-
     /** Entity restrictions make deleted courses invisible to normal repository reads. */
     public boolean isActive(UUID courseId) {
         return courses.findById(courseId).isPresent();
