@@ -75,9 +75,10 @@ export function AuthPanel() {
           دوره‌های من
         </Link>
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/reviews">
-            بررسی دوره‌ها
-          </Link>
+          <>
+            <Link className="underline" to="/admin/reviews">بررسی دوره‌ها</Link>
+            <Link className="underline" to="/admin/users">مدیریت کاربران</Link>
+          </>
         )}
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
           <Link className="underline" to="/admin/pricing-mock">
