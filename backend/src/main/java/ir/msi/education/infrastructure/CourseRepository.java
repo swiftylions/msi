@@ -34,6 +34,15 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
             nativeQuery = true)
     Optional<Course> findDeletedById(@Param("id") UUID id);
 
+    /** Staff-only restore and permanent deletion cannot act on a personal-trash entry. */
+    @Query(value = """
+            SELECT * FROM education.course
+            WHERE id = :id
+              AND deleted_at IS NOT NULL
+              AND deleted_by_account_id IS DISTINCT FROM owner_account_id
+            """, nativeQuery = true)
+    Optional<Course> findStaffDeletedById(@Param("id") UUID id);
+
     /** The staff trash excludes courses their owners moved to personal trash. */
     @Query(value = """
             SELECT * FROM education.course
