@@ -2,6 +2,7 @@ package ir.msi.commerce.infrastructure;
 
 import ir.msi.commerce.domain.PurchaseOrder;
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,4 +15,10 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, UU
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from PurchaseOrder o where o.id = :id")
     Optional<PurchaseOrder> lock(UUID id);
+
+    List<PurchaseOrder> findByBuyerAccountIdAndCourseId(UUID buyerAccountId, UUID courseId);
+
+    /** Held to the end of the transaction, so two orders of one buyer for one course cannot both be applied. */
+    @Query(value = "select count(*) from pg_advisory_xact_lock(hashtextextended(:key, 0))", nativeQuery = true)
+    long lockPurchase(String key);
 }

@@ -64,7 +64,7 @@ public class PaymentAttempt {
     @Column(name = "gateway_note", length = 200)
     private String gatewayNote;
 
-    /** When the buyer first came back from the bank saying it was paid. */
+    /** When the buyer first came back from the bank with this reference, saying it was paid. */
     @Column(name = "returned_at")
     private Instant returnedAt;
 
@@ -98,12 +98,13 @@ public class PaymentAttempt {
     }
 
     public void returned(String refNum, String traceNo) {
+        // A made-up reference sent early must not make a late payment look on time.
+        if (!refNum.equals(this.refNum)) {
+            returnedAt = Instant.now();
+        }
         this.refNum = refNum;
         this.traceNo = traceNo;
         state = State.AWAITING_VERIFICATION;
-        if (returnedAt == null) {
-            returnedAt = Instant.now();
-        }
     }
 
     public void unresolved(String note) {

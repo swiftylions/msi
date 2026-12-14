@@ -71,15 +71,18 @@ class CheckoutFlowTest {
         Trip twin = buy(buyer, shop.course);
         Trip theirs = buy(other, shop.course);
 
+        // Two tabs, both paid, both posted back at once: one opens the course, the other waits for a person.
         String form = pay(buyer, first);
-        callback(buyer, form);
+        String twinForm = pay(buyer, twin);
+        var one = CompletableFuture.supplyAsync(() -> callback(buyer, form));
+        var two = CompletableFuture.supplyAsync(() -> callback(buyer, twinForm));
+        one.join();
+        two.join();
+        assertThat(order(buyer, first) + order(buyer, twin)).contains("\"payment\":\"PAID\"", "\"payment\":\"REVIEW\"");
+        assertThat((ledger(first) + ledger(twin)).split("SALE_RECEIPT", -1)).hasSize(2);
         // The same reference for someone else's order.
         other.postFromBank(CALLBACK, form.replace(first.resNum, theirs.resNum));
         assertThat(order(other, theirs)).contains("\"payment\":\"PENDING\"");
-
-        callback(buyer, pay(buyer, twin));
-        assertThat(order(buyer, twin)).contains("\"payment\":\"REVIEW\"");
-        assertThat(ledger(twin)).isEmpty();
     }
 
     @Test
@@ -95,6 +98,7 @@ class CheckoutFlowTest {
                 UUID.fromString(late.orderId));
         callback(buyer, pay(buyer, late));
         assertThat(order(buyer, late)).contains("\"payment\":\"REVIEW\"");
+        assertThat(buyer.post("/api/courses/" + shop.course + "/orders", "").statusCode()).isEqualTo(409);
         assertThat(buyer.get("/api/learn").body()).doesNotContain(shop.course);
     }
 

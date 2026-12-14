@@ -106,6 +106,11 @@ public class CheckoutService {
         if (course.getOwnerAccountId().equals(buyerId) || access.has(buyerId, courseId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "already yours");
         }
+        // Their money may already be with the bank; a second payment would only add to what a person has to sort out.
+        if (orders.findByBuyerAccountIdAndCourseId(buyerId, courseId).stream().map(this::payment)
+                .anyMatch(p -> p == Payment.UNKNOWN || p == Payment.REVIEW)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "an earlier payment is not settled");
+        }
         Quote quote = pricing.current(courseId)
                 .filter(q -> q.finalPriceRial() > 0)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "not for sale yet"));
@@ -183,6 +188,7 @@ public class CheckoutService {
     /** One local transaction: attempt, order, access and ledger change together or not at all. */
     private void apply(UUID orderId, UUID attemptId, String refNum, Verification answer) {
         PurchaseOrder order = orders.lock(orderId).orElseThrow();
+        orders.lockPurchase(order.getBuyerAccountId() + ":" + order.getCourseId());
         PaymentAttempt attempt = attempt(attemptId);
         // Someone else decided meanwhile, or the answer is about another reference.
         if (attempt.getState() == State.VERIFIED || !refNum.equals(attempt.getRefNum())) {
