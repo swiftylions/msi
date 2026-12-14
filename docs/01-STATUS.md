@@ -20,7 +20,7 @@
 | `claude/10-profile-playlists` | نام کامل و هنری، پلی‌لیست‌ها |
 | `claude/11` ، `12` | تماشای سازنده، ادمین و صاحب سایت |
 | `claude/13-handoff-docs` | مستندات |
-| `deepseek/14-skills-test` | تست مهارت‌های عامل (ponytail lite، grilling، domain-modeling)؛ بدون تغییر کد |
+| `deepseek/14-skills-test` | تست مهارت‌های عامل و ثبت تصمیم‌های قیمت/مالی؛ بدون تغییر کد |
 
 `s0` تا `s6` با شماره‌ی برش‌های Build Spec یکی نیستند.
 
