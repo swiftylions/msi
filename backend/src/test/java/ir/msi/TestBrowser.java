@@ -59,13 +59,17 @@ public class TestBrowser {
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    /** Adds the smallest accepted cover, which a course needs to be submitted. */
-    public void addCover(String courseId) throws Exception {
-        // Submitting also needs the publisher's name.
+    /** Submitting a course also needs the publisher's name. */
+    public void ensureProfile() throws Exception {
         if (get("/api/profile").statusCode() == 404) {
             put("/api/profile", "{\"username\":\"t%d\",\"displayName\":\"Teacher\",\"bio\":\"\"}"
                     .formatted(java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000_000L)));
         }
+    }
+
+    /** Adds the smallest accepted cover, which a course needs to be submitted. */
+    public void addCover(String courseId) throws Exception {
+        ensureProfile();
         putFile("/api/courses/" + courseId + "/cover", "image/png", png(1280, 720));
     }
 

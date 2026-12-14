@@ -44,6 +44,7 @@ class CoverUploadTest {
         assertThat(stranger.download(view, null).statusCode()).isEqualTo(404);
         assertThat(new TestBrowser(port).download(view, null).statusCode()).isEqualTo(404);
 
+        teacher.ensureProfile();
         assertThat(teacher.post("/api/my-courses/" + id + "/submit", "").statusCode()).isEqualTo(204);
         assertThat(teacher.putFile(upload, "image/png", TestBrowser.png(1280, 720)).statusCode()).isEqualTo(409);
     }
