@@ -41,6 +41,10 @@ class LearningFlowTest {
         String own = "/api/learn/" + course + "/lessons/" + lesson + "/video";
         assertThat(teacher.browser().get(own).statusCode()).isEqualTo(200);
         assertThat(student.browser().get(own).statusCode()).isEqualTo(404);
+        // Staff oversee everything.
+        assertThat(admin.browser().get(own).statusCode()).isEqualTo(200);
+        assertThat(signedIn("OWNER").browser().get(own).statusCode()).isEqualTo(200);
+        assertThat(signedIn("SUPPORT").browser().get(own).statusCode()).isEqualTo(404);
 
         // Not before it is published.
         assertThat(admin.browser().post("/api/admin/access", grant).statusCode()).isEqualTo(422);

@@ -3,6 +3,7 @@ package ir.msi.entitlement.web;
 import ir.msi.entitlement.application.LearningService;
 import ir.msi.entitlement.application.LearningService.LearnCourse;
 import ir.msi.entitlement.application.LearningService.Owned;
+import ir.msi.entitlement.application.LearningService.Viewer;
 import ir.msi.identity.AccountPrincipal;
 import java.util.List;
 import java.util.UUID;
@@ -39,12 +40,12 @@ class LearnController {
 
     @GetMapping("/{courseId}")
     LearnCourse course(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId) {
-        return learning.course(me.accountId(), courseId);
+        return learning.course(viewer(me), courseId);
     }
 
     @GetMapping("/{courseId}/cover")
     ResponseEntity<Resource> cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId) {
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(learning.cover(me.accountId(), courseId));
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(learning.cover(viewer(me), courseId));
     }
 
     @GetMapping("/{courseId}/lessons/{lessonId}/video")
@@ -52,13 +53,18 @@ class LearnController {
             @PathVariable UUID lessonId) {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("video/mp4"))
-                .body(learning.video(me.accountId(), courseId, lessonId));
+                .body(learning.video(viewer(me), courseId, lessonId));
     }
 
     @PutMapping("/{courseId}/lessons/{lessonId}/progress")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void progress(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID lessonId, @RequestBody Position body) {
-        learning.record(me.accountId(), courseId, lessonId, body.positionSeconds(), body.ended());
+        learning.record(viewer(me), courseId, lessonId, body.positionSeconds(), body.ended());
+    }
+
+    private static Viewer viewer(AccountPrincipal me) {
+        return new Viewer(me.accountId(), me.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_OWNER")));
     }
 }

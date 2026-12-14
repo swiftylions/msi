@@ -70,7 +70,8 @@ export function Courses() {
                   <td className="p-2">{course.details.title}{course.archived && ' (بایگانی‌شده)'}</td>
                   <td className="p-2"><bdi dir="ltr">{course.ownerAccountId}</bdi></td>
                   <td className="p-2"><bdi dir="ltr">{new Date(course.createdAt).toLocaleDateString('fa-IR')}</bdi></td>
-                  <td className="p-2">
+                  <td className="space-x-3 space-x-reverse p-2">
+                    <Link className="underline" to={`/learn/${course.id}`}>تماشا</Link>
                     {course.ownedByCurrentAccount ? (
                       <Link className="underline" to="/account/courses/uploaded">در دوره‌های من</Link>
                     ) : (

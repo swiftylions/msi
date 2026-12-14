@@ -23,9 +23,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** What a person with access can watch. Every method asks {@link #accessible} first. */
+/** What a person may watch in full. Every method asks {@link #accessible} first. */
 @Service
 public class LearningService {
+
+    /** @param staff ADMIN or OWNER, who watch everything in order to oversee the site */
+    public record Viewer(UUID id, boolean staff) {
+    }
 
     public record LearnLesson(UUID id, String title, Integer durationSeconds, int positionSeconds,
             boolean completed) {
@@ -69,33 +73,35 @@ public class LearningService {
                 .toList();
     }
 
-    public LearnCourse course(UUID accountId, UUID courseId) {
-        return view(accountId, accessible(accountId, courseId));
+    public LearnCourse course(Viewer viewer, UUID courseId) {
+        return view(viewer.id(), accessible(viewer, courseId));
     }
 
-    public Resource video(UUID accountId, UUID courseId, UUID lessonId) {
-        accessible(accountId, courseId);
+    public Resource video(Viewer viewer, UUID courseId, UUID lessonId) {
+        accessible(viewer, courseId);
         return lessons.content(courseId, lessonId);
     }
 
-    public Resource cover(UUID accountId, UUID courseId) {
-        accessible(accountId, courseId);
-        return covers.load(courseId, true, accountId, false);
+    public Resource cover(Viewer viewer, UUID courseId) {
+        accessible(viewer, courseId);
+        return covers.load(courseId, true, viewer.id(), false);
     }
 
-    public void record(UUID accountId, UUID courseId, UUID lessonId, int position, boolean ended) {
-        accessible(accountId, courseId);
-        progress.record(accountId, courseId, lessonId, position, ended);
+    public void record(Viewer viewer, UUID courseId, UUID lessonId, int position, boolean ended) {
+        accessible(viewer, courseId);
+        progress.record(viewer.id(), courseId, lessonId, position, ended);
     }
 
     /**
-     * The access rule. A teacher always watches their own course, whatever its state. For everyone else it takes
-     * an entitlement; archived courses stay open to their students, suspended ones do not.
+     * The access rule. Staff, and a teacher for their own course, watch it whatever its state. For everyone else it
+     * takes an entitlement; archived courses stay open to their students, suspended ones do not.
      */
-    private Course accessible(UUID accountId, UUID courseId) {
-        Optional<Course> own = courses.find(courseId).filter(c -> c.getOwnerAccountId().equals(accountId));
-        if (own.isPresent()) {
-            return own.get();
+    private Course accessible(Viewer viewer, UUID courseId) {
+        UUID accountId = viewer.id();
+        Optional<Course> unrestricted = courses.find(courseId)
+                .filter(c -> viewer.staff() || c.getOwnerAccountId().equals(accountId));
+        if (unrestricted.isPresent()) {
+            return unrestricted.get();
         }
         if (!entitlements.existsByAccountIdAndCourseIdAndStatus(accountId, courseId, Status.ACTIVE)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

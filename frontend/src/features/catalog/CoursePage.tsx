@@ -107,7 +107,7 @@ function Course({ id }: { id: string }) {
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
-          {isCourseOwner ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}
+          {isCourseOwner || me?.role === 'ADMIN' || me?.role === 'OWNER' ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}
         </Link>
       )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
