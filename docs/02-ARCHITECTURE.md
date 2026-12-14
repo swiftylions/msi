@@ -26,9 +26,11 @@ cd frontend && npm test && npm run build
 | `education` | دوره، فصل، درس، فایل‌ها، پیشرفت تماشا، سطل/بایگانی/توقیف |
 | `marketplace` | انتشار و بررسی (`CourseListing`)، کاتالوگ، پلی‌لیست |
 | `entitlement` | چه کسی حق دیدن دارد؛ پلیر کامل |
-| `commerce` ، `paymentfinance` ، `communication` | خالی؛ S5 به بعد |
+| `commerce` | سفارش و جریان خرید (`CheckoutService`) |
+| `paymentfinance` | interface درگاه (`PaymentGateway`: سامان یا ماکت)، `PaymentAttempt`، ledger |
+| `communication` | خالی |
 
-**جهت وابستگی:** `entitlement → marketplace → education → identity`. اگر ماژول پایین‌تر به بالاتر نیاز داشت، interface (Port) در پایین تعریف و در بالا پیاده می‌شود:
+**جهت وابستگی:** `commerce → paymentfinance` و `commerce → entitlement → marketplace → education → identity`. اگر ماژول پایین‌تر به بالاتر نیاز داشت، interface (Port) در پایین تعریف و در بالا پیاده می‌شود:
 `CourseListingLifecyclePort` (در education، پیاده در marketplace) و `PurchasedCoursesPort` (در marketplace، پیاده در entitlement). دور وابستگی نساز.
 
 ## منطق اصلی و چرایی آن
@@ -51,8 +53,13 @@ cd frontend && npm test && npm run build
 
 ### دسترسی به ویدیو (`LearningService.accessible`)
 به ترتیب: ADMIN/OWNER (نظارت) یا سازنده‌ی دوره → هر دوره‌ای جز سطل. بقیه: Entitlement فعال **و** `PUBLISHED` **و** توقیف‌نشده. بایگانی دسترسی را نمی‌بندد. در غیر این صورت `404`.
-فقط Entitlement مجوز خریدار است؛ پرداخت، پلی‌لیست یا ثبت‌نام مجوز نمی‌دهد. الان تنها منبعش اعطای دستی است (`ADMIN_GRANT`)؛ `PURCHASE` با S5 می‌آید.
+فقط Entitlement مجوز خریدار است؛ پرداخت، پلی‌لیست یا ثبت‌نام مجوز نمی‌دهد. منبعش خرید (`PURCHASE`) یا اعطای دستی (`ADMIN_GRANT`).
 مسیرهای دیگر ویدیو: `/api/catalog/{id}/lessons/{lessonId}/preview` (عمومی، فقط درس پیش‌نمایش) و `/api/lessons/{lessonId}/video` (ویرایشگر و صف بررسی).
+
+### خرید (`CheckoutService`)
+`POST /api/courses/{id}/orders` سفارش با snapshot قیمت می‌سازد → token از درگاه → کاربر به بانک → بانک به `/api/payments/saman/callback` (فرم، بدون session و CSRF) → **verify سمت سرور** → در یک تراکنش: `PAID`، Entitlement `PURCHASE`، ledger فقط‌افزودنی.
+callback فقط نشانه است و چیزی را ثابت نمی‌کند. تماس با درگاه بیرون از تراکنش DB است. پاسخ نرسیده = `UNRESOLVED` و دکمه‌ی «بررسی دوباره». مبلغ نامتطابق، پرداخت دوم یا دیرهنگام = بررسی دستی.
+درگاه با `msi.payment.gateway` انتخاب می‌شود (`none` پیش‌فرض، `mock`، `sep`).
 
 ### پیشرفت
 `education.lesson_progress`؛ فرانت هر ۱۵ ثانیه، هنگام توقف و پایان ذخیره می‌کند. تمام‌شده = پایان ویدیو یا ۹۰٪ (`msi.progress.completed-percent`). درصد دوره = درس‌های تمام‌شده ÷ درس‌های فعلی؛ جای جداگانه ذخیره نمی‌شود.
@@ -78,11 +85,13 @@ cd frontend && npm test && npm run build
 | `/api/my-courses/*` (+ `submit`, `trash`) | دوره‌های من |
 | `/api/catalog/*` ، `/api/categories` | عمومی |
 | `/api/learn/*` | تماشای کامل و پیشرفت |
+| `/api/courses/{id}/orders` ، `/api/orders/{id}[/check]` | خرید |
+| `/api/payments/saman/callback` ، `/api/mock-gateway/*` | بازگشت از بانک، درگاه ماکت |
 | `/api/my-playlists/*` ، `/api/playlists/{id}` | پلی‌لیست |
 | `/api/admin/reviews\|courses\|suspensions\|users\|access` | مدیریت |
 
 ## فرانت (`frontend/src`)
-`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
+`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing, checkout` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
 
 ## دیتابیس
 Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `01-STATUS.md`). Hibernate روی `validate` است.

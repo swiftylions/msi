@@ -59,6 +59,14 @@ public class TestBrowser {
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    /** A form posted from another site, the way the bank sends a buyer back: no session, no CSRF token. */
+    public HttpResponse<String> postFromBank(String path, String form) throws Exception {
+        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(uri(path))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     /** Submitting a course also needs the publisher's name. */
     public void ensureProfile() throws Exception {
         if (get("/api/profile").statusCode() == 404) {

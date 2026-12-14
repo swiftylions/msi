@@ -6,6 +6,7 @@ import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { showToast } from '../../shared/toast'
 import type { Me } from '../auth/api'
+import { BuyButton } from '../checkout/BuyButton'
 import { SuspendCourseDialog, type SuspendDetails } from '../admin/SuspendCourseDialog'
 import { coverUrl } from '../courses/cover'
 import { total } from '../courses/duration'
@@ -107,6 +108,10 @@ function Course({ id }: { id: string }) {
       {me && <SaveToPlaylist courseId={courseId} />}
       {!!data.priceRial && <p className="text-lg font-bold">قیمت: {toman(data.priceRial)}</p>}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
+      {/* Offered only once we know the course is neither theirs nor already open to them. */}
+      {!!data.priceRial && (access.status === 401
+        ? <Link className="underline" to="/account">برای خرید وارد حساب شوید</Link>
+        : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} />)}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
           {isCourseOwner || me?.role === 'ADMIN' || me?.role === 'OWNER' ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}

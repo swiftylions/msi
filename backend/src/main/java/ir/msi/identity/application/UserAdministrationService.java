@@ -3,6 +3,7 @@ package ir.msi.identity.application;
 import ir.msi.identity.domain.StaffRole;
 import ir.msi.identity.domain.AccountEvent;
 import ir.msi.identity.domain.AccountStatus;
+import ir.msi.identity.domain.AccountType;
 import ir.msi.identity.domain.PhoneNumber;
 import ir.msi.identity.domain.UserAccount;
 import ir.msi.identity.infrastructure.AccountEventRepository;
@@ -48,6 +49,14 @@ public class UserAdministrationService {
     @Transactional(readOnly = true)
     public boolean isActive(UUID accountId) {
         return accounts.existsByIdAndStatus(accountId, AccountStatus.ACTIVE);
+    }
+
+    /** Schools sell but do not buy in the MVP. */
+    @Transactional(readOnly = true)
+    public boolean canBuy(UUID accountId) {
+        return accounts.findById(accountId)
+                .filter(a -> a.isActive() && a.getAccountType() != AccountType.SCHOOL)
+                .isPresent();
     }
 
     /** The active account with this phone number, however it was typed. */

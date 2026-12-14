@@ -20,6 +20,8 @@ const MyPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((
 const SharedPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.SharedPlaylist })))
 const Purchased = lazy(() => import('./features/learn/Purchased').then((m) => ({ default: m.Purchased })))
 const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
+const MockBank = lazy(() => import('./features/checkout/MockBank').then((m) => ({ default: m.MockBank })))
+const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) => ({ default: m.Suspensions })))
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
 
@@ -57,6 +59,8 @@ export function App() {
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/suspensions" element={<Suspensions />} />
             <Route path="/admin/accounting" element={<Accounting />} />
+            <Route path="/checkout/mock-bank" element={<MockBank />} />
+            <Route path="/checkout/orders/:id" element={<OrderPage />} />
             <Route path="/:username" element={<PublicProfile />} />
             <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
           </Routes>

@@ -18,6 +18,16 @@ msi:
     # Relative to the backend folder. Back this up together with the database.
     dir: ${MSI_STORAGE_DIR:./storage}
     max-video-size: ${MSI_MAX_VIDEO_SIZE:2GB}
+  payment:
+    # none: buying is off. mock: a pretend bank, never on a public site. sep: Saman, needs a terminal.
+    gateway: ${MSI_PAYMENT_GATEWAY:none}
+    # Where browsers reach the site; the bank sends buyers back here.
+    public-url: ${MSI_PUBLIC_URL:http://localhost:5173}
+    sep:
+      base-url: ${SEP_BASE_URL:https://sep.shaparak.ir}
+      terminal-id: ${SEP_TERMINAL_ID:}
+  checkout:
+    order-expiry: ${MSI_ORDER_EXPIRY:30m}
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   servlet:

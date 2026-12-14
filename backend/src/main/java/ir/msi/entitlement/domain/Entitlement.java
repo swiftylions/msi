@@ -70,6 +70,18 @@ public class Entitlement {
         return entitlement;
     }
 
+    /** Bought access; the order is its source. */
+    public static Entitlement purchase(UUID accountId, UUID courseId, UUID orderId) {
+        Entitlement entitlement = new Entitlement();
+        entitlement.accountId = accountId;
+        entitlement.courseId = courseId;
+        entitlement.sourceType = Source.PURCHASE;
+        entitlement.sourceRef = orderId;
+        entitlement.status = Status.ACTIVE;
+        entitlement.grantedAt = Instant.now();
+        return entitlement;
+    }
+
     public void revoke(UUID staffId) {
         status = Status.REVOKED;
         revokedBy = staffId;

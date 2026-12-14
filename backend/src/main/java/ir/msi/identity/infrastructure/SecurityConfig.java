@@ -35,6 +35,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
+                        // The bank posts the buyer back from another site, so no session cookie comes with it.
+                        .requestMatchers(HttpMethod.POST, "/api/payments/saman/callback").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/profiles/*/playlists", "/api/playlists/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/suspensions/*").hasRole("OWNER")
@@ -42,7 +44,8 @@ class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
                         // Fail closed: everything not listed above needs a session.
                         .anyRequest().authenticated())
-                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens)
+                        .ignoringRequestMatchers("/api/payments/saman/callback"))
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")
