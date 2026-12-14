@@ -3,33 +3,32 @@
 Online marketplace for music and audio courses. You have no memory of earlier work: **this repository is the memory.**
 
 ## Git rules (non-negotiable)
-- **Make your own new branch before changing anything**, from the base branch the owner names (default: the one in `docs/STATUS.md`). Name it `<model>/<task>`, e.g. `gpt/cover-image`, `gemini/search-filters`.
+- **Make your own new branch before changing anything**, with `scripts/new-branch.sh <model> <task>` (e.g. `scripts/new-branch.sh gemini real-pricing`). It finds the highest-numbered branch and the next number by itself and creates `<model>/<NN>-<task>` from it. Do not pick a number by hand. If the owner names another base, pass it as the third argument.
 - **`main` is reserved for major releases only.** Never bring work to `main` until it is ready to be presented as an MVP / major release and the owner explicitly approves it. Unfinished work remains on work branches.
 - **Never commit, push, or merge to `main`.** Only the owner promotes reviewed, release-ready work to `main`.
-- ChatGPT branches use `ChatGPT/<sequence>-<change-name>`. The sequence is chronological across ChatGPT changes; `01` identifies the first ChatGPT change (example: `ChatGPT/01-soft-delete`).
-- Claude branches use `claude/<sequence>-<change-name>`, numbered from `05` on, continuing after `ChatGPT/04` so the order of versions stays visible (first: `claude/05-course-outcomes`).
-- Every other model does the same with its own name and the **next number of the one shared sequence** (e.g. `deepseek/14-pricing`, `gemini/15-orders`). One task, one branch, from the latest branch in `docs/STATUS.md`.
+- Branch names share **one sequence** across all models, so the order of versions stays visible (`ChatGPT/01-soft-delete` … `claude/13-handoff-docs`, then e.g. `deepseek/14-real-pricing`). One task, one branch.
 - **Never touch a branch you did not create** in this work: no commit, push, rebase, reset, rename or delete. To build on another model's work, branch from it.
 - Never force-push, rewrite pushed history, delete branches or tags, or use `--no-verify`. Never set `ALLOW_MAIN` or `ALLOW_HISTORY_CHANGE`; those are the owner's.
 - Small commits with clear messages, so any step can be undone with `git revert`.
 - Enable the guard once per clone: `git config core.hooksPath .githooks`.
 
 ## Sources and precedence
-1. The owner's latest words (recorded in `docs/DECISIONS.md`).
+1. The owner's latest words (recorded in `docs/04-DECISIONS.md`).
 2. `docs/reference/MSI_MVP_Build_Spec_v1.1.md`: what to build, in which order.
 3. `docs/reference/MSI_PROJECT_FULL_HANDOVER_ONE_FILE_v7.1_2026-12-11.md`: archive. About 2.7 MB: **search it, never load it whole**.
 
-Where the code differs from the spec, see `docs/STATUS.md`. Do not silently "fix" a difference the owner decided on.
+Where the code differs from the spec, see `docs/01-STATUS.md`. Do not silently "fix" a difference the owner decided on.
 
 ## Start of every session
-1. Read, in order: this file, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/PRODUCT.md`, then the sections of the Build Spec for your task.
-2. Run `git status` and `git log --oneline -10`. Create your branch from the base branch, not from `main`.
+1. Read this file, then **every** `docs/NN-*.md` **in filename order** (find them with `ls docs/[0-9][0-9]-*.md`; do not rely on a remembered list). Then the sections of the Build Spec for your task.
+2. Run `git status` and `git log --oneline -10`. Before the first change, create your branch with `scripts/new-branch.sh`; never work from `main`.
 3. Before changing anything, tell the owner in Persian, in at most 6 lines: where the project is, what you will do, what you will not touch.
 4. Read the existing code of the feature you change. Never guess a file, API or table; open it.
 
 ## End of every session
 - Run the tests. Say honestly what ran and what did not.
-- Update `docs/STATUS.md` (and `PLAN.md` / `DECISIONS.md` if they changed) in the same commit as the code.
+- Update `docs/01-STATUS.md` (and `03-PLAN.md` / `04-DECISIONS.md` if they changed) in the same commit as the code.
+- A new document that every session must read goes in `docs/` with the next number (`07-…md`); it is then picked up automatically. Archives and sources go in `docs/reference/`, which has no numbers.
 - Commit and push **your own branch**, then tell the owner its name. Do not merge it.
 
 ## Working with the owner (Swifty)
@@ -54,7 +53,7 @@ Modular monolith. No Redis, Kubernetes or microservices without proven need.
 - Do not change architecture or business policy without the owner's approval.
 - Never commit secrets or API keys.
 
-Quality items and when each is due: `docs/mvp-checklist.md`.
+Quality items and when each is due: `docs/06-mvp-checklist.md`.
 
 ## Commands
 - `docker compose up -d` (PostgreSQL on host port 5433)

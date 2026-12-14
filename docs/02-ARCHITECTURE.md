@@ -85,13 +85,13 @@ cd frontend && npm test && npm run build
 `features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing` (ماکت) و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
 
 ## دیتابیس
-Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `STATUS.md`). Hibernate روی `validate` است.
+Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `01-STATUS.md`). Hibernate روی `validate` است.
 
 ## تست‌ها
 تست‌های جریان (`*FlowTest`) برنامه را کامل بالا می‌آورند و با `TestBrowser` مثل مرورگر درخواست می‌فرستند؛ `ensureProfile` / `addCover` / `addLesson` دوره را آماده‌ی ارسال می‌کنند. برای هر قانون مجوز، حالت «نباید بتواند» را هم تست کن.
 
 ## افزودن یک قابلیت
-مهاجرت → domain → repository → service → controller → `SecurityConfig` اگر عمومی است → صفحه در `features` → تست هر دو سمت → `STATUS.md`.
+مهاجرت → domain → repository → service → controller → `SecurityConfig` اگر عمومی است → صفحه در `features` → تست هر دو سمت → `01-STATUS.md`.
 
 ## بدهی‌های شناخته‌شده (ساده نگه داشته شده، نه فراموش‌شده)
 - کاتالوگ و پلی‌لیست به ازای هر دوره query جدا می‌زنند؛ جستجو ID همه‌ی منتشرشده‌ها را می‌گیرد. با رشد داده: read model `course_listing` (Build Spec §17).
