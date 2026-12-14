@@ -8,7 +8,7 @@ out=context.txt
 add() { printf '\n===== %s =====\n' "$1"; cat "$1"; }
 
 {
-  for f in AGENTS.md docs/*.md; do add "$f"; done
+  for f in AGENTS.md docs/*.md GLOSSARY.md docs/adr/*.md; do add "$f"; done
   printf '\n===== git =====\n'
   git branch --show-current
   git log --oneline -15

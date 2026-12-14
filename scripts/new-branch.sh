@@ -14,7 +14,8 @@ task=$2
 [[ $task =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "task must look like this: real-pricing"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "commit or finish the current changes first"
 
-git fetch --quiet origin || echo "warning: could not fetch, using what is already here" >&2
+# The refspec also covers clones made with --single-branch, which would otherwise miss newer branches.
+git fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*' || echo "warning: could not fetch, using what is already here" >&2
 
 # "<number> <branch>" for every numbered branch, newest commit first. At most 3 digits, so dates do not count.
 numbered=$(git for-each-ref --sort=-committerdate --format='%(refname)' refs/heads refs/remotes/origin |

@@ -2,6 +2,12 @@
 
 Online marketplace for music and audio courses. You have no memory of earlier work: **this repository is the memory.**
 
+## Priority: the MVP, and nothing else (owner, 2026-12-14)
+**اولویت فقط و فقط MVP است.**
+- Anything that delays the MVP is not discussed and not built: no perfectionism, no over-engineering, no proposals for later. It burns tokens for nothing.
+- **Closed until the MVP is finished. Do not raise, ask about or design:** discounts, coupons and campaigns; progress-based refund conditions.
+- **Legal matters are not for AI agents** (ownership of funds, MSI's legal role, contracts, invoices, tax). A lawyer will handle them with the owner. Do not ask about them.
+
 ## Git rules (non-negotiable)
 - **Make your own new branch before changing anything**, with `scripts/new-branch.sh <model> <task>` (e.g. `scripts/new-branch.sh gemini real-pricing`). It finds the highest-numbered branch and the next number by itself and creates `<model>/<NN>-<task>` from it. Do not pick a number by hand. If the owner names another base, pass it as the third argument.
 - **`main` is reserved for major releases only.** Never bring work to `main` until it is ready to be presented as an MVP / major release and the owner explicitly approves it. Unfinished work remains on work branches.
@@ -20,7 +26,7 @@ Online marketplace for music and audio courses. You have no memory of earlier wo
 Where the code differs from the spec, see `docs/01-STATUS.md`. Do not silently "fix" a difference the owner decided on.
 
 ## Start of every session
-1. Read this file, then **every** `docs/NN-*.md` **in filename order** (find them with `ls docs/[0-9][0-9]-*.md`; do not rely on a remembered list). Then the sections of the Build Spec for your task.
+1. Read this file, then **every** `docs/NN-*.md` **in filename order** (find them with `ls docs/[0-9][0-9]-*.md`; do not rely on a remembered list). Then `GLOSSARY.md` and every `docs/adr/*.md`. Then the sections of the Build Spec for your task.
 2. Run `git status` and `git log --oneline -10`. Before the first change, create your branch with `scripts/new-branch.sh`; never work from `main`.
 3. Before changing anything, tell the owner in Persian, in at most 6 lines: where the project is, what you will do, what you will not touch.
 4. Read the existing code of the feature you change. Never guess a file, API or table; open it.
