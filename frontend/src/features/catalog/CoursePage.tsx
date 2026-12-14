@@ -14,6 +14,7 @@ import { changeVisibility } from '../courses/removal'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
 import { SaveToPlaylist } from '../playlists/SaveToPlaylist'
+import { toman } from '../pricing/price'
 import { Curriculum } from './Curriculum'
 import type { PublicCourse, PublicLesson } from './types'
 
@@ -104,6 +105,7 @@ function Course({ id }: { id: string }) {
         </p>
       )}
       {me && <SaveToPlaylist courseId={courseId} />}
+      {!!data.priceRial && <p className="text-lg font-bold">قیمت: {toman(data.priceRial)}</p>}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>

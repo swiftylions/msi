@@ -82,7 +82,7 @@ cd frontend && npm test && npm run build
 | `/api/admin/reviews\|courses\|suspensions\|users\|access` | مدیریت |
 
 ## فرانت (`frontend/src`)
-`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing` (ماکت) و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
+`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
 
 ## دیتابیس
 Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `01-STATUS.md`). Hibernate روی `validate` است.

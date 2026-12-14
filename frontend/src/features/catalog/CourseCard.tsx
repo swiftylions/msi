@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { coverUrl } from '../courses/cover'
 import { LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 import { hashtag } from '../courses/TopicPicker'
+import { toman } from '../pricing/price'
 import type { PublicCourse } from './types'
 
 /** One course in any list, always with its publisher's name. */
@@ -24,6 +25,7 @@ export function CourseCard({ course: c, children }: { course: PublicCourse; chil
       <p className="text-sm text-brand-violet">
         {c.details.topics.map(hashtag).join(' ')}، {TYPE_LABEL[c.details.type]}، {LEVEL_LABEL[c.details.level]}
       </p>
+      {!!c.priceRial && <p className="font-bold">{toman(c.priceRial)}</p>}
       {children}
     </li>
   )

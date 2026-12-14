@@ -10,7 +10,7 @@ const AccountHome = lazy(() => import('./features/auth/AccountHome'))
 const ProfileForm = lazy(() => import('./features/profile/ProfileForm').then((m) => ({ default: m.ProfileForm })))
 const MyCourses = lazy(() => import('./features/courses/MyCourses').then((m) => ({ default: m.MyCourses })))
 const CourseEditor = lazy(() => import('./features/courses/CourseEditor').then((m) => ({ default: m.CourseEditor })))
-const PricingMock = lazy(() => import('./features/pricing/PricingMock').then((m) => ({ default: m.PricingMock })))
+const Accounting = lazy(() => import('./features/pricing/Accounting').then((m) => ({ default: m.Accounting })))
 const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
 const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
 const AdminUsers = lazy(() => import('./features/admin/Users').then((m) => ({ default: m.Users })))
@@ -56,7 +56,7 @@ export function App() {
             <Route path="/admin/courses" element={<AdminCourses />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/suspensions" element={<Suspensions />} />
-            <Route path="/admin/pricing-mock" element={<PricingMock />} />
+            <Route path="/admin/accounting" element={<Accounting />} />
             <Route path="/:username" element={<PublicProfile />} />
             <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
           </Routes>

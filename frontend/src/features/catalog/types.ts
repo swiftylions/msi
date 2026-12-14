@@ -11,5 +11,7 @@ export type PublicCourse = {
   /** Empty in search results. */
   chapters: PublicChapter[]
   publishedAt: string | null
+  /** Today's final price; null while the course cannot be priced. */
+  priceRial?: number | null
   instructor: { username: string; displayName: string } | null
 }

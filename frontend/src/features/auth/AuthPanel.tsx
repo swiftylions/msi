@@ -89,8 +89,8 @@ export function AuthPanel() {
           </Link>
         )}
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/pricing-mock">
-            ماکت قیمت
+          <Link className="underline" to="/admin/accounting">
+            حسابداری
           </Link>
         )}
         {(me.role === 'ADMIN' || me.role === 'OWNER') && (

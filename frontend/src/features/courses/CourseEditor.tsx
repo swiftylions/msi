@@ -4,7 +4,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
-import { PriceRangeStep } from '../pricing/PriceRangeStep'
+import { PriceStep } from '../pricing/PriceStep'
 import { coverUrl } from './cover'
 import { AboutFields, BasicFields } from './CourseFields'
 import { CoverField } from './CoverField'
@@ -152,7 +152,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <LessonManager courseId={course.id} chapters={course.chapters} editable={editable} reload={reload} />
       </section>
       <section {...panel(4)}>
-        <PriceRangeStep />
+        <PriceStep courseId={course.id} locked={suspended} />
       </section>
       <section {...panel(5)}>
         <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">

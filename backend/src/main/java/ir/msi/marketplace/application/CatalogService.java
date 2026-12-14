@@ -41,9 +41,13 @@ public class CatalogService {
     public record PublicChapter(String title, List<PublicLesson> lessons) {
     }
 
-    /** Chapters and the publication date are filled in for a single course, not for search results. */
+    /**
+     * Chapters and the publication date are filled in for a single course, not for search results.
+     *
+     * @param priceRial today's final price; null while the course cannot be priced
+     */
     public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<PublicChapter> chapters,
-            String cover, Instant publishedAt) {
+            String cover, Instant publishedAt, Long priceRial) {
     }
 
     public record Results(List<PublicCourse> items, boolean hasMore) {
@@ -55,9 +59,11 @@ public class CatalogService {
     private final ProfileService profiles;
     private final CourseListingRepository listings;
     private final CoverService covers;
+    private final PricingService pricing;
 
     CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings,
-            CoverService covers, UserAdministrationService accounts) {
+            CoverService covers, UserAdministrationService accounts, PricingService pricing) {
+        this.pricing = pricing;
         this.accounts = accounts;
         this.courses = courses;
         this.lessons = lessons;
@@ -89,7 +95,7 @@ public class CatalogService {
                         .toList()))
                 .toList();
         return new PublicCourse(found.id(), found.details(), found.instructor(), chapters, found.cover(),
-                listing.getReviewedAt());
+                listing.getReviewedAt(), found.priceRial());
     }
 
     public Resource preview(UUID courseId, UUID lessonId) {
@@ -130,11 +136,12 @@ public class CatalogService {
                 .byAccountIds(found.stream().map(Course::getOwnerAccountId).distinct().toList())
                 .stream()
                 .collect(Collectors.toMap(UserProfile::getAccountId, Function.identity()));
+        Map<UUID, Long> prices = pricing.finalPrices(found.stream().map(Course::getId).toList());
         return found.stream().map(course -> {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             return new PublicCourse(course.getId(), course.details(),
                     owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of(),
-                    course.coverVersion(), null);
+                    course.coverVersion(), null, prices.get(course.getId()));
         }).toList();
     }
 }
