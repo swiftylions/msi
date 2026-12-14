@@ -21,14 +21,14 @@ import org.springframework.web.server.ResponseStatusException;
 class ProfileController {
 
     record SaveProfileRequest(@NotBlank String username, @NotBlank @Size(max = 60) String displayName,
-            @NotNull @Size(max = 500) String bio) {
+            @Size(max = 60) String stageName, @NotNull @Size(max = 500) String bio) {
     }
 
     /** Also the public view: it must never carry the phone number or account id. */
-    record ProfileView(String username, String displayName, String bio) {
+    record ProfileView(String username, String displayName, String stageName, String bio) {
 
         static ProfileView of(UserProfile p) {
-            return new ProfileView(p.getUsername(), p.getDisplayName(), p.getBio());
+            return new ProfileView(p.getUsername(), p.getDisplayName(), p.getStageName(), p.getBio());
         }
     }
 
@@ -50,7 +50,9 @@ class ProfileController {
     void save(@Valid @RequestBody SaveProfileRequest body, Authentication authentication) {
         String username = Username.normalize(body.username())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid username"));
-        switch (profiles.save(authentication.getName(), username, body.displayName().strip(), body.bio().strip())) {
+        String stageName = body.stageName() == null ? "" : body.stageName().strip();
+        switch (profiles.save(authentication.getName(), username, body.displayName().strip(), stageName,
+                body.bio().strip())) {
             case SAVED -> {
             }
             case USERNAME_TAKEN -> throw new ResponseStatusException(HttpStatus.CONFLICT);

@@ -14,7 +14,7 @@ const INPUT = 'w-full rounded-lg border border-brand-moss/30 p-2 read-only:bg-br
 
 export function ProfileForm() {
   const [state, setState] = useState<'loading' | 'ready' | 'signedOut' | 'failed'>('loading')
-  const [form, setForm] = useState<Profile>({ username: '', displayName: '', bio: '' })
+  const [form, setForm] = useState<Profile>({ username: '', displayName: '', stageName: '', bio: '' })
   const [savedUsername, setSavedUsername] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; text: string }>()
   const [busy, setBusy] = useState(false)
@@ -75,8 +75,12 @@ export function ProfileForm() {
         {savedUsername ? 'نام کاربری قابل تغییر نیست.' : 'با دقت انتخاب کنید؛ بعداً قابل تغییر نیست.'}
       </p>
       <label>
-        نام نمایشی
-        <input className={INPUT} required maxLength={60} {...field('displayName')} />
+        نام کامل
+        <input className={INPUT} required maxLength={60} autoComplete="name" {...field('displayName')} />
+      </label>
+      <label>
+        نام هنری (اختیاری)
+        <input className={INPUT} maxLength={60} {...field('stageName')} />
       </label>
       <label>
         معرفی
@@ -92,6 +96,7 @@ export function ProfileForm() {
         ذخیره
       </button>
       {savedUsername && <Link className="underline" to={`/${savedUsername}`}>دیدن صفحه‌ی عمومی</Link>}
+      <Link className="underline" to="/account/playlists">پلی‌لیست‌های من</Link>
       <Link className="underline" to="/">صفحه‌ی اصلی</Link>
     </form>
   )

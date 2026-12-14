@@ -4,9 +4,8 @@ import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
-import { coverUrl } from '../courses/cover'
 import { LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from '../courses/types'
-import { hashtag } from '../courses/TopicPicker'
+import { CourseCard } from './CourseCard'
 import { type Category, categoryValue, DURATION_LABEL, searchParams } from './filters'
 import type { PublicCourse } from './types'
 
@@ -83,21 +82,7 @@ export function Catalog() {
 
       {!data ? <LoadState status={status} /> : data.items.length === 0 ? <p>دوره‌ای پیدا نشد.</p> : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.items.map((c) => (
-            <li key={c.id} className="rounded-lg border border-brand-moss/20 p-4 break-words">
-              {c.cover && (
-                <img className="mb-2 aspect-video w-full rounded object-cover" src={coverUrl(c.id, c.cover)} alt=""
-                  loading="lazy" />
-              )}
-              <h2 className="font-bold">
-                <Link className="underline" to={`/courses/${c.id}`}>{c.details.title}</Link>
-              </h2>
-              <p className="text-sm text-brand-violet">
-                {c.details.topics.map(hashtag).join(' ')}، {TYPE_LABEL[c.details.type]}، {LEVEL_LABEL[c.details.level]}
-              </p>
-              {c.instructor && <p className="text-sm">{c.instructor.displayName}</p>}
-            </li>
-          ))}
+          {data.items.map((c) => <CourseCard key={c.id} course={c} />)}
         </ul>
       )}
 

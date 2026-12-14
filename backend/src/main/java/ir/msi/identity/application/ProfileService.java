@@ -45,15 +45,15 @@ public class ProfileService {
     }
 
     /** The account always comes from the session, never from the request. */
-    public SaveResult save(String phone, String username, String displayName, String bio) {
+    public SaveResult save(String phone, String username, String displayName, String stageName, String bio) {
         UUID accountId = accountId(phone);
         UserProfile profile = profiles.findById(accountId).orElse(null);
         if (profile == null) {
-            profile = new UserProfile(accountId, username, displayName, bio);
+            profile = new UserProfile(accountId, username, displayName, stageName, bio);
         } else if (!profile.getUsername().equals(username)) {
             return SaveResult.USERNAME_LOCKED;
         } else {
-            profile.edit(displayName, bio);
+            profile.edit(displayName, stageName, bio);
         }
         try {
             profiles.saveAndFlush(profile);

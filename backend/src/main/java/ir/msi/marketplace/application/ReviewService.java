@@ -1,5 +1,6 @@
 package ir.msi.marketplace.application;
 
+import ir.msi.identity.application.ProfileService;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.application.LessonService;
 import ir.msi.education.application.LessonService.ChapterInfo;
@@ -39,9 +40,11 @@ public class ReviewService {
     private final LessonService lessons;
     private final CourseListingRepository listings;
     private final CourseCorrectionRepository corrections;
+    private final ProfileService profiles;
 
     ReviewService(CourseService courses, LessonService lessons, CourseListingRepository listings,
-            CourseCorrectionRepository corrections) {
+            CourseCorrectionRepository corrections, ProfileService profiles) {
+        this.profiles = profiles;
         this.courses = courses;
         this.lessons = lessons;
         this.listings = listings;
@@ -82,6 +85,10 @@ public class ReviewService {
         var content = lessons.outline(courseId).stream().flatMap(c -> c.lessons().stream()).toList();
         if (content.isEmpty() || content.stream().anyMatch(l -> l.videoName() == null)) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "every lesson needs a video");
+        }
+        // The catalog shows the publisher's full name next to every course.
+        if (profiles.byAccountIds(List.of(ownerId)).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "profile required");
         }
         listings.findById(courseId).ifPresentOrElse(
                 CourseListing::resubmit,

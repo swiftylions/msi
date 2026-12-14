@@ -35,7 +35,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/lessons/*/preview",
+                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/profiles/*/playlists", "/api/playlists/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/suspensions/*").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")

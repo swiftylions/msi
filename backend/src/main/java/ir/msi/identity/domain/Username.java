@@ -13,7 +13,7 @@ public final class Username {
     /** Names that are, or are likely to become, site paths or look official. */
     private static final Set<String> RESERVED = Set.of(
             "about", "account", "accountant", "actuator", "admin", "api", "assets", "auth", "cart",
-            "checkout", "courses", "help", "login", "logout", "msi", "owner", "payment", "privacy",
+            "checkout", "courses", "favorites", "help", "learn", "login", "playlists", "logout", "msi", "owner", "payment", "privacy",
             "profile", "register", "school", "search", "settings", "src", "static", "support", "terms");
 
     private Username() {

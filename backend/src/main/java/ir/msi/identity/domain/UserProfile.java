@@ -22,6 +22,10 @@ public class UserProfile {
     @Column(name = "display_name", nullable = false, length = 60)
     private String displayName;
 
+    /** Optional artistic name; the full name is {@link #displayName}. */
+    @Column(name = "stage_name", nullable = false, length = 60)
+    private String stageName;
+
     @Column(nullable = false, length = 500)
     private String bio;
 
@@ -31,14 +35,15 @@ public class UserProfile {
     protected UserProfile() {
     }
 
-    public UserProfile(UUID accountId, String username, String displayName, String bio) {
+    public UserProfile(UUID accountId, String username, String displayName, String stageName, String bio) {
         this.accountId = accountId;
         this.username = username;
-        edit(displayName, bio);
+        edit(displayName, stageName, bio);
     }
 
-    public void edit(String displayName, String bio) {
+    public void edit(String displayName, String stageName, String bio) {
         this.displayName = displayName;
+        this.stageName = stageName;
         this.bio = bio;
         this.updatedAt = Instant.now();
     }
@@ -53,6 +58,10 @@ public class UserProfile {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public String getStageName() {
+        return stageName;
     }
 
     public String getBio() {

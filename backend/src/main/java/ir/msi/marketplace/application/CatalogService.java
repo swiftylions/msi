@@ -13,9 +13,11 @@ import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.domain.ListingStatus;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -68,6 +70,12 @@ public class CatalogService {
         var slice = courses.search(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), wanted,
                 page);
         return new Results(present(slice.getContent()), slice.hasNext());
+    }
+
+    /** The publicly visible ones among these courses, in the given order. */
+    public List<PublicCourse> publicCourses(List<UUID> ids) {
+        Set<UUID> published = new HashSet<>(listings.courseIdsByStatus(ListingStatus.PUBLISHED));
+        return present(ids.stream().filter(published::contains).flatMap(id -> visible(id).stream()).toList());
     }
 
     public PublicCourse course(UUID id) {

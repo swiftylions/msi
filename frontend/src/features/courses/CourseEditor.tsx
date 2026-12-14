@@ -93,7 +93,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
       if (!(await save())) return
       const res = await send('POST', `/api/my-courses/${course.id}/submit`)
       if (res.status === 422) {
-        return setMessage('برای ارسال، تصویر کاور، رده، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
+        return setMessage('برای ارسال، پروفایل (نام کامل)، تصویر کاور، رده، توضیحات، دسته‌بندی و دست‌کم یک درس لازم است و همه‌ی درس‌ها باید ویدیو داشته باشند.')
       }
       if (res.status !== 204) return setMessage('ارسال نشد. دوباره امتحان کنید.')
       reload()

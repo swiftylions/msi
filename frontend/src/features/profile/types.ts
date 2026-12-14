@@ -1,1 +1,1 @@
-export type Profile = { username: string; displayName: string; bio: string }
+export type Profile = { username: string; displayName: string; stageName: string; bio: string }

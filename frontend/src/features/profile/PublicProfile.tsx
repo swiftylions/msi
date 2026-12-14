@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
+import { ProfilePlaylists } from '../playlists/ProfilePlaylists'
 import type { Profile } from './types'
 
 export function PublicProfile() {
@@ -29,10 +30,12 @@ function ProfileCard({ username }: { username: string }) {
   if (profile === 'failed') return <p role="alert">خطایی رخ داد. دوباره امتحان کنید.</p>
 
   return (
-    <article className="flex max-w-md flex-col gap-2 break-words">
+    <article className="flex w-full max-w-2xl flex-col gap-2 text-right break-words">
       <h2 className="text-2xl font-bold">{profile.displayName}</h2>
-      <bdi dir="ltr" className="text-brand-violet">@{profile.username}</bdi>
+      <p><bdi dir="ltr" className="text-brand-violet">@{profile.username}</bdi></p>
+      {profile.stageName && <p>نام هنری: {profile.stageName}</p>}
       <p className="whitespace-pre-line">{profile.bio}</p>
+      <ProfilePlaylists username={username} />
     </article>
   )
 }

@@ -71,6 +71,9 @@ export function AuthPanel() {
         <Link className="underline" to="/account/profile">
           پروفایل من
         </Link>
+        <Link className="underline" to="/account/playlists">
+          پلی‌لیست‌های من
+        </Link>
         <Link className="underline" to="/account/courses/purchased">
           دوره‌های خریداری‌شده
         </Link>

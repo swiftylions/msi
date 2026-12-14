@@ -13,6 +13,7 @@ import { GoalList } from '../courses/GoalList'
 import { changeVisibility } from '../courses/removal'
 import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
+import { SaveToPlaylist } from '../playlists/SaveToPlaylist'
 import { Curriculum } from './Curriculum'
 import type { PublicCourse, PublicLesson } from './types'
 
@@ -97,6 +98,12 @@ function Course({ id }: { id: string }) {
             disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>
         )}
       </div>
+      {data.instructor && (
+        <p>
+          مدرس: <Link className="underline" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
+        </p>
+      )}
+      {me && <SaveToPlaylist courseId={courseId} />}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
@@ -132,11 +139,6 @@ function Course({ id }: { id: string }) {
       </dl>
       <TopicList names={topics}
         item={(name) => <Link className="underline" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
-      {data.instructor && (
-        <p>
-          مدرس: <Link className="underline" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
-        </p>
-      )}
       <GoalList details={data.details} name="outcomes" />
       {data.chapters.length > 0 && (
         <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play} />

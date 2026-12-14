@@ -18,7 +18,7 @@ test('creates a profile, then locks the username', async () => {
   render(<ProfileForm />, { wrapper: MemoryRouter })
   const username = await screen.findByLabelText('نام کاربری')
   fireEvent.change(username, { target: { value: 'Sara' } })
-  fireEvent.change(screen.getByLabelText('نام نمایشی'), { target: { value: 'سارا' } })
+  fireEvent.change(screen.getByLabelText('نام کامل'), { target: { value: 'سارا' } })
   fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
   expect((await screen.findByRole('status')).textContent).toBe('ذخیره شد.')
   expect((username as HTMLInputElement).value).toBe('sara')
