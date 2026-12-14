@@ -12,5 +12,5 @@ cd frontend && npm ci && npm run dev
 سپس http://localhost:5173 را باز کن.
 
 ## مستندات
-- [وضعیت فعلی](docs/STATUS.md) · [برنامه](docs/PLAN.md) · [تصمیم‌ها](docs/DECISIONS.md) · [محصول](docs/PRODUCT.md)
+- [وضعیت فعلی](docs/STATUS.md) · [معماری و منطق](docs/ARCHITECTURE.md) · [برنامه](docs/PLAN.md) · [تصمیم‌ها](docs/DECISIONS.md) · [محصول](docs/PRODUCT.md)
 - [ادامه‌ی کار با مدل‌های دیگر](docs/HANDOFF.md)

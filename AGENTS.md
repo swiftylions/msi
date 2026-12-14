@@ -8,6 +8,7 @@ Online marketplace for music and audio courses. You have no memory of earlier wo
 - **Never commit, push, or merge to `main`.** Only the owner promotes reviewed, release-ready work to `main`.
 - ChatGPT branches use `ChatGPT/<sequence>-<change-name>`. The sequence is chronological across ChatGPT changes; `01` identifies the first ChatGPT change (example: `ChatGPT/01-soft-delete`).
 - Claude branches use `claude/<sequence>-<change-name>`, numbered from `05` on, continuing after `ChatGPT/04` so the order of versions stays visible (first: `claude/05-course-outcomes`).
+- Every other model does the same with its own name and the **next number of the one shared sequence** (e.g. `deepseek/14-pricing`, `gemini/15-orders`). One task, one branch, from the latest branch in `docs/STATUS.md`.
 - **Never touch a branch you did not create** in this work: no commit, push, rebase, reset, rename or delete. To build on another model's work, branch from it.
 - Never force-push, rewrite pushed history, delete branches or tags, or use `--no-verify`. Never set `ALLOW_MAIN` or `ALLOW_HISTORY_CHANGE`; those are the owner's.
 - Small commits with clear messages, so any step can be undone with `git revert`.
@@ -21,7 +22,7 @@ Online marketplace for music and audio courses. You have no memory of earlier wo
 Where the code differs from the spec, see `docs/STATUS.md`. Do not silently "fix" a difference the owner decided on.
 
 ## Start of every session
-1. Read, in order: this file, `docs/STATUS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/PRODUCT.md`, then the sections of the Build Spec for your task.
+1. Read, in order: this file, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/PRODUCT.md`, then the sections of the Build Spec for your task.
 2. Run `git status` and `git log --oneline -10`. Create your branch from the base branch, not from `main`.
 3. Before changing anything, tell the owner in Persian, in at most 6 lines: where the project is, what you will do, what you will not touch.
 4. Read the existing code of the feature you change. Never guess a file, API or table; open it.
