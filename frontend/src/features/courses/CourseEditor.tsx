@@ -106,6 +106,9 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
   return (
     <div className="flex w-full max-w-2xl flex-col gap-4 text-right">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong>{course.archived && ' (بایگانی‌شده)'}</p>
+      {course.chapters.some((c) => c.lessons.some((l) => l.videoName)) && (
+        <Link className="self-start underline" to={`/learn/${course.id}`}>تماشای دوره</Link>
+      )}
       {suspended && (
         <p role="alert" className="rounded-lg border border-brand-red/40 p-3">
           <strong className="text-brand-red">دوره توقیف شده و قابل تغییر نیست. </strong>

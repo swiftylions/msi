@@ -37,6 +37,11 @@ class LearningFlowTest {
         String lesson = teacher.browser().addLesson(course);
         String grant = "{\"phone\":\"%s\",\"courseId\":\"%s\"}".formatted(student.phone(), course);
 
+        // The teacher watches their own course even as a draft, without buying it.
+        String own = "/api/learn/" + course + "/lessons/" + lesson + "/video";
+        assertThat(teacher.browser().get(own).statusCode()).isEqualTo(200);
+        assertThat(student.browser().get(own).statusCode()).isEqualTo(404);
+
         // Not before it is published.
         assertThat(admin.browser().post("/api/admin/access", grant).statusCode()).isEqualTo(422);
         assertThat(teacher.browser().post("/api/my-courses/" + course + "/submit", "{}").statusCode()).isEqualTo(204);

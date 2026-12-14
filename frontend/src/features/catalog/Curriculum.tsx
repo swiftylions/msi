@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { INPUT } from '../../shared/styles'
 import { clock, total } from '../courses/duration'
 import type { PublicChapter, PublicLesson } from './types'
@@ -16,11 +17,15 @@ const LockIcon = () => (
   </svg>
 )
 
-/** Chapters that open and close. Preview lessons can be played; the rest are locked until bought. */
-export function Curriculum({ chapters, playing, onPlay }: {
+/**
+ * Chapters that open and close. Preview lessons can be played; the rest are locked until bought.
+ * With `watchPath`, the viewer has the whole course and every lesson opens in the player.
+ */
+export function Curriculum({ chapters, playing, onPlay, watchPath }: {
   chapters: PublicChapter[]
   playing?: string
   onPlay: (lesson: PublicLesson) => void
+  watchPath?: string
 }) {
   const [open, setOpen] = useState(() => new Set([0]))
   const [query, setQuery] = useState('')
@@ -81,9 +86,12 @@ export function Curriculum({ chapters, playing, onPlay }: {
                   {lessons.map(({ lesson, number }) => (
                     <li key={lesson.id} className="flex items-center gap-2 border-t border-brand-moss/10 px-3 py-2">
                       <span className="w-7 shrink-0 text-sm opacity-60">{fa(number)}</span>
-                      {lesson.preview ? <PlayIcon /> : <LockIcon />}
+                      {watchPath || lesson.preview ? <PlayIcon /> : <LockIcon />}
                       <span className="min-w-0 flex-1">{lesson.title}</span>
-                      {lesson.preview && (
+                      {watchPath ? (
+                        <Link className="shrink-0 text-sm text-brand-violet underline"
+                          to={`${watchPath}?lesson=${lesson.id}`}>تماشا</Link>
+                      ) : lesson.preview && (
                         <button type="button" className="shrink-0 text-sm text-brand-violet underline"
                           aria-pressed={playing === lesson.id} onClick={() => onPlay(lesson)}>
                           پیش‌نمایش

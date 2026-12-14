@@ -40,3 +40,13 @@ test('resumes where the student left off and saves completion', async () => {
   await waitFor(() => expect(screen.getByText('۱ از ۲ درس تمام شده')).toBeDefined())
   expect(fetchMock).toHaveBeenCalledWith('/api/learn/c1/lessons/l2/progress', expect.objectContaining({ method: 'PUT' }))
 })
+
+test('opens the lesson chosen on the course page', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, ok: true, json: async () => course })))
+  render(
+    <MemoryRouter initialEntries={['/learn/c1?lesson=l1']}>
+      <Routes><Route path="/learn/:id" element={<LearnPage />} /></Routes>
+    </MemoryRouter>,
+  )
+  expect(await screen.findByLabelText('اول')).toBeDefined()
+})

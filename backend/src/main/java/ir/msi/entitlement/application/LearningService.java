@@ -88,8 +88,15 @@ public class LearningService {
         progress.record(accountId, courseId, lessonId, position, ended);
     }
 
-    /** The access rule. Archived courses stay open to their students; suspended ones do not. */
+    /**
+     * The access rule. A teacher always watches their own course, whatever its state. For everyone else it takes
+     * an entitlement; archived courses stay open to their students, suspended ones do not.
+     */
     private Course accessible(UUID accountId, UUID courseId) {
+        Optional<Course> own = courses.find(courseId).filter(c -> c.getOwnerAccountId().equals(accountId));
+        if (own.isPresent()) {
+            return own.get();
+        }
         if (!entitlements.existsByAccountIdAndCourseIdAndStatus(accountId, courseId, Status.ACTIVE)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

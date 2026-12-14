@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
@@ -20,7 +20,10 @@ export function LearnPage() {
 
 function Player({ course }: { course: LearnCourse }) {
   const all = course.chapters.flatMap((c) => c.lessons)
-  const [playing, setPlaying] = useState(course.resumeLessonId)
+  // A lesson chosen on the course page wins over where the student left off.
+  const [params] = useSearchParams()
+  const asked = params.get('lesson')
+  const [playing, setPlaying] = useState(all.some((l) => l.id === asked) ? asked : course.resumeLessonId)
   // What the server knows, updated as we save, so switching lessons resumes correctly.
   const [seen, setSeen] = useState<Record<string, { position: number; completed: boolean }>>(() =>
     Object.fromEntries(all.map((l) => [l.id, { position: l.positionSeconds, completed: l.completed }])))

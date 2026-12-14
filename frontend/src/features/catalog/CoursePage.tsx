@@ -107,7 +107,7 @@ function Course({ id }: { id: string }) {
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
-          ادامه‌ی یادگیری
+          {isCourseOwner ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}
         </Link>
       )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
@@ -141,7 +141,8 @@ function Course({ id }: { id: string }) {
         item={(name) => <Link className="underline" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
       <GoalList details={data.details} name="outcomes" />
       {data.chapters.length > 0 && (
-        <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play} />
+        <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play}
+          watchPath={access.status === 200 ? `/learn/${courseId}` : undefined} />
       )}
       <GoalList details={data.details} name="requirements" />
       <p className="whitespace-pre-line">{description}</p>
