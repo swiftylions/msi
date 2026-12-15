@@ -13,6 +13,7 @@ import ir.msi.paymentfinance.application.PaymentGateway;
 import ir.msi.paymentfinance.application.PaymentGateway.GatewayException;
 import ir.msi.paymentfinance.application.PaymentGateway.Verification;
 import ir.msi.paymentfinance.application.PaymentService;
+import ir.msi.paymentfinance.application.WalletService;
 import ir.msi.paymentfinance.domain.PaymentAttempt;
 import ir.msi.paymentfinance.domain.PaymentAttempt.Disposition;
 import ir.msi.paymentfinance.domain.PaymentAttempt.State;
@@ -42,7 +43,7 @@ public class CheckoutService {
 
     /** What the buyer is told. */
     public enum Payment {
-        PENDING, PAID, FAILED, UNKNOWN, REVIEW
+        PENDING, PAID, FAILED, UNKNOWN, REVIEW, REFUNDED
     }
 
     public record OrderView(UUID id, UUID courseId, String courseTitle, long amountRial, Payment payment) {
@@ -55,6 +56,7 @@ public class CheckoutService {
     private final PurchaseOrderRepository orders;
     private final PaymentService payments;
     private final PurchaseAccess access;
+    private final WalletService wallets;
     private final PricingService pricing;
     private final CatalogService catalog;
     private final CourseService courses;
@@ -64,12 +66,13 @@ public class CheckoutService {
     private final Duration orderExpiry;
 
     CheckoutService(PurchaseOrderRepository orders, PaymentService payments, PurchaseAccess access,
-            PricingService pricing, CatalogService catalog, CourseService courses, UserAdministrationService accounts,
+            WalletService wallets, PricingService pricing, CatalogService catalog, CourseService courses, UserAdministrationService accounts,
             PlatformTransactionManager transactions, @Value("${msi.payment.public-url}") String publicUrl,
             @Value("${msi.checkout.order-expiry}") Duration orderExpiry) {
         this.orders = orders;
         this.payments = payments;
         this.access = access;
+        this.wallets = wallets;
         this.pricing = pricing;
         this.catalog = catalog;
         this.courses = courses;
@@ -96,7 +99,24 @@ public class CheckoutService {
         return new Started(attempt.getOrderId(), gateway.paymentUrl(token));
     }
 
+    /** Paid wholly from the deposit wallet: no bank, so it is done in one transaction. */
+    public OrderView buyWithWallet(UUID buyerId, UUID courseId) {
+        UUID orderId = transaction.execute(tx -> {
+            orders.lockPurchase(buyerId + ":" + courseId);
+            PurchaseOrder order = newOrder(buyerId, courseId);
+            wallets.spend(buyerId, order.getId(), order.getAmountRial());
+            complete(order);
+            return order.getId();
+        });
+        return view(buyerId, orderId);
+    }
+
     private PaymentAttempt open(UUID buyerId, UUID courseId) {
+        PurchaseOrder order = newOrder(buyerId, courseId);
+        return payments.start(order.getId(), order.getAmountRial());
+    }
+
+    private PurchaseOrder newOrder(UUID buyerId, UUID courseId) {
         // Only what a visitor can see is for sale: published, not archived or suspended, publisher active.
         catalog.course(courseId);
         Course course = courses.get(courseId);
@@ -116,7 +136,16 @@ public class CheckoutService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "not for sale yet"));
         PurchaseOrder order = orders.save(new PurchaseOrder(buyerId, course.getOwnerAccountId(), courseId, quote,
                 Instant.now().plus(orderExpiry)));
-        return payments.start(order.getId(), order.getAmountRial());
+        return order;
+    }
+
+    /** The sale: the course opens, the books are written and the seller's share starts its hold. */
+    private void complete(PurchaseOrder order) {
+        order.paid();
+        access.grant(order.getBuyerAccountId(), order.getCourseId(), order.getId());
+        payments.recordSale(order.getId(), order.getAmountRial(), order.getSellerAccountId(),
+                order.getSellerShareRial(), order.getPlatformShareRial());
+        wallets.recordEarning(order.getId(), order.getSellerAccountId(), order.getSellerShareRial());
     }
 
     /**
@@ -213,10 +242,7 @@ public class CheckoutService {
             order.lateReview();
         } else {
             attempt.verified(true, Disposition.APPLIED);
-            order.paid();
-            access.grant(order.getBuyerAccountId(), order.getCourseId(), order.getId());
-            payments.recordSale(attempt, order.getSellerAccountId(), order.getSellerShareRial(),
-                    order.getPlatformShareRial());
+            complete(order);
         }
     }
 
@@ -234,6 +260,9 @@ public class CheckoutService {
     private Payment payment(PurchaseOrder order) {
         if (order.getStatus() == PurchaseOrder.Status.PAID) {
             return Payment.PAID;
+        }
+        if (order.getStatus() == PurchaseOrder.Status.REFUNDED) {
+            return Payment.REFUNDED;
         }
         List<PaymentAttempt> attempts = payments.of(order.getId());
         if (attempts.stream().anyMatch(a -> a.getDisposition() == Disposition.UNDECIDED

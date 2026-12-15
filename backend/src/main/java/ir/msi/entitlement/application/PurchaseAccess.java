@@ -23,6 +23,13 @@ public class PurchaseAccess {
         return entitlements.existsByAccountIdAndCourseIdAndStatus(accountId, courseId, Status.ACTIVE);
     }
 
+    /** Ends the access one order gave; a later purchase can open the course again. */
+    public void revoke(UUID orderId, UUID staffId) {
+        entitlements.findBySourceTypeAndSourceRef(Entitlement.Source.PURCHASE, orderId)
+                .ifPresent(e -> e.revoke(staffId));
+        entitlements.flush();
+    }
+
     public void grant(UUID accountId, UUID courseId, UUID orderId) {
         entitlements.saveAndFlush(Entitlement.purchase(accountId, courseId, orderId));
     }

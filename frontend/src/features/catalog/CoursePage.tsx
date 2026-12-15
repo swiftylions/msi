@@ -111,7 +111,7 @@ function Course({ id }: { id: string }) {
       {/* Offered only once we know the course is neither theirs nor already open to them. */}
       {!!data.priceRial && (access.status === 401
         ? <Link className="underline" to="/account">برای خرید وارد حساب شوید</Link>
-        : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} />)}
+        : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
           {isCourseOwner || me?.role === 'ADMIN' || me?.role === 'OWNER' ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}

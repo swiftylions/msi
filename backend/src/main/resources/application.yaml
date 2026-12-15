@@ -26,6 +26,12 @@ msi:
     sep:
       base-url: ${SEP_BASE_URL:https://sep.shaparak.ir}
       terminal-id: ${SEP_TERMINAL_ID:}
+  earnings:
+    # A seller's share of a sale can be withdrawn this long after the payment.
+    hold: ${MSI_EARNINGS_HOLD:24h}
+  payout:
+    # Encrypts sellers' bank numbers. Empty: withdrawals are off. Keep it safe; changing it loses the saved numbers.
+    data-key: ${MSI_BANK_DATA_KEY:}
   checkout:
     order-expiry: ${MSI_ORDER_EXPIRY:30m}
 server:

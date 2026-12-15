@@ -74,6 +74,14 @@ export function AuthPanel() {
         <Link className="underline" to="/account/playlists">
           پلی‌لیست‌های من
         </Link>
+        <Link className="underline" to="/account/wallet">
+          کیف پول
+        </Link>
+        {me.role === 'OWNER' && (
+          <Link className="underline" to="/admin/finance">
+            امور مالی
+          </Link>
+        )}
         <Link className="underline" to="/account/courses/purchased">
           دوره‌های خریداری‌شده
         </Link>

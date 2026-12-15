@@ -2,6 +2,8 @@ package ir.msi.paymentfinance.application;
 
 import ir.msi.paymentfinance.domain.LedgerEntry;
 import ir.msi.paymentfinance.domain.PaymentAttempt;
+import ir.msi.paymentfinance.domain.PaymentAttempt.Disposition;
+import ir.msi.paymentfinance.domain.PaymentAttempt.State;
 import ir.msi.paymentfinance.infrastructure.LedgerEntryRepository;
 import ir.msi.paymentfinance.infrastructure.PaymentAttemptRepository;
 import java.util.List;
@@ -51,15 +53,29 @@ public class PaymentService {
         return attempts.existsByGatewayAndRefNumAndIdNot(gateway().name(), refNum, attemptId);
     }
 
-    /** The three entries of one sale. The keys make a second booking impossible. */
-    public void recordSale(PaymentAttempt attempt, UUID sellerId, long sellerShareRial, long platformShareRial) {
-        UUID order = attempt.getOrderId();
+    /** Payments a person has to look at. */
+    public List<PaymentAttempt> needingReview() {
+        return attempts.findTop200ByDispositionInOrStateOrderByCreatedAtAsc(
+                List.of(Disposition.UNDECIDED, Disposition.LATE_REVIEW, Disposition.DUPLICATE), State.UNRESOLVED);
+    }
+
+    /** The three entries of one sale. The keys make a second booking of an order impossible. */
+    public void recordSale(UUID orderId, long amountRial, UUID sellerId, long sellerShareRial,
+            long platformShareRial) {
         ledger.saveAll(List.of(
-                new LedgerEntry(order, LedgerEntry.Type.SALE_RECEIPT, null, attempt.getAmountRial(),
-                        "RECEIPT:" + attempt.getId()),
-                new LedgerEntry(order, LedgerEntry.Type.PLATFORM_FEE, null, platformShareRial,
-                        "FEE:" + attempt.getId()),
-                new LedgerEntry(order, LedgerEntry.Type.SELLER_OBLIGATION, sellerId, sellerShareRial,
-                        "OBLIGATION:" + attempt.getId())));
+                new LedgerEntry(orderId, LedgerEntry.Type.SALE_RECEIPT, null, amountRial, "RECEIPT:" + orderId),
+                new LedgerEntry(orderId, LedgerEntry.Type.PLATFORM_FEE, null, platformShareRial, "FEE:" + orderId),
+                new LedgerEntry(orderId, LedgerEntry.Type.SELLER_OBLIGATION, sellerId, sellerShareRial,
+                        "OBLIGATION:" + orderId)));
+    }
+
+    public void recordRefund(UUID orderId, UUID buyerId, long amountRial) {
+        ledger.save(new LedgerEntry(orderId, LedgerEntry.Type.REFUND_REVERSAL, buyerId, -amountRial,
+                "REFUND:" + orderId));
+    }
+
+    public void recordReturn(UUID attemptId, UUID orderId, UUID buyerId, long amountRial) {
+        ledger.save(new LedgerEntry(orderId, LedgerEntry.Type.REFUND_REVERSAL, buyerId, -amountRial,
+                "RETURN:" + attemptId));
     }
 }

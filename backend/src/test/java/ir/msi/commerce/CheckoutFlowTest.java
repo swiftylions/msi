@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "msi.payment.gateway=mock")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"msi.payment.gateway=mock", "msi.payout.data-key=test-only-key"})
 class CheckoutFlowTest {
 
     private static final String CALLBACK = "/api/payments/saman/callback";
@@ -24,6 +24,9 @@ class CheckoutFlowTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ir.msi.commerce.application.RefundService finance;
 
     /** A trip to the pretend bank: the order it belongs to and what the bank would post back. */
     private record Trip(String orderId, String token, String resNum) {
@@ -113,6 +116,127 @@ class CheckoutFlowTest {
         assertThat(buyer.post(orders, "").statusCode()).isEqualTo(409);
         assertThat(shop.teacher.post("/api/courses/" + shop.course + "/archive", "").statusCode()).isEqualTo(204);
         assertThat(buyer.post(orders, "").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void heldEarningsCannotBeWithdrawnAndARefundFillsTheDepositWalletWhichOnlyBuys() throws Exception {
+        Shop shop = shop();
+        TestBrowser buyer = signedIn(null);
+        Trip trip = buy(buyer, shop.course);
+        callback(buyer, pay(buyer, trip));
+
+        assertThat(shop.teacher.get("/api/wallet").body()).contains("\"heldRial\":11000000", "\"availableRial\":0");
+        assertThat(withdraw(shop.teacher, UUID.randomUUID(), 1_000_000).statusCode()).isEqualTo(409);
+
+        String refund = "/api/admin/finance/sales/" + trip.orderId + "/refund";
+        assertThat(signedIn("ADMIN").post(refund, "").statusCode()).isEqualTo(403);
+        assertThat(buyer.post(refund, "").statusCode()).isEqualTo(403);
+        assertThat(shop.owner.post(refund, "").statusCode()).isEqualTo(204);
+        assertThat(shop.owner.post(refund, "").statusCode()).isEqualTo(409);
+
+        assertThat(order(buyer, trip)).contains("\"payment\":\"REFUNDED\"");
+        assertThat(buyer.get("/api/learn").body()).doesNotContain(shop.course);
+        assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":13200000", "\"availableRial\":0");
+        assertThat(shop.teacher.get("/api/wallet").body()).contains("\"heldRial\":0", "\"availableRial\":0");
+
+        String again = "/api/courses/" + shop.course + "/wallet-purchase";
+        var one = CompletableFuture.supplyAsync(() -> status(buyer, again));
+        var two = CompletableFuture.supplyAsync(() -> status(buyer, again));
+        assertThat(java.util.List.of(one.join(), two.join())).containsExactlyInAnyOrder(201, 409);
+        assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":0");
+        assertThat(buyer.get("/api/learn").body()).contains(shop.course);
+    }
+
+    @Test
+    void onlyReleasedEarningsAreWithdrawnAndNeverMoreThanThereIs() throws Exception {
+        Shop shop = shop();
+        TestBrowser buyer = signedIn(null);
+        Trip trip = buy(buyer, shop.course);
+        callback(buyer, pay(buyer, trip));
+        release(trip);
+
+        assertThat(withdraw(shop.teacher, UUID.randomUUID(), 11_000_001).statusCode()).isEqualTo(409);
+        assertThat(withdraw(shop.teacher, UUID.randomUUID(), -5).statusCode()).isEqualTo(400);
+        // Two different requests at once, together more than there is.
+        var one = CompletableFuture.supplyAsync(() -> withdrawStatus(shop.teacher, 7_000_000));
+        var two = CompletableFuture.supplyAsync(() -> withdrawStatus(shop.teacher, 7_000_000));
+        assertThat(java.util.List.of(one.join(), two.join())).containsExactlyInAnyOrder(201, 409);
+
+        UUID request = UUID.randomUUID();
+        assertThat(withdraw(shop.teacher, request, 1_000_000).statusCode()).isEqualTo(201);
+        assertThat(withdraw(shop.teacher, request, 1_000_000).statusCode()).isEqualTo(201);
+        assertThat(shop.teacher.get("/api/wallet").body())
+                .contains("\"availableRial\":3000000", "\"ibanLast4\":\"0001\"")
+                .doesNotContain(IBAN);
+        assertThat(jdbc.queryForList("SELECT iban_enc FROM payment_finance.withdrawal", String.class))
+                .noneMatch(value -> value.contains(IBAN));
+
+        assertThat(shop.owner.get("/api/admin/finance/payouts").body()).contains(IBAN);
+        String id = jdbc.queryForObject("SELECT id::text FROM payment_finance.withdrawal WHERE request_id = ?",
+                String.class, request);
+        String reject = "/api/admin/finance/payouts/" + id + "/reject";
+        assertThat(shop.owner.post(reject, "{\"text\":\"wrong name\"}").statusCode()).isEqualTo(204);
+        assertThat(shop.owner.post(reject, "{\"text\":\"wrong name\"}").statusCode()).isEqualTo(409);
+        assertThat(shop.teacher.get("/api/wallet").body()).contains("\"availableRial\":4000000");
+
+        // Refunded after some of it was asked for: the seller owes the difference.
+        assertThat(shop.owner.post("/api/admin/finance/sales/" + trip.orderId + "/refund", "").statusCode())
+                .isEqualTo(204);
+        assertThat(shop.teacher.get("/api/wallet").body()).contains("\"availableRial\":-7000000");
+    }
+
+    @Test
+    void aSecondPaymentIsReturnedOnceAndASuspendedSellersHeldSaleIsRefunded() throws Exception {
+        Shop shop = shop();
+        TestBrowser buyer = signedIn(null);
+        Trip first = buy(buyer, shop.course);
+        Trip twin = buy(buyer, shop.course);
+        callback(buyer, pay(buyer, first));
+        callback(buyer, pay(buyer, twin));
+
+        String attempt = twin.resNum;
+        assertThat(shop.owner.get("/api/admin/finance/review").body()).contains(attempt, "DUPLICATE");
+        String give = "/api/admin/finance/review/" + attempt + "/return";
+        assertThat(shop.owner.post(give, "").statusCode()).isEqualTo(204);
+        assertThat(shop.owner.post(give, "").statusCode()).isEqualTo(409);
+        assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":13200000");
+
+        jdbc.update("UPDATE identity.user_account SET status = 'SUSPENDED' WHERE id = "
+                + "(SELECT seller_account_id FROM commerce.purchase_order WHERE id = ?)",
+                UUID.fromString(first.orderId));
+        finance.refundSuspendedSellers();
+        assertThat(order(buyer, first)).contains("\"payment\":\"REFUNDED\"");
+        assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":26400000");
+    }
+
+    private static final String IBAN = "IR430120000000000000000001";
+
+    private void release(Trip trip) {
+        jdbc.update("UPDATE payment_finance.seller_earning SET available_at = now() - interval '1 second' "
+                + "WHERE order_id = ?", UUID.fromString(trip.orderId));
+    }
+
+    private static java.net.http.HttpResponse<String> withdraw(TestBrowser seller, UUID request, long amount)
+            throws Exception {
+        return seller.post("/api/wallet/withdrawals",
+                "{\"requestId\":\"%s\",\"amountRial\":%d,\"iban\":\"%s\",\"holderName\":\"Seller Name\"}"
+                        .formatted(request, amount, IBAN));
+    }
+
+    private static int withdrawStatus(TestBrowser seller, long amount) {
+        try {
+            return withdraw(seller, UUID.randomUUID(), amount).statusCode();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static int status(TestBrowser browser, String path) {
+        try {
+            return browser.post(path, "").statusCode();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private record Shop(TestBrowser owner, TestBrowser teacher, String course, String lesson) {

@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EntitlementRepository extends JpaRepository<Entitlement, UUID> {
 
+    java.util.Optional<Entitlement> findBySourceTypeAndSourceRef(Entitlement.Source sourceType, UUID sourceRef);
+
     boolean existsByAccountIdAndCourseIdAndStatus(UUID accountId, UUID courseId, Entitlement.Status status);
 
     List<Entitlement> findByAccountIdAndStatusOrderByGrantedAtDesc(UUID accountId, Entitlement.Status status);

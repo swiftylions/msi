@@ -35,6 +35,12 @@ class CheckoutController {
         return checkout.buy(me.accountId(), id);
     }
 
+    @PostMapping("/api/courses/{id}/wallet-purchase")
+    @ResponseStatus(HttpStatus.CREATED)
+    OrderView buyWithWallet(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        return checkout.buyWithWallet(me.accountId(), id);
+    }
+
     @GetMapping("/api/orders/{id}")
     OrderView order(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
         return checkout.view(me.accountId(), id);

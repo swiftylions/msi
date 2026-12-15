@@ -87,6 +87,10 @@ public class PurchaseOrder {
         paidAt = Instant.now();
     }
 
+    public void refunded() {
+        status = Status.REFUNDED;
+    }
+
     public void lateReview() {
         status = Status.LATE_PAYMENT_REVIEW;
     }
@@ -121,6 +125,10 @@ public class PurchaseOrder {
 
     public Status getStatus() {
         return status;
+    }
+
+    public Instant getPaidAt() {
+        return paidAt;
     }
 
     public Instant getExpiresAt() {

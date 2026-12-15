@@ -25,7 +25,7 @@ function server(answers: Record<string, { status: number; body?: unknown }>) {
 
 test('buying says so when payments are switched off', async () => {
   server({ 'POST /api/courses/c1/orders': { status: 503 } })
-  render(<BuyButton courseId="c1" />)
+  render(<MemoryRouter><BuyButton courseId="c1" priceRial={10} /></MemoryRouter>)
   fireEvent.click(screen.getByRole('button', { name: 'خرید دوره' }))
   expect(await screen.findByText('پرداخت هنوز فعال نشده است.')).toBeDefined()
 })

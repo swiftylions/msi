@@ -12,7 +12,7 @@ type Order = {
   courseId: string
   courseTitle: string
   amountRial: number
-  payment: 'PENDING' | 'PAID' | 'FAILED' | 'UNKNOWN' | 'REVIEW'
+  payment: 'PENDING' | 'PAID' | 'FAILED' | 'UNKNOWN' | 'REVIEW' | 'REFUNDED'
 }
 
 const TEXT: Record<Order['payment'], string> = {
@@ -20,6 +20,7 @@ const TEXT: Record<Order['payment'], string> = {
   PAID: 'پرداخت موفق بود. دوره برای شما باز شد.',
   FAILED: 'پرداخت انجام نشد.',
   UNKNOWN: 'نتیجه‌ی پرداخت هنوز از بانک نرسیده است. دوباره پرداخت نکنید؛ کمی بعد بررسی کنید.',
+  REFUNDED: 'مبلغ این سفارش به کیف واریزی شما برگشته است.',
   REVIEW: 'این پرداخت نیاز به بررسی پشتیبانی دارد. دوباره پرداخت نکنید.',
 }
 
