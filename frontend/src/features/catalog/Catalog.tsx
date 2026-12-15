@@ -1,4 +1,4 @@
-import { type FormEvent } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
@@ -6,7 +6,7 @@ import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from '../courses/types'
 import { CourseCard } from './CourseCard'
-import { type Category, categoryValue, DURATION_LABEL, searchParams } from './filters'
+import { type Category, categoryValue, DURATION_LABEL, matchesText, searchParams } from './filters'
 import type { PublicCourse } from './types'
 
 const FILTERS = [
@@ -20,9 +20,27 @@ export function Catalog() {
   useTitle()
   const [params, setParams] = useSearchParams()
   const page = Math.max(0, Number(params.get('page')) || 0)
-  const { data, status } = useLoad<{ items: PublicCourse[]; hasMore: boolean }>(
+  const wanted = params.get('q') ?? ''
+  const { data, status, url } = useLoad<{ items: PublicCourse[]; hasMore: boolean }>(
     `/api/catalog?${params}`,
   )
+  // What is typed now. The list narrows at once from what is loaded; the server follows a moment later.
+  const [text, setText] = useState(wanted)
+  useEffect(() => setText(wanted), [wanted])
+  useEffect(() => {
+    if (text === wanted) return
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(params)
+      if (text.trim()) next.set('q', text)
+      else next.delete('q')
+      next.delete('page')
+      setParams(next, { replace: true })
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [text, wanted, params, setParams])
+  // The loaded list answers an older search while the server is still working on this one.
+  const catching = text !== wanted || (url !== undefined && url !== `/api/catalog?${params}`)
+  const items = data && catching ? data.items.filter((c) => matchesText(c, text)) : data?.items
 
   const categories = useLoad<Category[]>('/api/categories').data ?? []
   const filtered = [...params.keys()].some((key) => key !== 'page')
@@ -41,10 +59,11 @@ export function Catalog() {
   return (
     <section className="flex w-full max-w-4xl flex-col gap-4 text-right">
       {/* Remounted when the URL changes, so the fields follow back and forward. */}
-      <form key={`${params}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2">
+      <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2">
         <label className="min-w-48 flex-1">
           جستجو
-          <input className={INPUT} type="search" name="q" maxLength={100} defaultValue={params.get('q') ?? ''} />
+          <input className={INPUT} type="search" name="q" maxLength={100} value={text}
+            onChange={(e) => setText(e.target.value)} />
         </label>
         {FILTERS.map((filter) => (
           <label key={filter.name}>
@@ -80,9 +99,9 @@ export function Catalog() {
         {filtered && <Link className="underline" to="/">پاک‌کردن فیلترها</Link>}
       </form>
 
-      {!data ? <LoadState status={status} /> : data.items.length === 0 ? <p>دوره‌ای پیدا نشد.</p> : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.items.map((c) => <CourseCard key={c.id} course={c} />)}
+      {!data || !items ? <LoadState status={status} /> : items.length === 0 ? <p>{catching ? '…' : 'دوره‌ای پیدا نشد.'}</p> : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={catching}>
+          {items.map((c) => <CourseCard key={c.id} course={c} />)}
         </ul>
       )}
 

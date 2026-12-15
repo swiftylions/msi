@@ -25,3 +25,14 @@ export function searchParams(form: FormData) {
   })
   return next
 }
+
+/** The same loose matching the server does: Arabic yeh and kaf are Persian ones, case does not matter. */
+export function normalize(text: string) {
+  return text.replaceAll('\u064A', '\u06CC').replaceAll('\u0643', '\u06A9').toLowerCase().trim()
+}
+
+/** Instant filter of what is already on screen, by title and topics; the server does the full search. */
+export function matchesText(course: { details: { title: string; topics: string[] } }, text: string) {
+  const wanted = normalize(text)
+  return !wanted || [course.details.title, ...course.details.topics].some((field) => normalize(field).includes(wanted))
+}

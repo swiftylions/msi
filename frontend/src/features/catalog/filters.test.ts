@@ -13,3 +13,13 @@ test('keeps every chosen tier and tells a group from a subcategory', () => {
   expect(params.has('q')).toBe(false)
   expect(categoryValue(params)).toBe('group:طراحی صدا و سنتز')
 })
+
+test('the instant filter matches title or topic, ignoring case and Arabic letters', async () => {
+  const { matchesText } = await import('./filters')
+  const course = { details: { title: 'میکس و مسترینگ', topics: ['Mixing'] } }
+  expect(matchesText(course, 'مسترینگ')).toBe(true)
+  expect(matchesText(course, 'ميكس')).toBe(true)
+  expect(matchesText(course, 'mix')).toBe(true)
+  expect(matchesText(course, 'پیانو')).toBe(false)
+  expect(matchesText(course, '')).toBe(true)
+})
