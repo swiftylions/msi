@@ -38,7 +38,7 @@ function Owned({ id }: { id: string }) {
 
   async function destroy() {
     if (!window.confirm(`پلی‌لیست «${data!.title}» حذف شود؟`)) return
-    if (await run('DELETE', url)) navigate('/account/playlists')
+    if (await run('DELETE', url)) navigate('/account/playlists', { replace: true })
   }
 
   return (

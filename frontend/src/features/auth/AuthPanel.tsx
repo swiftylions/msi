@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { safeNext } from '../../shared/safeNext'
 import { fetchMe, type Me, post } from './api'
 
 const ERRORS: Record<number, string> = {
@@ -13,6 +14,8 @@ const INPUT = 'w-full rounded-lg border border-brand-moss/30 p-2'
 const BUTTON = 'w-full rounded-lg bg-brand-moss p-2 text-white disabled:opacity-50'
 
 export function AuthPanel() {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [me, setMe] = useState<Me | null>()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [phone, setPhone] = useState('')
@@ -50,6 +53,8 @@ export function AuthPanel() {
       if (status !== 204) return setError(ERRORS[status] ?? GENERIC_ERROR)
       setPassword('')
       setMe(await fetchMe())
+      const next = safeNext(params.get('next'))
+      if (next) navigate(next, { replace: true })
     })
   }
 

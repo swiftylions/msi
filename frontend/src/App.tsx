@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { Catalog } from './features/catalog/Catalog'
 import { CoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
+import { PageErrors, ScrollToTop } from './shared/RouteEffects'
 import { ToastHost } from './shared/ToastHost'
 
 // Visitors do not download the signed-in pages.
@@ -30,6 +31,7 @@ const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then
 export function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ToastHost />
       <a href="#content" className="sr-only focus:not-sr-only">پرش به محتوا</a>
       <header className="flex flex-wrap items-center justify-between gap-2 p-4">
@@ -41,7 +43,7 @@ export function App() {
         </nav>
       </header>
       <main id="content" className="flex flex-col items-center gap-4 p-4">
-        <Suspense fallback={<p>…</p>}>
+        <PageErrors><Suspense fallback={<p>…</p>}>
           <Routes>
             <Route path="/" element={<Catalog />} />
             <Route path="/courses/:id" element={<CoursePage />} />
@@ -66,10 +68,14 @@ export function App() {
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />
             <Route path="/:username" element={<PublicProfile />} />
-            <Route path="*" element={<p>چنین صفحه‌ای پیدا نشد.</p>} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </Suspense>
+        </Suspense></PageErrors>
       </main>
     </BrowserRouter>
   )
+}
+
+function NotFound() {
+  return <p>چنین صفحه‌ای پیدا نشد. <Link className="underline" to="/">صفحه‌ی اصلی</Link></p>
 }

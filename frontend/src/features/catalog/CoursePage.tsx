@@ -57,7 +57,7 @@ function Course({ id }: { id: string }) {
     setError('')
     const problem = await changeVisibility('archive', courseId, title)
     if (problem) setError(problem)
-    else if (problem === '') navigate('/')
+    else if (problem === '') navigate('/', { replace: true })
     setBusy(false)
   }
 
@@ -69,7 +69,7 @@ function Course({ id }: { id: string }) {
       if (response.status === 204) {
         setSuspending(false)
         showToast('دوره توقیف شد')
-        navigate('/')
+        navigate('/', { replace: true })
       } else if (response.status === 401 || response.status === 403) {
         setError('اجازه‌ی توقیف این دوره را ندارید.')
       } else {
