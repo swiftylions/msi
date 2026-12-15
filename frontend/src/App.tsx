@@ -38,7 +38,8 @@ export function App() {
         <h1 className="text-2xl font-bold text-brand-moss">
           <Link to="/">مدرسه موسیقی ایران</Link>
         </h1>
-        <nav>
+        <nav aria-label="اصلی" className="flex gap-4">
+          <Link className="underline" to="/">دوره‌ها</Link>
           <Link className="underline" to="/account">حساب من</Link>
         </nav>
       </header>

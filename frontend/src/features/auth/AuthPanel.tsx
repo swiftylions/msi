@@ -68,68 +68,46 @@ export function AuthPanel() {
   if (me === undefined) return <p>…</p>
 
   if (me) {
+    const staff = me.role === 'ADMIN' || me.role === 'OWNER'
+    const groups: { title: string; links: [string, string][] }[] = [
+      { title: 'یادگیری', links: [['/account/courses/purchased', 'دوره‌های خریداری‌شده'], ['/account/playlists', 'پلی‌لیست‌های من']] },
+      { title: 'تدریس', links: [['/account/courses/uploaded', 'دوره‌های من'], ['/account/courses/trash', 'سطل زباله‌ی من']] },
+      { title: 'مالی', links: [['/account/wallet', 'کیف پول']] },
+      { title: 'حساب', links: [['/account/profile', 'پروفایل من']] },
+    ]
+    if (staff) {
+      groups.push({
+        title: 'مدیریت',
+        links: [
+          ['/admin/reviews', 'بررسی دوره‌ها'], ['/admin/courses', 'مدیریت دوره‌ها'], ['/admin/access', 'دسترسی دوره‌ها'],
+          ['/admin/suspensions', 'دوره‌های توقیف‌شده'], ['/admin/users', 'مدیریت کاربران'],
+          ['/admin/accounting', 'حسابداری'], ...(me.role === 'OWNER' ? [['/admin/finance', 'امور مالی'] as [string, string]] : []),
+        ],
+      })
+    }
     return (
-      <section className="flex w-full max-w-xs flex-col gap-3">
-        <p>
-          وارد شدید: <bdi dir="ltr">{me.phone}</bdi>
-        </p>
-        <Link className="underline" to="/account/profile">
-          پروفایل من
-        </Link>
-        <Link className="underline" to="/account/playlists">
-          پلی‌لیست‌های من
-        </Link>
-        <Link className="underline" to="/account/wallet">
-          کیف پول
-        </Link>
-        {me.role === 'OWNER' && (
-          <Link className="underline" to="/admin/finance">
-            امور مالی
-          </Link>
-        )}
-        <Link className="underline" to="/account/courses/purchased">
-          دوره‌های خریداری‌شده
-        </Link>
-        <Link className="underline" to="/account/courses/uploaded">
-          دوره‌های من
-        </Link>
-        <Link className="underline" to="/account/courses/trash">
-          سطل زباله‌ی من
-        </Link>
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/reviews">
-            بررسی دوره‌ها
-          </Link>
-        )}
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/accounting">
-            حسابداری
-          </Link>
-        )}
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/courses">
-            مدیریت دوره‌ها
-          </Link>
-        )}
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/access">
-            دسترسی دوره‌ها
-          </Link>
-        )}
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/users">
-            مدیریت کاربران
-          </Link>
-        )}
-        {(me.role === 'ADMIN' || me.role === 'OWNER') && (
-          <Link className="underline" to="/admin/suspensions">
-            دوره‌های توقیف‌شده
-          </Link>
-        )}
-        <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
-          خروج
-        </button>
+      <section className="flex w-full max-w-3xl flex-col gap-4 text-right">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p>
+            وارد شدید: <bdi dir="ltr">{me.phone}</bdi>
+          </p>
+          <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
+            خروج
+          </button>
+        </div>
         {error && <p role="alert" className="text-brand-red">{error}</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {groups.map((group) => (
+            <nav key={group.title} aria-label={group.title} className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">
+              <h2 className="font-bold">{group.title}</h2>
+              {group.links.map(([to, label]) => (
+                <Link key={to} className="underline" to={to}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          ))}
+        </div>
       </section>
     )
   }
