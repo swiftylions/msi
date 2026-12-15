@@ -96,16 +96,44 @@ public class PaymentService {
 
     public Trail trail(UUID orderId) {
         var booked = ledger.findByOrderIdOrderByCreatedAtAscIdAsc(orderId);
-        java.util.function.Function<LedgerEntry.Type, Long> sum = type -> booked.stream()
-                .filter(e -> e.getType() == type).mapToLong(LedgerEntry::getAmountRial).sum();
-        boolean refunded = booked.stream().anyMatch(e -> e.getType() == LedgerEntry.Type.RECEIPT_REVERSAL);
-        boolean parts = sum.apply(LedgerEntry.Type.SALE_RECEIPT) == sum.apply(LedgerEntry.Type.PLATFORM_FEE)
-                + sum.apply(LedgerEntry.Type.SELLER_OBLIGATION);
-        boolean reversed = !refunded || (sum.apply(LedgerEntry.Type.SALE_RECEIPT) + sum.apply(LedgerEntry.Type.RECEIPT_REVERSAL) == 0
-                && sum.apply(LedgerEntry.Type.PLATFORM_FEE) + sum.apply(LedgerEntry.Type.FEE_REVERSAL) == 0
-                && sum.apply(LedgerEntry.Type.SELLER_OBLIGATION) + sum.apply(LedgerEntry.Type.OBLIGATION_REVERSAL) == 0);
         return new Trail(booked.stream().map(e -> new TrailRow(e.getType().name(), e.getAccountId(),
-                e.getAmountRial(), e.getCreatedAt())).toList(), parts && reversed);
+                e.getAmountRial(), e.getCreatedAt())).toList(), consistent(booked));
+    }
+
+    /**
+     * One sale, one receipt, one fee and one obligation that add up. A refund is either absent or reverses all
+     * three, each exactly once, for the same account and the same amount. Anything else is not sound.
+     */
+    public static boolean consistent(List<LedgerEntry> booked) {
+        var receipt = of(booked, LedgerEntry.Type.SALE_RECEIPT);
+        var fee = of(booked, LedgerEntry.Type.PLATFORM_FEE);
+        var obligation = of(booked, LedgerEntry.Type.SELLER_OBLIGATION);
+        if (receipt.size() != 1 || fee.size() != 1 || obligation.size() != 1
+                || receipt.getFirst().getAmountRial() != fee.getFirst().getAmountRial()
+                        + obligation.getFirst().getAmountRial()) {
+            return false;
+        }
+        var reversals = List.of(of(booked, LedgerEntry.Type.RECEIPT_REVERSAL), of(booked, LedgerEntry.Type.FEE_REVERSAL),
+                of(booked, LedgerEntry.Type.OBLIGATION_REVERSAL));
+        if (reversals.stream().allMatch(List::isEmpty)) {
+            return true;
+        }
+        var originals = List.of(receipt.getFirst(), fee.getFirst(), obligation.getFirst());
+        for (int i = 0; i < 3; i++) {
+            if (reversals.get(i).size() != 1 || !reverses(originals.get(i), reversals.get(i).getFirst())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<LedgerEntry> of(List<LedgerEntry> booked, LedgerEntry.Type type) {
+        return booked.stream().filter(e -> e.getType() == type).toList();
+    }
+
+    private static boolean reverses(LedgerEntry original, LedgerEntry reversal) {
+        return reversal.getAmountRial() == -original.getAmountRial()
+                && java.util.Objects.equals(reversal.getAccountId(), original.getAccountId());
     }
 
     public void recordReturn(UUID attemptId, UUID orderId, UUID buyerId, long amountRial) {

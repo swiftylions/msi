@@ -39,5 +39,15 @@ test('typing narrows the loaded list at once and asks the server after a pause',
   fireEvent.change(screen.getByLabelText('جستجو'), { target: { value: 'پیانو' } })
   expect(screen.queryByText('میکس')).toBeNull()
   expect(screen.getByText('پیانو')).toBeDefined()
+  expect(screen.getByRole('status').textContent).toContain('موقت')
   await vi.waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith(expect.stringContaining('/api/catalog?q=')))
+})
+
+test('the temporary notice goes away once the server has answered', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({
+    status: 200, ok: true, json: async () => (url === '/api/categories' ? [] : { items: [], hasMore: false }),
+  })))
+  render(<Catalog />, { wrapper: MemoryRouter })
+  expect(await screen.findByText('دوره‌ای پیدا نشد.')).toBeDefined()
+  expect(screen.queryByRole('status')).toBeNull()
 })

@@ -99,6 +99,9 @@ export function Catalog() {
         {filtered && <Link className="underline" to="/">پاک‌کردن فیلترها</Link>}
       </form>
 
+      {catching && data && (
+        <p role="status" className="text-sm">نتیجه‌ی موقت از دوره‌های بارگذاری‌شده؛ جستجوی کامل در حال انجام است…</p>
+      )}
       {!data || !items ? <LoadState status={status} /> : items.length === 0 ? <p>{catching ? '…' : 'دوره‌ای پیدا نشد.'}</p> : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={catching}>
           {items.map((c) => <CourseCard key={c.id} course={c} />)}
