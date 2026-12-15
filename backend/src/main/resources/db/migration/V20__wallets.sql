@@ -63,3 +63,8 @@ CREATE TABLE payment_finance.withdrawal_limit (
 
 -- A payout belongs to no order.
 ALTER TABLE payment_finance.ledger_entry ALTER COLUMN order_id DROP NOT NULL;
+
+-- A second or late payment that was given back leaves the review queue.
+ALTER TABLE payment_finance.payment_attempt DROP CONSTRAINT payment_attempt_disposition_check;
+ALTER TABLE payment_finance.payment_attempt ADD CONSTRAINT payment_attempt_disposition_check CHECK (disposition IN
+    ('NONE', 'UNDECIDED', 'LATE_REVIEW', 'APPLIED', 'DUPLICATE', 'REJECTED', 'RETURNED'));

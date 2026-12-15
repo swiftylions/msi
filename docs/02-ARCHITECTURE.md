@@ -27,7 +27,7 @@ cd frontend && npm test && npm run build
 | `marketplace` | انتشار و بررسی (`CourseListing`)، کاتالوگ، پلی‌لیست |
 | `entitlement` | چه کسی حق دیدن دارد؛ پلیر کامل |
 | `commerce` | سفارش و جریان خرید (`CheckoutService`) |
-| `paymentfinance` | interface درگاه (`PaymentGateway`: سامان یا ماکت)، `PaymentAttempt`، ledger |
+| `paymentfinance` | interface درگاه (`PaymentGateway`: سامان یا ماکت)، `PaymentAttempt`، ledger، کیف پول‌ها و برداشت (`WalletService`) |
 | `communication` | خالی |
 
 **جهت وابستگی:** `commerce → paymentfinance` و `commerce → entitlement → marketplace → education → identity`. اگر ماژول پایین‌تر به بالاتر نیاز داشت، interface (Port) در پایین تعریف و در بالا پیاده می‌شود:
@@ -61,6 +61,10 @@ cd frontend && npm test && npm run build
 callback فقط نشانه است و چیزی را ثابت نمی‌کند. تماس با درگاه بیرون از تراکنش DB است. پاسخ نرسیده = `UNRESOLVED` و دکمه‌ی «بررسی دوباره». مبلغ نامتطابق، پرداخت دوم یا دیرهنگام = بررسی دستی.
 درگاه با `msi.payment.gateway` انتخاب می‌شود (`none` پیش‌فرض، `mock`، `sep`).
 
+### پول (`WalletService`، `RefundService`)
+هیچ موجودی ذخیره نمی‌شود؛ همیشه از ردیف‌ها جمع می‌خورد: `seller_earning` (هر فروش یک ردیف، تا `available_at` نگه داشته)، `withdrawal`، `wallet_entry` (فقط‌افزودنی). هر تصمیم پولی زیر قفل همان حساب است.
+بازپرداخت (OWNER، کل سفارش): لغو دسترسی، برگشت سهم فروشنده، واریز به کیف واریزی، در یک تراکنش. فروشنده‌ی معلق‌شده در مهلت نگهداری: همین کار خودکار.
+
 ### پیشرفت
 `education.lesson_progress`؛ فرانت هر ۱۵ ثانیه، هنگام توقف و پایان ذخیره می‌کند. تمام‌شده = پایان ویدیو یا ۹۰٪ (`msi.progress.completed-percent`). درصد دوره = درس‌های تمام‌شده ÷ درس‌های فعلی؛ جای جداگانه ذخیره نمی‌شود.
 
@@ -87,11 +91,12 @@ callback فقط نشانه است و چیزی را ثابت نمی‌کند. ت�
 | `/api/learn/*` | تماشای کامل و پیشرفت |
 | `/api/courses/{id}/orders` ، `/api/orders/{id}[/check]` | خرید |
 | `/api/payments/saman/callback` ، `/api/mock-gateway/*` | بازگشت از بانک، درگاه ماکت |
+| `/api/wallet[/withdrawals]` ، `/api/admin/finance/*` | کیف پول، امور مالی |
 | `/api/my-playlists/*` ، `/api/playlists/{id}` | پلی‌لیست |
 | `/api/admin/reviews\|courses\|suspensions\|users\|access` | مدیریت |
 
 ## فرانت (`frontend/src`)
-`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing, checkout` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
+`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing, checkout, wallet` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
 
 ## دیتابیس
 Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `01-STATUS.md`). Hibernate روی `validate` است.

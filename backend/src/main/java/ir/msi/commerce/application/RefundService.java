@@ -94,6 +94,7 @@ public class RefundService {
             }
             wallets.returnPayment(order.getBuyerAccountId(), orderId, attemptId, attempt.getAmountRial());
             payments.recordReturn(attemptId, orderId, order.getBuyerAccountId(), attempt.getAmountRial());
+            attempt.returned();
             // An order that never became a sale is closed, so the buyer may order the course again.
             if (order.getStatus() != PurchaseOrder.Status.PAID) {
                 order.refunded();
@@ -128,7 +129,6 @@ public class RefundService {
 
     public List<ReviewRow> review() {
         return transaction.execute(tx -> payments.needingReview().stream()
-                .filter(a -> !wallets.returned(a.getId()))
                 .map(a -> {
                     PurchaseOrder order = orders.findById(a.getOrderId()).orElseThrow();
                     String phone = accounts.phones(List.of(order.getBuyerAccountId()))

@@ -179,10 +179,20 @@ class CheckoutFlowTest {
         assertThat(shop.owner.post(reject, "{\"text\":\"wrong name\"}").statusCode()).isEqualTo(409);
         assertThat(shop.teacher.get("/api/wallet").body()).contains("\"availableRial\":4000000");
 
-        // Refunded after some of it was asked for: the seller owes the difference.
+        // 7 million is paid out, 1 million only asked for, then the sale is refunded.
+        String paid = jdbc.queryForObject("SELECT w.id::text FROM payment_finance.withdrawal w "
+                + "JOIN payment_finance.seller_earning e ON e.seller_account_id = w.account_id "
+                + "WHERE e.order_id = ? AND w.status = 'REQUESTED'", String.class, UUID.fromString(trip.orderId));
+        assertThat(shop.owner.post("/api/admin/finance/payouts/" + paid + "/paid", "{\"text\":\"ref-1\"}")
+                .statusCode()).isEqualTo(204);
+        UUID open = UUID.randomUUID();
+        assertThat(withdraw(shop.teacher, open, 1_000_000).statusCode()).isEqualTo(201);
+        // The open request is dropped, and the seller owes what was already paid.
         assertThat(shop.owner.post("/api/admin/finance/sales/" + trip.orderId + "/refund", "").statusCode())
                 .isEqualTo(204);
         assertThat(shop.teacher.get("/api/wallet").body()).contains("\"availableRial\":-7000000");
+        assertThat(jdbc.queryForObject("SELECT status FROM payment_finance.withdrawal WHERE request_id = ?",
+                String.class, open)).isEqualTo("REJECTED");
     }
 
     @Test

@@ -24,7 +24,7 @@ public class PaymentAttempt {
     }
 
     public enum Disposition {
-        NONE, UNDECIDED, LATE_REVIEW, APPLIED, DUPLICATE, REJECTED
+        NONE, UNDECIDED, LATE_REVIEW, APPLIED, DUPLICATE, REJECTED, RETURNED
     }
 
     @Id
@@ -123,6 +123,10 @@ public class PaymentAttempt {
         state = State.VERIFIED;
         amountCheck = amountMatches ? AmountCheck.MATCH : AmountCheck.MISMATCH;
         disposition = outcome;
+    }
+
+    public void returned() {
+        disposition = Disposition.RETURNED;
     }
 
     private void note(String note) {

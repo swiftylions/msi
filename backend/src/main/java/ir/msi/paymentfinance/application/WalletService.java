@@ -83,6 +83,15 @@ public class WalletService {
     public void reverseEarning(UUID orderId, UUID sellerId) {
         money.lock(sellerId);
         money.reverseEarning(orderId);
+        // A request the balance no longer covers must not stay on the owner's to-pay list. Newest go first.
+        for (Withdrawal withdrawal : money.withdrawals(sellerId)) {
+            if (money.available(sellerId) >= 0) {
+                break;
+            }
+            if (withdrawal.status().equals("REQUESTED")) {
+                money.decide(withdrawal.id(), "REJECTED", "a sale was refunded", null);
+            }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -112,11 +121,6 @@ public class WalletService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "already returned");
         }
         money.addWalletEntry(UUID.randomUUID(), accountId, orderId, "RETURNED_PAYMENT", amountRial, key);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean returned(UUID attemptId) {
-        return money.hasWalletEntry("RETURN:" + attemptId);
     }
 
     // ---- withdrawals ----
