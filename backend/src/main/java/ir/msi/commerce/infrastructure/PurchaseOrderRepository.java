@@ -16,7 +16,7 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, UU
     @Query("select o from PurchaseOrder o where o.id = :id")
     Optional<PurchaseOrder> lock(UUID id);
 
-    List<PurchaseOrder> findTop100ByStatusOrderByPaidAtDesc(PurchaseOrder.Status status);
+    List<PurchaseOrder> findTop100ByStatusInOrderByPaidAtDesc(java.util.Collection<PurchaseOrder.Status> statuses);
 
     List<PurchaseOrder> findByBuyerAccountIdAndCourseId(UUID buyerAccountId, UUID courseId);
 

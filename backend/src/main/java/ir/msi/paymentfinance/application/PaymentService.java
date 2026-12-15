@@ -69,9 +69,43 @@ public class PaymentService {
                         "OBLIGATION:" + orderId)));
     }
 
-    public void recordRefund(UUID orderId, UUID buyerId, long amountRial) {
-        ledger.save(new LedgerEntry(orderId, LedgerEntry.Type.REFUND_REVERSAL, buyerId, -amountRial,
-                "REFUND:" + orderId));
+    /** What one ledger row says, for the owner's desk. */
+    public record TrailRow(String type, UUID accountId, long amountRial, java.time.Instant createdAt) {
+    }
+
+    /** @param consistent the sale's parts add up and, if refunded, each part is reversed exactly */
+    public record Trail(List<TrailRow> rows, boolean consistent) {
+    }
+
+    /** Takes back each part of the sale with its own entry, copied from what was booked, never recomputed. */
+    public void recordRefund(UUID orderId) {
+        var booked = ledger.findByOrderIdOrderByCreatedAtAscIdAsc(orderId);
+        ledger.saveAll(List.of(
+                reversal(booked, orderId, LedgerEntry.Type.SALE_RECEIPT, LedgerEntry.Type.RECEIPT_REVERSAL, "REFUND_RECEIPT:"),
+                reversal(booked, orderId, LedgerEntry.Type.PLATFORM_FEE, LedgerEntry.Type.FEE_REVERSAL, "REFUND_FEE:"),
+                reversal(booked, orderId, LedgerEntry.Type.SELLER_OBLIGATION, LedgerEntry.Type.OBLIGATION_REVERSAL,
+                        "REFUND_OBLIGATION:")));
+    }
+
+    private static LedgerEntry reversal(List<LedgerEntry> booked, UUID orderId, LedgerEntry.Type original,
+            LedgerEntry.Type reversal, String keyPrefix) {
+        LedgerEntry entry = booked.stream().filter(e -> e.getType() == original).findFirst().orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.CONFLICT, "the sale was never booked"));
+        return new LedgerEntry(orderId, reversal, entry.getAccountId(), -entry.getAmountRial(), keyPrefix + orderId);
+    }
+
+    public Trail trail(UUID orderId) {
+        var booked = ledger.findByOrderIdOrderByCreatedAtAscIdAsc(orderId);
+        java.util.function.Function<LedgerEntry.Type, Long> sum = type -> booked.stream()
+                .filter(e -> e.getType() == type).mapToLong(LedgerEntry::getAmountRial).sum();
+        boolean refunded = booked.stream().anyMatch(e -> e.getType() == LedgerEntry.Type.RECEIPT_REVERSAL);
+        boolean parts = sum.apply(LedgerEntry.Type.SALE_RECEIPT) == sum.apply(LedgerEntry.Type.PLATFORM_FEE)
+                + sum.apply(LedgerEntry.Type.SELLER_OBLIGATION);
+        boolean reversed = !refunded || (sum.apply(LedgerEntry.Type.SALE_RECEIPT) + sum.apply(LedgerEntry.Type.RECEIPT_REVERSAL) == 0
+                && sum.apply(LedgerEntry.Type.PLATFORM_FEE) + sum.apply(LedgerEntry.Type.FEE_REVERSAL) == 0
+                && sum.apply(LedgerEntry.Type.SELLER_OBLIGATION) + sum.apply(LedgerEntry.Type.OBLIGATION_REVERSAL) == 0);
+        return new Trail(booked.stream().map(e -> new TrailRow(e.getType().name(), e.getAccountId(),
+                e.getAmountRial(), e.getCreatedAt())).toList(), parts && reversed);
     }
 
     public void recordReturn(UUID attemptId, UUID orderId, UUID buyerId, long amountRial) {

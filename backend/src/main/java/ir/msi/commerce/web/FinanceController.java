@@ -46,6 +46,12 @@ class FinanceController {
         return finance.sales();
     }
 
+    /** The order's rows in the ledger, and whether they add up. */
+    @GetMapping("/sales/{orderId}/ledger")
+    ir.msi.paymentfinance.application.PaymentService.Trail ledger(@PathVariable UUID orderId) {
+        return finance.trail(orderId);
+    }
+
     @PostMapping("/sales/{orderId}/refund")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void refund(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID orderId) {

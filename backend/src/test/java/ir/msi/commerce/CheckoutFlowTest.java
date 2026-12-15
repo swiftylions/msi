@@ -134,6 +134,12 @@ class CheckoutFlowTest {
         assertThat(shop.owner.post(refund, "").statusCode()).isEqualTo(204);
         assertThat(shop.owner.post(refund, "").statusCode()).isEqualTo(409);
 
+        assertThat(ledger(trip)).isEqualTo("FEE_REVERSAL=-2200000,OBLIGATION_REVERSAL=-11000000,PLATFORM_FEE=2200000,"
+                + "RECEIPT_REVERSAL=-13200000,SALE_RECEIPT=13200000,SELLER_OBLIGATION=11000000");
+        var trail = shop.owner.get("/api/admin/finance/sales/" + trip.orderId + "/ledger");
+        assertThat(trail.statusCode()).isEqualTo(200);
+        assertThat(trail.body()).contains("\"consistent\":true");
+        assertThat(buyer.get("/api/admin/finance/sales/" + trip.orderId + "/ledger").statusCode()).isEqualTo(403);
         assertThat(order(buyer, trip)).contains("\"payment\":\"REFUNDED\"");
         assertThat(buyer.get("/api/learn").body()).doesNotContain(shop.course);
         assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":13200000", "\"availableRial\":0");

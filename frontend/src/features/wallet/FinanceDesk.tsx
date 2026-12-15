@@ -11,7 +11,14 @@ import { parseDigits, toman } from '../pricing/price'
 const BASE = '/api/admin/finance'
 
 type Payout = { payout: { id: string; amountRial: number; iban: string; holderName: string }; phone: string }
-type Sale = { orderId: string; courseTitle: string; buyerPhone: string; amountRial: number }
+type Sale = { orderId: string; courseTitle: string; buyerPhone: string; amountRial: number; refunded: boolean }
+type Trail = { rows: { type: string; amountRial: number; createdAt: string }[]; consistent: boolean }
+
+const ENTRY = {
+  SALE_RECEIPT: 'دریافت فروش', PLATFORM_FEE: 'سهم سایت', SELLER_OBLIGATION: 'سهم عرضه‌کننده',
+  RECEIPT_REVERSAL: 'برگشت دریافت', FEE_REVERSAL: 'برگشت سهم سایت', OBLIGATION_REVERSAL: 'برگشت سهم عرضه‌کننده',
+  REFUND_REVERSAL: 'بازپرداخت (قدیمی)', PAYOUT: 'برداشت',
+} as Record<string, string>
 type Review = { attemptId: string; courseTitle: string; buyerPhone: string; amountRial: number; reason: string; returnable: boolean }
 type Limits = { minRial: number | null; maxRial: number | null }
 
@@ -111,10 +118,13 @@ export function FinanceDesk() {
       {sales.data.map((s) => (
         <div key={s.orderId} className={row}>
           <span>{s.courseTitle} · {toman(s.amountRial)} · <span dir="ltr">{s.buyerPhone}</span></span>
-          <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50" disabled={busy}
-            onClick={() => window.confirm('دسترسی لغو و کل مبلغ به کیف واریزی خریدار برگردد؟') && act('POST', `/sales/${s.orderId}/refund`)}>
-            بازپرداخت
-          </button>
+          {s.refunded ? <span>بازپرداخت شده</span> : (
+            <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50" disabled={busy}
+              onClick={() => window.confirm('دسترسی لغو و کل مبلغ به کیف واریزی خریدار برگردد؟') && act('POST', `/sales/${s.orderId}/refund`)}>
+              بازپرداخت
+            </button>
+          )}
+          <LedgerTrail orderId={s.orderId} />
         </div>
       ))}
 
@@ -128,5 +138,31 @@ export function FinanceDesk() {
       </form>
       <Link className="underline" to="/account">بازگشت به حساب</Link>
     </section>
+  )
+}
+
+/** The books of one sale, opened on demand; says plainly when they do not add up. */
+function LedgerTrail({ orderId }: { orderId: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="w-full">
+      <button type="button" className="underline" onClick={() => setOpen(!open)}>دفتر</button>
+      {open && <TrailRows orderId={orderId} />}
+    </div>
+  )
+}
+
+function TrailRows({ orderId }: { orderId: string }) {
+  const { data, status } = useLoad<Trail>(`${BASE}/sales/${orderId}/ledger`)
+  if (!data) return <LoadState status={status} />
+  return (
+    <div className="text-sm">
+      <p role={data.consistent ? undefined : 'alert'} className={data.consistent ? '' : 'text-brand-red'}>
+        {data.consistent ? 'حساب‌ها یکی است.' : 'حساب‌ها با هم نمی‌خواند؛ باید بررسی شود.'}
+      </p>
+      <ul>
+        {data.rows.map((r, i) => <li key={i}>{ENTRY[r.type] ?? r.type} · {toman(r.amountRial)}</li>)}
+      </ul>
+    </div>
   )
 }

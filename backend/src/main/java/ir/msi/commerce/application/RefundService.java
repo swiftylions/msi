@@ -26,7 +26,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class RefundService {
 
-    public record SaleRow(UUID orderId, String courseTitle, String buyerPhone, long amountRial, Instant paidAt) {
+    public record SaleRow(UUID orderId, String courseTitle, String buyerPhone, long amountRial, Instant paidAt,
+            boolean refunded) {
     }
 
     /** @param returnable whether the money can be put in the buyer's wallet from here */
@@ -79,7 +80,7 @@ public class RefundService {
             access.revoke(order.getId(), staffId);
             wallets.reverseEarning(order.getId(), order.getSellerAccountId());
             wallets.refund(order.getBuyerAccountId(), order.getId(), order.getAmountRial());
-            payments.recordRefund(order.getId(), order.getBuyerAccountId(), order.getAmountRial());
+            payments.recordRefund(order.getId());
             order.refunded();
         });
     }
@@ -122,12 +123,20 @@ public class RefundService {
 
     public List<SaleRow> sales() {
         return transaction.execute(tx -> {
-            List<PurchaseOrder> paid = orders.findTop100ByStatusOrderByPaidAtDesc(PurchaseOrder.Status.PAID);
+            List<PurchaseOrder> paid = orders.findTop100ByStatusInOrderByPaidAtDesc(
+                    List.of(PurchaseOrder.Status.PAID, PurchaseOrder.Status.REFUNDED));
             var phones = accounts.phones(paid.stream().map(PurchaseOrder::getBuyerAccountId).toList());
             return paid.stream()
                     .map(o -> new SaleRow(o.getId(), title(o.getCourseId()), phones.get(o.getBuyerAccountId()),
-                            o.getAmountRial(), o.getPaidAt()))
+                            o.getAmountRial(), o.getPaidAt(), o.getStatus() == PurchaseOrder.Status.REFUNDED))
                     .toList();
+        });
+    }
+
+    public PaymentService.Trail trail(UUID orderId) {
+        return transaction.execute(tx -> {
+            orders.findById(orderId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            return payments.trail(orderId);
         });
     }
 

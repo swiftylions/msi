@@ -17,7 +17,8 @@ import org.hibernate.annotations.UuidGenerator;
 public class LedgerEntry {
 
     public enum Type {
-        SALE_RECEIPT, PLATFORM_FEE, SELLER_OBLIGATION, REFUND_REVERSAL, PAYOUT
+        SALE_RECEIPT, PLATFORM_FEE, SELLER_OBLIGATION, REFUND_REVERSAL, PAYOUT,
+        RECEIPT_REVERSAL, FEE_REVERSAL, OBLIGATION_REVERSAL
     }
 
     @Id
@@ -54,5 +55,21 @@ public class LedgerEntry {
         this.amountRial = amountRial;
         this.idempotencyKey = idempotencyKey;
         this.createdAt = Instant.now();
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    public UUID getAccountId() {
+        return accountId;
+    }
+
+    public long getAmountRial() {
+        return amountRial;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 }
