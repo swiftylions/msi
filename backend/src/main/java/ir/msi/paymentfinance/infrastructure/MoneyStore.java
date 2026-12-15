@@ -90,6 +90,22 @@ public class MoneyStore {
                 .params(id, accountId, orderId, kind, amountRial, key).update();
     }
 
+    public void addTopup(UUID id, UUID accountId, long amountRial) {
+        jdbc.sql("INSERT INTO payment_finance.wallet_topup (id, account_id, amount_rial, created_at) "
+                + "VALUES (?, ?, ?, now())").params(id, accountId, amountRial).update();
+    }
+
+    /** The account a topup (or a payment attempt's "order") belongs to, if it is a topup. */
+    public Optional<UUID> topupAccount(UUID topupId) {
+        return jdbc.sql("SELECT account_id FROM payment_finance.wallet_topup WHERE id = ?")
+                .param(topupId).query(UUID.class).optional();
+    }
+
+    public Optional<Long> topupAmount(UUID topupId) {
+        return jdbc.sql("SELECT amount_rial FROM payment_finance.wallet_topup WHERE id = ?")
+                .param(topupId).query(Long.class).optional();
+    }
+
     public boolean hasWalletEntry(String key) {
         return jdbc.sql("SELECT count(*) FROM payment_finance.wallet_entry WHERE idempotency_key = ?")
                 .param(key).query(Long.class).single() > 0;

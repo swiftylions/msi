@@ -42,17 +42,20 @@ public class RefundService {
     private final PurchaseOrderRepository orders;
     private final PaymentService payments;
     private final WalletService wallets;
+    private final ir.msi.paymentfinance.application.TopupService topups;
     private final PurchaseAccess access;
     private final CourseService courses;
     private final UserAdministrationService accounts;
     private final TransactionTemplate transaction;
 
     RefundService(PurchaseOrderRepository orders, PaymentService payments, WalletService wallets,
+            ir.msi.paymentfinance.application.TopupService topups,
             PurchaseAccess access, CourseService courses, UserAdministrationService accounts,
             PlatformTransactionManager transactions) {
         this.orders = orders;
         this.payments = payments;
         this.wallets = wallets;
+        this.topups = topups;
         this.access = access;
         this.courses = courses;
         this.accounts = accounts;
@@ -87,7 +90,8 @@ public class RefundService {
             UUID orderId = payments.find(attemptId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND))
                     .getOrderId();
-            PurchaseOrder order = orders.lock(orderId).orElseThrow();
+            PurchaseOrder order = orders.lock(orderId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "nothing to return"));
             PaymentAttempt attempt = payments.find(attemptId).orElseThrow();
             if (!returnable(attempt)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "nothing to return");
@@ -130,12 +134,13 @@ public class RefundService {
     public List<ReviewRow> review() {
         return transaction.execute(tx -> payments.needingReview().stream()
                 .map(a -> {
-                    PurchaseOrder order = orders.findById(a.getOrderId()).orElseThrow();
-                    String phone = accounts.phones(List.of(order.getBuyerAccountId()))
-                            .get(order.getBuyerAccountId());
+                    var order = orders.findById(a.getOrderId());
+                    UUID buyer = order.map(PurchaseOrder::getBuyerAccountId)
+                            .or(() -> topups.account(a.getOrderId())).orElseThrow();
+                    String phone = accounts.phones(List.of(buyer)).get(buyer);
                     String reason = a.getDisposition() == Disposition.NONE ? a.getState().name()
                             : a.getDisposition().name();
-                    return new ReviewRow(a.getId(), title(order.getCourseId()), phone, a.getAmountRial(), reason,
+                    return new ReviewRow(a.getId(), order.map(o -> title(o.getCourseId())).orElse("شارژ کیف پول"), phone, a.getAmountRial(), reason,
                             returnable(a));
                 })
                 .toList());

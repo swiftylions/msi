@@ -32,6 +32,9 @@ msi:
   payout:
     # Encrypts sellers' bank numbers. Empty: withdrawals are off. Keep it safe; changing it loses the saved numbers.
     data-key: ${MSI_BANK_DATA_KEY:}
+  topup:
+    # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
+    max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}
   checkout:
     order-expiry: ${MSI_ORDER_EXPIRY:30m}
 server:

@@ -1,6 +1,9 @@
 package ir.msi.paymentfinance.web;
 
 import ir.msi.identity.AccountPrincipal;
+import ir.msi.identity.application.UserAdministrationService;
+import ir.msi.paymentfinance.application.TopupService;
+import ir.msi.paymentfinance.application.TopupService.Started;
 import ir.msi.paymentfinance.application.WalletService;
 import ir.msi.paymentfinance.application.WalletService.Payout;
 import ir.msi.paymentfinance.application.WalletService.Wallets;
@@ -26,10 +29,24 @@ class WalletController {
             @Size(max = 100) String holderName) {
     }
 
-    private final WalletService wallets;
+    record TopupRequest(@Positive long amountRial) {
+    }
 
-    WalletController(WalletService wallets) {
+    private final WalletService wallets;
+    private final TopupService topups;
+    private final UserAdministrationService accounts;
+
+    WalletController(WalletService wallets, TopupService topups, UserAdministrationService accounts) {
         this.wallets = wallets;
+        this.topups = topups;
+        this.accounts = accounts;
+    }
+
+    /** The amount is checked against the server's own ceiling; the buttons in the browser are only shortcuts. */
+    @PostMapping("/api/wallet/topups")
+    @ResponseStatus(HttpStatus.CREATED)
+    Started topup(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody TopupRequest request) {
+        return topups.start(me.accountId(), request.amountRial(), accounts.phones(java.util.List.of(me.accountId())).get(me.accountId()));
     }
 
     @GetMapping("/api/wallet")

@@ -37,7 +37,7 @@ public class WalletService {
 
     public record Wallets(long depositRial, long availableRial, long heldRial, Long minRial, Long maxRial,
             boolean withdrawalsOn, String ibanLast4, List<Income> earnings, List<Payout> withdrawals,
-            List<WalletRow> deposits) {
+            List<WalletRow> deposits, long topupMaxRial) {
     }
 
     /** For the site owner, who pays it by hand. */
@@ -49,9 +49,11 @@ public class WalletService {
     private final LedgerEntryRepository ledger;
     private final Duration hold;
     private final TextEncryptor encryptor;
+    private final long topupMax;
 
     WalletService(MoneyStore money, LedgerEntryRepository ledger, @Value("${msi.earnings.hold}") Duration hold,
-            @Value("${msi.payout.data-key}") String dataKey) {
+            @Value("${msi.payout.data-key}") String dataKey, @Value("${msi.topup.max-rial}") long topupMax) {
+        this.topupMax = topupMax;
         this.money = money;
         this.ledger = ledger;
         this.hold = hold;
@@ -71,7 +73,7 @@ public class WalletService {
                                 e.reversed() ? "REVERSED" : e.availableAt().isAfter(now) ? "HELD" : "AVAILABLE"))
                         .toList(),
                 money.withdrawals(accountId).stream().map(WalletService::payout).toList(),
-                money.walletRows(accountId));
+                money.walletRows(accountId), topupMax);
     }
 
     // ---- earnings ----

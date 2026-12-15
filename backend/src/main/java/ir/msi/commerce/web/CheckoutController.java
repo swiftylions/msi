@@ -4,6 +4,7 @@ import ir.msi.commerce.application.CheckoutService;
 import ir.msi.commerce.application.CheckoutService.OrderView;
 import ir.msi.commerce.application.CheckoutService.Started;
 import ir.msi.identity.AccountPrincipal;
+import ir.msi.paymentfinance.application.TopupService;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,10 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 class CheckoutController {
 
     private final CheckoutService checkout;
+    private final TopupService topups;
     private final String publicUrl;
 
-    CheckoutController(CheckoutService checkout, @Value("${msi.payment.public-url}") String publicUrl) {
+    CheckoutController(CheckoutService checkout, TopupService topups, @Value("${msi.payment.public-url}") String publicUrl) {
         this.checkout = checkout;
+        this.topups = topups;
         this.publicUrl = publicUrl;
     }
 
@@ -60,7 +63,13 @@ class CheckoutController {
             @RequestParam(name = "State", defaultValue = "") String state,
             @RequestParam(name = "RefNum", required = false) String refNum,
             @RequestParam(name = "TraceNo", required = false) String traceNo) {
-        String next = uuid(resNum) == null ? "/" : checkout.returned(uuid(resNum), state, refNum, traceNo)
+        UUID attemptId = uuid(resNum);
+        if (attemptId != null && topups.owns(attemptId)) {
+            topups.returned(attemptId, state, refNum, traceNo);
+            return ResponseEntity.status(HttpStatus.SEE_OTHER).location(URI.create(publicUrl + "/account/wallet"))
+                    .build();
+        }
+        String next = attemptId == null ? "/" : checkout.returned(attemptId, state, refNum, traceNo)
                 .map(id -> "/checkout/orders/" + id)
                 .orElse("/");
         return ResponseEntity.status(HttpStatus.SEE_OTHER).location(URI.create(publicUrl + next)).build();
