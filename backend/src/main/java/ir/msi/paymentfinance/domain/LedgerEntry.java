@@ -24,7 +24,7 @@ public class LedgerEntry {
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
-    @Column(name = "order_id", nullable = false)
+    @Column(name = "order_id")
     private UUID orderId;
 
     @Enumerated(EnumType.STRING)

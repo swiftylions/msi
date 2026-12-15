@@ -149,6 +149,12 @@ public class MoneyStore {
                 .param(accountId).query(MoneyStore::withdrawal).list();
     }
 
+    /** Every request still waiting, newest first; no cap, because a refund must see all of them. */
+    public List<Withdrawal> requestedWithdrawals(UUID accountId) {
+        return jdbc.sql(WITHDRAWAL + "WHERE account_id = ? AND status = 'REQUESTED' ORDER BY created_at DESC")
+                .param(accountId).query(MoneyStore::withdrawal).list();
+    }
+
     public List<Withdrawal> openWithdrawals() {
         return jdbc.sql(WITHDRAWAL + "WHERE status = 'REQUESTED' ORDER BY created_at LIMIT 200")
                 .query(MoneyStore::withdrawal).list();

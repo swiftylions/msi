@@ -86,13 +86,11 @@ public class WalletService {
         money.lock(sellerId);
         money.reverseEarning(orderId);
         // A request the balance no longer covers must not stay on the owner's to-pay list. Newest go first.
-        for (Withdrawal withdrawal : money.withdrawals(sellerId)) {
+        for (Withdrawal withdrawal : money.requestedWithdrawals(sellerId)) {
             if (money.available(sellerId) >= 0) {
                 break;
             }
-            if (withdrawal.status().equals("REQUESTED")) {
-                money.decide(withdrawal.id(), "REJECTED", "a sale was refunded", null);
-            }
+            money.decide(withdrawal.id(), "REJECTED", "a sale was refunded", null);
         }
     }
 
