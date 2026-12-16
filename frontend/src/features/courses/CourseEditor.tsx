@@ -104,7 +104,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
   const panel = (n: number) => ({ hidden: step !== n, className: step === n ? 'flex flex-col gap-3' : 'hidden' })
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4 text-right">
+    <div className="flex w-full max-w-2xl flex-col gap-4 text-start">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong>{course.archived && ' (بایگانی‌شده)'}</p>
       {course.chapters.some((c) => c.lessons.some((l) => l.videoName)) && (
         <Link className="self-start underline" to={`/learn/${course.id}`}>تماشای دوره</Link>

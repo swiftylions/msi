@@ -48,7 +48,7 @@ export function Access() {
   if (!grants.data || !courses.data) return <LoadState status={grants.data ? courses.status : grants.status} />
 
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">دسترسی دوره‌ها</h2>
       <form onSubmit={grant} className="flex flex-col gap-3">
         <label>

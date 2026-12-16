@@ -42,7 +42,7 @@ function Owned({ id }: { id: string }) {
   }
 
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">{playlistTitle(data)}</h2>
       {custom && (
         <form onSubmit={rename} className="flex flex-wrap items-end gap-2">
@@ -94,7 +94,7 @@ export function SharedPlaylist() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">{playlistTitle(data.playlist)}</h2>
       <p>
         ساخته‌ی <Link className="underline" to={`/${data.owner.username}`}>{data.owner.displayName}</Link>

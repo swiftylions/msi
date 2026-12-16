@@ -16,7 +16,7 @@ export function ReviewQueue() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">دوره‌های در انتظار بررسی</h2>
       {data.length === 0 && <p>موردی نیست.</p>}
       {data.map((course) => <ReviewItem key={course.id} course={course} done={reload} />)}

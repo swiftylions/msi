@@ -8,11 +8,12 @@ import { LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from '../courses/types'
 import { CourseCard } from './CourseCard'
 import { type Category, categoryValue, DURATION_LABEL, matchesText, searchParams } from './filters'
 import type { PublicCourse } from './types'
+import { tr } from '../../shared/i18n'
 
 const FILTERS = [
-  { name: 'type', label: 'نوع دوره', options: TYPE_LABEL },
-  { name: 'level', label: 'سطح', options: LEVEL_LABEL },
-  { name: 'duration', label: 'مدت', options: DURATION_LABEL },
+  { name: 'type', get label() { return tr('نوع دوره', 'Course type') }, options: TYPE_LABEL },
+  { name: 'level', get label() { return tr('سطح', 'Level') }, options: LEVEL_LABEL },
+  { name: 'duration', get label() { return tr('مدت', 'Duration') }, options: DURATION_LABEL },
 ]
 
 /** The home page. Search and filters live in the URL, so results can be shared. */
@@ -57,11 +58,11 @@ export function Catalog() {
   }
 
   return (
-    <section className="flex w-full max-w-4xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-4xl flex-col gap-4 text-start">
       {/* Remounted when the URL changes, so the fields follow back and forward. */}
       <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2 rounded-lg bg-brand-sky/15 p-3">
         <label className="min-w-48 flex-1">
-          جستجو
+          {tr('جستجو', 'Search')}
           <input className={INPUT} type="search" name="q" maxLength={100} value={text}
             onChange={(e) => setText(e.target.value)} />
         </label>
@@ -69,25 +70,25 @@ export function Catalog() {
           <label key={filter.name}>
             {filter.label}
             <select className={INPUT} name={filter.name} defaultValue={params.get(filter.name) ?? ''}>
-              <option value="">همه</option>
+              <option value="">{tr('همه', 'All')}</option>
               {Object.entries(filter.options).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
         ))}
         <label className="max-w-full">
-          دسته
+          {tr('دسته', 'Category')}
           <select className={INPUT} name="topic" defaultValue={categoryValue(params)}>
-            <option value="">همه</option>
+            <option value="">{tr('همه', 'All')}</option>
             {categories.map((group) => (
               <optgroup key={group.name} label={group.name}>
-                <option value={`group:${group.name}`}>همه‌ی {group.name}</option>
+                <option value={`group:${group.name}`}>{tr('همه‌ی ', 'All of ')}{group.name}</option>
                 {group.categories.map((name) => <option key={name} value={`category:${name}`}>{name}</option>)}
               </optgroup>
             ))}
           </select>
         </label>
         <fieldset className="flex gap-3">
-          <legend>رده</legend>
+          <legend>{tr('رده', 'Tier')}</legend>
           {Object.entries(TIER_LABEL).map(([key, label]) => (
             <label key={key} className="flex items-center gap-1">
               <input type="checkbox" name="tier" value={key} defaultChecked={params.getAll('tier').includes(key)} />
@@ -95,23 +96,23 @@ export function Catalog() {
             </label>
           ))}
         </fieldset>
-        <button type="submit" className={BUTTON}>نمایش</button>
-        {filtered && <Link className="underline" to="/">پاک‌کردن فیلترها</Link>}
+        <button type="submit" className={BUTTON}>{tr('نمایش', 'Show')}</button>
+        {filtered && <Link className="underline" to="/">{tr('پاک‌کردن فیلترها', 'Clear filters')}</Link>}
       </form>
 
       {catching && data && (
-        <p role="status" className="text-sm">نتیجه‌ی موقت از دوره‌های بارگذاری‌شده؛ جستجوی کامل در حال انجام است…</p>
+        <p role="status" className="text-sm">{tr('نتیجه‌ی موقت از دوره‌های بارگذاری‌شده؛ جستجوی کامل در حال انجام است…', 'Temporary results from the courses already loaded; the full search is running…')}</p>
       )}
-      {!data || !items ? <LoadState status={status} /> : items.length === 0 ? <p>{catching ? '…' : 'دوره‌ای پیدا نشد.'}</p> : (
+      {!data || !items ? <LoadState status={status} /> : items.length === 0 ? <p>{catching ? '…' : tr('دوره‌ای پیدا نشد.', 'No courses found.')}</p> : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={catching}>
           {items.map((c) => <CourseCard key={c.id} course={c} />)}
         </ul>
       )}
 
       {data && (page > 0 || data.hasMore) && (
-        <nav aria-label="صفحه‌بندی" className="flex justify-center gap-2">
-          <button type="button" className={BUTTON} disabled={page === 0} onClick={() => goTo(page - 1)}>قبلی</button>
-          <button type="button" className={BUTTON} disabled={!data.hasMore} onClick={() => goTo(page + 1)}>بعدی</button>
+        <nav aria-label={tr('صفحه‌بندی', 'Pages')} className="flex justify-center gap-2">
+          <button type="button" className={BUTTON} disabled={page === 0} onClick={() => goTo(page - 1)}>{tr('قبلی', 'Previous')}</button>
+          <button type="button" className={BUTTON} disabled={!data.hasMore} onClick={() => goTo(page + 1)}>{tr('بعدی', 'Next')}</button>
         </nav>
       )}
     </section>

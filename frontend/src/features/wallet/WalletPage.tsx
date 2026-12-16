@@ -33,7 +33,7 @@ export function WalletPage() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="flex w-full max-w-md flex-col gap-5 text-right">
+    <section className="flex w-full max-w-md flex-col gap-5 text-start">
       <h2 className="text-xl font-bold">کیف پول</h2>
 
       <div className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">

@@ -73,7 +73,7 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
             <div key={index} className="border-b border-brand-moss/10 last:border-b-0">
               <h4>
                 <button type="button" aria-expanded={expanded} onClick={() => toggle(index)}
-                  className="flex w-full items-center gap-2 bg-brand-sky/15 p-3 text-right">
+                  className="flex w-full items-center gap-2 bg-brand-sky/15 p-3 text-start">
                   <span aria-hidden="true" className={`transition-transform ${expanded ? '' : 'rotate-90'}`}>▾</span>
                   <span className="flex-1 font-bold">{chapter.title}</span>
                   <span className="shrink-0 text-sm">

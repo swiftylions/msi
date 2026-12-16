@@ -61,7 +61,7 @@ export function PersonalTrash() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="w-full max-w-3xl space-y-4 text-right">
+    <section className="w-full max-w-3xl space-y-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">سطل زباله‌ی شخصی من</h2>
         <Link className="underline" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>

@@ -65,7 +65,7 @@ export function ProfileForm() {
   if (state === 'signedOut') return <Link className="underline" to="/account">برای ویرایش پروفایل وارد شوید</Link>
 
   return (
-    <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-3 text-right">
+    <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-3 text-start">
       <label>
         نام کاربری
         <input className={INPUT} dir="ltr" required minLength={3} maxLength={30}

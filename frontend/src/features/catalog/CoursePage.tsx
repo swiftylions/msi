@@ -88,7 +88,7 @@ function Course({ id }: { id: string }) {
   }
 
   return (
-    <article className="flex w-full max-w-2xl flex-col gap-3 text-right break-words">
+    <article className="flex w-full max-w-2xl flex-col gap-3 text-start break-words">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">{title}</h2>
         {isCourseOwner && (

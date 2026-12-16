@@ -2,6 +2,8 @@
 /* Temporary: Yekan by ParsMizban (SIL OFL), until the IRANYekan licence is bought. */
 @import "typeface-yekan";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens: the single source of truth for brand colors. */
 @theme {
   --font-sans: "Yekan", Tahoma, sans-serif;
@@ -10,4 +12,34 @@
   --color-brand-moss: #41534e;
   --color-brand-red: #da1030;
   --color-brand-green: #71f76e;
+  --color-paper: #ffffff;
+  --color-ink: #1c2623;
+}
+
+/* The same names, lighter where they sit on a dark page. */
+.dark {
+  color-scheme: dark;
+  --color-brand-moss: #6f8c84;
+  --color-brand-red: #f0475e;
+  --color-brand-violet: #c4a3d1;
+  --color-paper: #121816;
+  --color-ink: #e8eeec;
+}
+
+html[lang="en"] {
+  --font-sans: system-ui, "Yekan", sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+input, select, textarea {
+  background: transparent;
+  color: inherit;
+}
+
+option, optgroup {
+  background: var(--color-paper);
 }

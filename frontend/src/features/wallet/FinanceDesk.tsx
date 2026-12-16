@@ -78,7 +78,7 @@ export function FinanceDesk() {
   const row = 'flex flex-col gap-1 rounded-lg border border-brand-moss/20 p-2 text-sm'
 
   return (
-    <section className="flex w-full max-w-md flex-col gap-4 text-right">
+    <section className="flex w-full max-w-md flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">امور مالی</h2>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
 

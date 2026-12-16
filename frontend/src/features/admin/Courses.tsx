@@ -47,7 +47,7 @@ export function Courses() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="w-full max-w-5xl space-y-4 text-right">
+    <section className="w-full max-w-5xl space-y-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">مدیریت دوره‌ها</h2>
         <Link className="underline" to="/admin/suspensions">دوره‌های توقیف‌شده</Link>
@@ -57,7 +57,7 @@ export function Courses() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b text-right">
+              <tr className="border-b text-start">
                 <th className="p-2">عنوان دوره</th>
                 <th className="p-2">شناسه صاحب دوره</th>
                 <th className="p-2">تاریخ ایجاد</th>

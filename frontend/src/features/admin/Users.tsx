@@ -54,14 +54,14 @@ export function Users() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="w-full max-w-5xl space-y-4 text-right">
+    <section className="w-full max-w-5xl space-y-4 text-start">
       <h2 className="text-xl font-bold">مدیریت کاربران</h2>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.length === 0 ? <p>کاربری برای نمایش وجود ندارد.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b text-right">
+              <tr className="border-b text-start">
                 <th className="p-2">شماره تلفن</th>
                 <th className="p-2">نوع حساب</th>
                 <th className="p-2">نقش</th>

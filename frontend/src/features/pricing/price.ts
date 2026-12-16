@@ -1,5 +1,8 @@
+import { currentLang, tr } from '../../shared/i18n'
+
 /** Money is stored in Rial and shown in Toman. */
-export const toman = (rial: number) => `${(rial / 10).toLocaleString('fa', { maximumFractionDigits: 1 })} تومان`
+export const toman = (rial: number) =>
+  `${(rial / 10).toLocaleString(currentLang() === 'en' ? 'en' : 'fa', { maximumFractionDigits: 1 })} ${tr('تومان', 'Toman')}`
 
 export type Quote = { basePriceRial: number; sellerShareRial: number; platformShareRial: number; finalPriceRial: number }
 

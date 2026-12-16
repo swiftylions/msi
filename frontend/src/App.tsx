@@ -3,7 +3,9 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { Catalog } from './features/catalog/Catalog'
 import { CoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
+import { tr, useLang } from './shared/i18n'
 import { PageErrors, ScrollToTop } from './shared/RouteEffects'
+import { LangToggle, ThemeToggle } from './shared/theme'
 import { ToastHost } from './shared/ToastHost'
 
 // Visitors do not download the signed-in pages.
@@ -29,18 +31,21 @@ const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) =
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
 
 export function App() {
+  const { lang, setLang } = useLang()
   return (
     <BrowserRouter>
       <ScrollToTop />
       <ToastHost />
-      <a href="#content" className="sr-only focus:not-sr-only">پرش به محتوا</a>
+      <a href="#content" className="sr-only focus:not-sr-only">{tr('پرش به محتوا', 'Skip to content')}</a>
       <header className="flex flex-wrap items-center justify-between gap-2 p-4">
         <h1 className="text-2xl font-bold text-brand-moss">
-          <Link to="/">مدرسه موسیقی ایران</Link>
+          <Link to="/">{tr('مدرسه موسیقی ایران', 'Iran Music School')}</Link>
         </h1>
-        <nav aria-label="اصلی" className="flex gap-4">
-          <Link className="underline" to="/">دوره‌ها</Link>
-          <Link className="underline" to="/account">حساب من</Link>
+        <nav aria-label={tr('اصلی', 'Main')} className="flex items-center gap-4">
+          <Link className="underline" to="/">{tr('دوره‌ها', 'Courses')}</Link>
+          <Link className="underline" to="/account">{tr('حساب من', 'My account')}</Link>
+          <ThemeToggle />
+          <LangToggle lang={lang} onChange={setLang} />
         </nav>
       </header>
       <main id="content" className="flex flex-col items-center gap-4 p-4">
@@ -78,5 +83,5 @@ export function App() {
 }
 
 function NotFound() {
-  return <p>چنین صفحه‌ای پیدا نشد. <Link className="underline" to="/">صفحه‌ی اصلی</Link></p>
+  return <p>{tr('چنین صفحه‌ای پیدا نشد.', 'Page not found.')} <Link className="underline" to="/">{tr('صفحه‌ی اصلی', 'Home')}</Link></p>
 }

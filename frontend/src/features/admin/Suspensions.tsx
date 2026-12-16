@@ -30,7 +30,7 @@ export function Suspensions() {
   if (!data || me === undefined) return <LoadState status={status} />
 
   return (
-    <section className="w-full max-w-5xl space-y-4 text-right">
+    <section className="w-full max-w-5xl space-y-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">دوره‌های توقیف‌شده</h2>
         <Link className="underline" to="/admin/courses">بازگشت به مدیریت دوره‌ها</Link>

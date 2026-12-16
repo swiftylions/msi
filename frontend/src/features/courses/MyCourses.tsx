@@ -48,7 +48,7 @@ export function MyCourses() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="flex w-full max-w-md flex-col gap-4 text-right">
+    <section className="flex w-full max-w-md flex-col gap-4 text-start">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold">دوره‌های من</h2>
         <Link className="underline" to="/account/courses/trash">سطل زباله‌ی من</Link>

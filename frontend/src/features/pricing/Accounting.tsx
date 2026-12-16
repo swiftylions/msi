@@ -45,7 +45,7 @@ export function Accounting() {
   }
 
   return (
-    <section className="flex w-full max-w-md flex-col gap-4 text-right">
+    <section className="flex w-full max-w-md flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">حسابداری</h2>
       {!current && <p>هنوز درصدی ثبت نشده؛ تا آن زمان هیچ دوره‌ای قیمت ندارد.</p>}
       <form onSubmit={save} className="flex flex-col gap-3">

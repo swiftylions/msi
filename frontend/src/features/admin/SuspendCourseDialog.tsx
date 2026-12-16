@@ -24,7 +24,7 @@ export function SuspendCourseDialog({ courseTitle, busy, onCancel, onConfirm }: 
       if (event.target === event.currentTarget && !busy) onCancel()
     }}>
       <section role="dialog" aria-modal="true" aria-labelledby="suspend-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white p-5 text-right text-brand-moss shadow-xl">
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-paper p-5 text-start text-brand-moss shadow-xl">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
             <h2 id="suspend-title" className="text-lg font-bold">توقیف دوره</h2>

@@ -1,3 +1,5 @@
+import { tr } from '../../shared/i18n'
+
 export type CourseDetails = {
   title: string
   topics: string[]
@@ -46,9 +48,21 @@ export const STATUS_LABEL = {
   NEEDS_CHANGES: 'نیاز به اصلاح',
   REJECTED: 'رد شده',
 }
-export const TYPE_LABEL = { SHORT: 'کوتاه', COMPREHENSIVE: 'جامع', PROFESSIONAL: 'تخصصی' }
-export const LEVEL_LABEL = { BEGINNER: 'مقدماتی', INTERMEDIATE: 'متوسط', ADVANCED: 'پیشرفته' }
-export const TIER_LABEL = { SILVER: 'نقره‌ای', GOLD: 'طلایی', DIAMOND: 'الماس' }
+export const TYPE_LABEL = {
+  get SHORT() { return tr('کوتاه', 'Short') },
+  get COMPREHENSIVE() { return tr('جامع', 'Comprehensive') },
+  get PROFESSIONAL() { return tr('تخصصی', 'Professional') },
+}
+export const LEVEL_LABEL = {
+  get BEGINNER() { return tr('مقدماتی', 'Beginner') },
+  get INTERMEDIATE() { return tr('متوسط', 'Intermediate') },
+  get ADVANCED() { return tr('پیشرفته', 'Advanced') },
+}
+export const TIER_LABEL = {
+  get SILVER() { return tr('نقره‌ای', 'Silver') },
+  get GOLD() { return tr('طلایی', 'Gold') },
+  get DIAMOND() { return tr('الماس', 'Diamond') },
+}
 export const FIELD_LABEL = {
   title: 'عنوان',
   topics: 'دسته‌بندی',
@@ -61,7 +75,7 @@ export const FIELD_LABEL = {
   audience: 'مناسب چه کسانی',
 }
 /** «، رده‌ی طلایی», or nothing for a course without a tier. */
-export const tierSuffix = (tier: CourseDetails['tier']) => (tier ? `، رده‌ی ${TIER_LABEL[tier]}` : '')
+export const tierSuffix = (tier: CourseDetails['tier']) => (tier ? `${tr('، رده‌ی ', ', tier ')}${TIER_LABEL[tier]}` : '')
 /** Turns stored values such as SHORT into their Persian labels. */
 export const valueLabel = (value: string) =>
   ({ ...TYPE_LABEL, ...LEVEL_LABEL, ...TIER_LABEL } as Record<string, string>)[value] ?? (value || '—')

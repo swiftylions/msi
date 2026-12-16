@@ -226,7 +226,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
 
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 bg-white p-3">
+      className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 bg-paper p-3">
       <div className="flex items-center gap-2">
         <button type="button" className="cursor-grab touch-none px-2 text-xl" aria-label={`جابه‌جایی ${lesson.title}`}
           {...attributes} {...listeners}>

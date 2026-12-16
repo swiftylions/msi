@@ -55,7 +55,7 @@ function Player({ course }: { course: LearnCourse }) {
   const done = all.filter((l) => seen[l.id]?.completed).length
 
   return (
-    <article className="flex w-full max-w-2xl flex-col gap-3 text-right break-words">
+    <article className="flex w-full max-w-2xl flex-col gap-3 text-start break-words">
       <h2 className="text-2xl font-bold">{course.title}</h2>
       <p className="text-sm">
         {done.toLocaleString('fa')} از {all.length.toLocaleString('fa')} درس تمام شده
@@ -83,7 +83,7 @@ function Player({ course }: { course: LearnCourse }) {
             {chapter.lessons.map((l) => (
               <li key={l.id} className="border-t border-brand-moss/10">
                 <button type="button" aria-current={playing === l.id} onClick={() => setPlaying(l.id)}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-right aria-[current=true]:bg-brand-moss/10">
+                  className="flex w-full items-center gap-2 px-3 py-2 text-start aria-[current=true]:bg-brand-moss/10">
                   <span className="w-5 shrink-0 text-brand-moss">{seen[l.id]?.completed ? '✓' : ''}</span>
                   <span className="min-w-0 flex-1">{l.title}</span>
                   {l.durationSeconds && <span className="text-sm opacity-70">{clock(l.durationSeconds)}</span>}

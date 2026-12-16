@@ -2,14 +2,15 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { safeNext } from '../../shared/safeNext'
 import { fetchMe, type Me, post } from './api'
+import { tr } from '../../shared/i18n'
 
 const ERRORS: Record<number, string> = {
-  400: 'شماره تلفن یا رمز معتبر نیست. رمز حداقل ۸ نویسه باشد.',
-  401: 'شماره تلفن یا رمز اشتباه است.',
-  409: 'این شماره قبلاً ثبت‌نام کرده است.',
-  429: 'تلاش‌های زیادی انجام شد. ۱۵ دقیقه بعد دوباره امتحان کنید.',
+  get 400() { return tr('شماره تلفن یا رمز معتبر نیست. رمز حداقل ۸ نویسه باشد.', 'The phone number or password is not valid. The password needs at least 8 characters.') },
+  get 401() { return tr('شماره تلفن یا رمز اشتباه است.', 'Wrong phone number or password.') },
+  get 409() { return tr('این شماره قبلاً ثبت‌نام کرده است.', 'This number is already registered.') },
+  get 429() { return tr('تلاش‌های زیادی انجام شد. ۱۵ دقیقه بعد دوباره امتحان کنید.', 'Too many attempts. Try again in 15 minutes.') },
 }
-const GENERIC_ERROR = 'خطایی رخ داد. دوباره امتحان کنید.'
+const genericError = () => tr('خطایی رخ داد. دوباره امتحان کنید.', 'Something went wrong. Please try again.')
 const INPUT = 'w-full rounded-lg border border-brand-moss/30 p-2'
 const BUTTON = 'w-full rounded-lg bg-brand-moss p-2 text-white disabled:opacity-50'
 
@@ -35,7 +36,7 @@ export function AuthPanel() {
     try {
       await action()
     } catch {
-      setError(GENERIC_ERROR)
+      setError(genericError())
     } finally {
       setBusy(false)
     }
@@ -47,10 +48,10 @@ export function AuthPanel() {
       const credentials = { phone, password }
       if (mode === 'register') {
         const status = await post('register', credentials)
-        if (status !== 201) return setError(ERRORS[status] ?? GENERIC_ERROR)
+        if (status !== 201) return setError(ERRORS[status] ?? genericError())
       }
       const status = await post('login', credentials)
-      if (status !== 204) return setError(ERRORS[status] ?? GENERIC_ERROR)
+      if (status !== 204) return setError(ERRORS[status] ?? genericError())
       setPassword('')
       setMe(await fetchMe())
       const next = safeNext(params.get('next'))
@@ -61,7 +62,7 @@ export function AuthPanel() {
   const logout = () =>
     run(async () => {
       const status = await post('logout')
-      if (status !== 204) return setError(GENERIC_ERROR)
+      if (status !== 204) return setError(genericError())
       setMe(null)
     })
 
@@ -70,29 +71,29 @@ export function AuthPanel() {
   if (me) {
     const staff = me.role === 'ADMIN' || me.role === 'OWNER'
     const groups: { title: string; links: [string, string][] }[] = [
-      { title: 'یادگیری', links: [['/account/courses/purchased', 'دوره‌های خریداری‌شده'], ['/account/playlists', 'پلی‌لیست‌های من']] },
-      { title: 'تدریس', links: [['/account/courses/uploaded', 'دوره‌های من'], ['/account/courses/trash', 'سطل زباله‌ی من']] },
-      { title: 'مالی', links: [['/account/wallet', 'کیف پول']] },
-      { title: 'حساب', links: [['/account/profile', 'پروفایل من']] },
+      { title: tr('یادگیری', 'Learning'), links: [['/account/courses/purchased', tr('دوره‌های خریداری‌شده', 'Purchased courses')], ['/account/playlists', tr('پلی‌لیست‌های من', 'My playlists')]] },
+      { title: tr('تدریس', 'Teaching'), links: [['/account/courses/uploaded', tr('دوره‌های من', 'My courses')], ['/account/courses/trash', tr('سطل زباله‌ی من', 'My trash')]] },
+      { title: tr('مالی', 'Money'), links: [['/account/wallet', tr('کیف پول', 'Wallet')]] },
+      { title: tr('حساب', 'Account'), links: [['/account/profile', tr('پروفایل من', 'My profile')]] },
     ]
     if (staff) {
       groups.push({
-        title: 'مدیریت',
+        title: tr('مدیریت', 'Administration'),
         links: [
-          ['/admin/reviews', 'بررسی دوره‌ها'], ['/admin/courses', 'مدیریت دوره‌ها'], ['/admin/access', 'دسترسی دوره‌ها'],
-          ['/admin/suspensions', 'دوره‌های توقیف‌شده'], ['/admin/users', 'مدیریت کاربران'],
-          ['/admin/accounting', 'حسابداری'], ...(me.role === 'OWNER' ? [['/admin/finance', 'امور مالی'] as [string, string]] : []),
+          ['/admin/reviews', tr('بررسی دوره‌ها', 'Course reviews')], ['/admin/courses', tr('مدیریت دوره‌ها', 'Manage courses')], ['/admin/access', tr('دسترسی دوره‌ها', 'Course access')],
+          ['/admin/suspensions', tr('دوره‌های توقیف‌شده', 'Suspended courses')], ['/admin/users', tr('مدیریت کاربران', 'Manage users')],
+          ['/admin/accounting', tr('حسابداری', 'Accounting')], ...(me.role === 'OWNER' ? [['/admin/finance', tr('امور مالی', 'Finance')] as [string, string]] : []),
         ],
       })
     }
     return (
-      <section className="flex w-full max-w-3xl flex-col gap-4 text-right">
+      <section className="flex w-full max-w-3xl flex-col gap-4 text-start">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p>
-            وارد شدید: <bdi dir="ltr">{me.phone}</bdi>
+            {tr('وارد شدید:', 'Signed in:')} <bdi dir="ltr">{me.phone}</bdi>
           </p>
           <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
-            خروج
+            {tr('خروج', 'Sign out')}
           </button>
         </div>
         {error && <p role="alert" className="text-brand-red">{error}</p>}
@@ -113,14 +114,14 @@ export function AuthPanel() {
   }
 
   return (
-    <form onSubmit={submit} className="flex w-full max-w-xs flex-col gap-3 text-right">
+    <form onSubmit={submit} className="flex w-full max-w-xs flex-col gap-3 text-start">
       <label>
-        شماره تلفن
+        {tr('شماره تلفن', 'Phone number')}
         <input className={INPUT} dir="ltr" type="tel" autoComplete="tel" required
           value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
       <label>
-        رمز عبور
+        {tr('رمز عبور', 'Password')}
         <input className={INPUT} dir="ltr" type="password" required
           minLength={mode === 'register' ? 8 : undefined}
           autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
@@ -128,11 +129,11 @@ export function AuthPanel() {
       </label>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       <button type="submit" className={BUTTON} disabled={busy}>
-        {mode === 'login' ? 'ورود' : 'ثبت‌نام'}
+        {mode === 'login' ? tr('ورود', 'Sign in') : tr('ثبت‌نام', 'Register')}
       </button>
       <button type="button" className="text-sm underline"
         onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>
-        {mode === 'login' ? 'حساب ندارم، ثبت‌نام' : 'حساب دارم، ورود'}
+        {mode === 'login' ? tr('حساب ندارم، ثبت‌نام', 'No account? Register') : tr('حساب دارم، ورود', 'Have an account? Sign in')}
       </button>
     </form>
   )

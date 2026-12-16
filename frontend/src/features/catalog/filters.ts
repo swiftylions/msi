@@ -1,8 +1,10 @@
+import { tr } from '../../shared/i18n'
+
 export const DURATION_LABEL = {
-  UNDER_1H: 'کمتر از ۱ ساعت',
-  FROM_1H_TO_3H: '۱ تا ۳ ساعت',
-  FROM_3H_TO_10H: '۳ تا ۱۰ ساعت',
-  OVER_10H: 'بیش از ۱۰ ساعت',
+  get UNDER_1H() { return tr('کمتر از ۱ ساعت', 'Under 1 hour') },
+  get FROM_1H_TO_3H() { return tr('۱ تا ۳ ساعت', '1 to 3 hours') },
+  get FROM_3H_TO_10H() { return tr('۳ تا ۱۰ ساعت', '3 to 10 hours') },
+  get OVER_10H() { return tr('بیش از ۱۰ ساعت', 'Over 10 hours') },
 }
 
 export type Category = { name: string; categories: string[] }

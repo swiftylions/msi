@@ -42,7 +42,7 @@ export function MyPlaylists() {
   const row = 'flex flex-wrap items-center gap-3 rounded-lg border border-brand-moss/20 p-3'
 
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-right">
+    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">پلی‌لیست‌های من</h2>
       <ul className="flex flex-col gap-2">
         {data.builtIn.map((p) => (
