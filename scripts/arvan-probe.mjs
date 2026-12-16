@@ -24,7 +24,7 @@ const headers = { Authorization: `Apikey ${KEY.replace(/^apikey\s+/i, '')}`, Acc
 
 const show = (label, status, body) => {
   const text = typeof body === 'string' ? body : JSON.stringify(body, null, 2)
-  console.log(`\n### ${label}\nHTTP ${status}\n${text.replaceAll(KEY, '[KEY]').slice(0, 3500)}`)
+  console.log(`\n### ${label}\nHTTP ${status}\n${text.replaceAll(KEY, '[KEY]').replace(/"secure_link_key": "[^"]*"/g, '"secure_link_key": "[hidden]"').slice(0, 3500)}`)
 }
 
 async function call(label, method, path, body, extra = {}) {
@@ -97,19 +97,49 @@ for (let i = 0; i < 60; i++) {
 }
 show('5. final video object', 200, video)
 
-// 6. Links: plain, then signed.
-const plain = video?.hls_playlist
-const expire = Math.floor(Date.now() / 1000) + 600
-const signed = await call('6a. video with secure_ip + secure_expire_time', 'GET',
-  `/videos/${videoId}?secure_ip=203.0.113.7&secure_expire_time=${expire}`)
-const signedHls = signed.data?.hls_playlist
-const status = async (label, url) => {
+// 6. Is access really closed? Every link the API returns is already signed, so test the ways around it.
+const hit = async (label, url, method = 'GET') => {
   if (!url) return console.log(`\n### ${label}: no URL`)
-  const r = await fetch(url)
-  console.log(`\n### ${label}\nHTTP ${r.status}  ${url.replaceAll(secureKey, '[SECURE_KEY]')}`)
+  const r = await fetch(url, { method })
+  const shown = url.replaceAll(secureKey, '[SECURE_KEY]').replace(/(\/[0-9a-f]{32}\/\d{10}\/)/, '/[token]/[expiry]/')
+  console.log(`\n### ${label}\nHTTP ${r.status}  ${shown.slice(0, 160)}`)
+  return r
 }
-await status('6b. unsigned HLS (expect refusal)', plain)
-await status('6c. signed HLS for the wrong IP (expect refusal from this computer)', signedHls)
+const playlist = video?.hls_playlist
+const expiryOf = (url) => Number(url?.match(/\/[0-9a-f]{32}\/(\d{10})\//)?.[1])
+console.log(`\n6. default link expires in ${expiryOf(playlist) - Math.floor(Date.now() / 1000)} seconds`)
+
+await hit('6a. default signed master playlist (expect 200)', playlist)
+const master = await (await fetch(playlist)).text()
+const variantLine = master.split('\n').find((l) => l && !l.startsWith('#'))
+if (variantLine) {
+  const variantUrl = new URL(variantLine, playlist)
+  variantUrl.search = new URL(playlist).search
+  const variant = await hit('6b. a variant playlist, reached with the same link (does one link cover segments?)', variantUrl.href)
+  const segLine = (await variant.text()).split('\n').find((l) => l && !l.startsWith('#'))
+  if (segLine) await hit('6c. a media segment', new URL(segLine, variantUrl).href)
+}
+await hit('6d. token tampered (expect 403)', playlist.replace(/\/[0-9a-f]{32}\//, `/${'0'.repeat(32)}/`))
+await hit('6e. token removed (expect 403/404)', playlist.replace(/\/[0-9a-f]{32}\/\d{10}\//, '/'))
+await hit('6f. the ORIGINAL file link video_url (expect refusal; 200 means anyone can download the source)', video?.video_url, 'HEAD')
+
+const withTime = async (query) => (await call(`GET video ${query}`, 'GET', `/videos/${videoId}?${query}`)).data
+
+// Short expiry: wait it out.
+const soon = await withTime(`secure_expire_time=${Math.floor(Date.now() / 1000) + 15}`)
+console.log('\n6g. waiting 25 s for a 15 s link to run out...')
+await sleep(25_000)
+await hit('6g. expired link (expect 403)', soon?.hls_playlist)
+
+// IP binding: turn it on, ask for a link for a stranger's IP, then for this computer's own IP.
+await call('6h. channel: secure_link_with_ip on', 'PATCH', `/channels/${channelId}`, {
+  title: channel.data.title, secure_link_enabled: true, secure_link_key: secureKey, secure_link_with_ip: true,
+})
+const myIp = (await (await fetch('https://api.ipify.org')).text()).trim()
+const wrong = await withTime(`secure_ip=203.0.113.7&secure_expire_time=${Math.floor(Date.now() / 1000) + 600}`)
+await hit('6i. link bound to another IP (expect 403 from here)', wrong?.hls_playlist)
+const mine = await withTime(`secure_ip=${myIp}&secure_expire_time=${Math.floor(Date.now() / 1000) + 600}`)
+await hit(`6j. link bound to this computer's IP ${myIp.replace(/\.\d+$/, '.x')} (expect 200)`, mine?.hls_playlist)
 
 if (cleanup) {
   await call('7. delete video', 'DELETE', `/videos/${videoId}`)

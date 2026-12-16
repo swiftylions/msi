@@ -1,5 +1,23 @@
 # Arvan VOD API: what is verified (2026-12-16)
 
+## VERIFIED BY REAL CALLS (owner's free plan, 2026-12-16, `scripts/arvan-probe.mjs`)
+- The free plan allows the VOD API: list/create/delete channels, TUS upload, create/delete videos, all worked with a machine-user key.
+- JSON is wrapped: `{"data": {...}, "message": "..."}`; lists add `links` and `meta` (15 per page).
+- Channel fields (snake_case): `id`, `title`, `description`, `secure_link_enabled`, `secure_link_key`, `secure_link_with_ip`, `videos_count`, `audios_count`. Creating a channel with `secure_link_enabled: true` + our own random `secure_link_key` works. The key is echoed back in responses: treat the channel object as secret, never send it to the browser.
+- TUS: `POST /channels/{c}/files` answers 201 with an absolute `Location` (`.../channels/{c}/files/{file_id}`); `file_id` is the last path segment and may contain `+`, `~`, `-`. `PATCH` with `Upload-Offset: 0`, `Content-Type: application/offset+octet-stream` answers 204 with the new `Upload-Offset`.
+- `POST /channels/{c}/videos` `{title, description, convert_mode: "auto", file_id}` answers 201 at once, status `queue_download`.
+- Status sequence: `queue_download` → `queue_convert` → `configurating` → `complete`. `available` is 0/1 (null before). `play_ready` turns 1 **before** `complete` (about 13 s in; `play_ready_at`), so playing can start earlier. A 5 s video took about 30 s end to end.
+- Auto convert made 240p and 360p from a 360p source (it does not upscale). `converted_info` lists what exists.
+- Playback fields (all present once ready): `hls_playlist`, `dash_playlist`, `mp4_videos[]`, `player_url`, `config_url`, `thumbnail_url`, `tooltip_url`, `video_url` (the origin file), `file_info.general.duration` (seconds; useful for lesson length).
+- **Every URL a video GET returns is already signed**: `https://<account>.arvanvod.ir/<id>/<token32>/<expiry unix>/<video>/...?secure=true`. Without parameters the expiry was **24 h** after the call. With `?secure_expire_time=<unix>` the expiry is exactly that. So the backend must always pass a short `secure_expire_time`; never store or return the default link.
+- The account has a playback subdomain (`swiftylions.arvanvod.ir`).
+
+STILL OPEN (the second probe run answers them): do tampered/missing tokens get refused; does one link cover the variant playlists and segments; do expired links stop; does `secure_link_with_ip` refuse another IP; **is `video_url` (the origin mp4) open to anyone**.
+
+---
+
+Older notes below (sources: docs and SDKs; superseded where the section above says otherwise).
+
 Sources: Arvan docs (docs.arvancloud.ir/en/vod/...), the Arvan OpenAPI spec as shown by third-party Go/PHP/Python SDKs.
 **Not yet verified against the official API reference. Check each item there before building.** Items marked ❓ are unknown.
 
