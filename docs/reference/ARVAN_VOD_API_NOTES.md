@@ -12,7 +12,15 @@
 - **Every URL a video GET returns is already signed**: `https://<account>.arvanvod.ir/<id>/<token32>/<expiry unix>/<video>/...?secure=true`. Without parameters the expiry was **24 h** after the call. With `?secure_expire_time=<unix>` the expiry is exactly that. So the backend must always pass a short `secure_expire_time`; never store or return the default link.
 - The account has a playback subdomain (`swiftylions.arvanvod.ir`).
 
-STILL OPEN (the second probe run answers them): do tampered/missing tokens get refused; does one link cover the variant playlists and segments; do expired links stop; does `secure_link_with_ip` refuse another IP; **is `video_url` (the origin mp4) open to anyone**.
+SECURITY, VERIFIED (second run, same day):
+- Refused requests do **not** use 403. Arvan answers with its own codes: **483** expired link, **484** wrong token or wrong IP, **485** no token. Treat any non-2xx as "refused".
+- A tampered token (484) and a link with the token removed (485) are refused.
+- The **original file link `video_url` is refused (485)** without a signature, so the source mp4 is not public.
+- One signed link covers everything of that video under it: master playlist, variant playlists and every segment (all 200 with the same token and expiry). **But the expiry is checked on every request**: a link that expires during playback breaks the next segment (a 15 s link was refused after 25 s). So the link must outlive the whole viewing, or the player must fetch a fresh link before it ends.
+- `secure_link_with_ip: true` works: a link made for another IP is refused (484); a link made for the caller's own IP plays (200). Changing the flag later is `PATCH /channels/{id}` (needs `title` too), and it applies to already existing videos.
+- Channels created before the flag (e.g. the owner's old channel "موزیک لرن") have `secure_link_enabled: 0`: their links are not protected. New channels must be created with the secure link on.
+
+DECISIONS NEEDED FROM THE OWNER (not invented here): link lifetime, and whether to bind links to the viewer's IP. IP binding risks: mobile/CGNAT IP changes mid-video, IPv4 vs IPv6 differences between our backend's view and Arvan's view, proxies in front of our backend.
 
 ---
 
