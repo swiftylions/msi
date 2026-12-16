@@ -80,6 +80,8 @@ callback فقط نشانه است و چیزی را ثابت نمی‌کند. ت�
 ### فایل‌ها
 `FileStorage` → `LocalFileStorage`، زیر `msi.storage.dir` (پیش‌فرض `backend/storage`، با دیتابیس backup شود). کلید فایل از ID ساخته می‌شود. ویدیو فقط MP4 (محتوا بررسی و مدت از خود فایل خوانده می‌شود، `Mp4`)، تا ۲GB. کاور دقیقاً ۱۶:۹، حداقل ۱۲۸۰×۷۲۰، تا ۳MB، JPEG/PNG و ذخیره به JPEG. جایگزینی آروان یعنی پیاده‌سازی تازه‌ی `FileStorage` و تغییر مسیر پخش.
 
+**ویدیو روی آروان:** `VideoFiles` کلید `arvan:<videoId>` را به `VideoHost` (`ArvanVideoHost`) می‌دهد و بقیه را به `FileStorage`. `ArvanApi` دو پیاده‌سازی دارد: `HttpArvanApi` و `FakeArvanApi`. تنظیمات `msi.video.*` و `msi.arvan.*`. جدول‌ها: `education.video_channel` و `education.video_setting` (V23).
+
 ## API
 | مسیر | کار |
 |---|---|

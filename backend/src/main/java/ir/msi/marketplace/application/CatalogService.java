@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import ir.msi.education.application.Playback;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -98,7 +99,7 @@ public class CatalogService {
                 listing.getReviewedAt(), found.priceRial());
     }
 
-    public Resource preview(UUID courseId, UUID lessonId) {
+    public Playback preview(UUID courseId, UUID lessonId) {
         published(courseId);
         visible(courseId).orElseThrow(CatalogService::notFound);
         return lessons.preview(courseId, lessonId);

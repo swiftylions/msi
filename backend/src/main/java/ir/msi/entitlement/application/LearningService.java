@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import ir.msi.education.application.Playback;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -77,7 +78,7 @@ public class LearningService {
         return view(viewer.id(), accessible(viewer, courseId));
     }
 
-    public Resource video(Viewer viewer, UUID courseId, UUID lessonId) {
+    public Playback video(Viewer viewer, UUID courseId, UUID lessonId) {
         accessible(viewer, courseId);
         return lessons.content(courseId, lessonId);
     }

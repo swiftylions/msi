@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -119,8 +118,6 @@ class LessonController {
     ResponseEntity<Resource> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID lessonId) {
         boolean reviewer = me.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_OWNER"));
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType("video/mp4"))
-                .body(lessons.video(me.accountId(), reviewer, lessonId));
+        return lessons.video(me.accountId(), reviewer, lessonId).response();
     }
 }

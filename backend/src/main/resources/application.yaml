@@ -36,6 +36,15 @@ msi:
   payout:
     # Encrypts sellers' bank numbers. Empty: withdrawals are off. Keep it safe; changing it loses the saved numbers.
     data-key: ${MSI_BANK_DATA_KEY:}
+  video:
+    # local: files on our own disk. arvan: ArvanCloud (needs ARVAN_API_KEY). arvan-mock: a pretend host for tests.
+    storage: ${MSI_VIDEO_STORAGE:local}
+    # A video link stops working after this long, so it must outlast a whole viewing.
+    link-lifetime: ${MSI_VIDEO_LINK_LIFETIME:2h}
+  arvan:
+    base-url: ${ARVAN_BASE_URL:https://napi.arvancloud.ir/vod/2.0}
+    # Never sent to the browser.
+    api-key: ${ARVAN_API_KEY:}
   topup:
     # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
     max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}
@@ -43,6 +52,8 @@ msi:
     order-expiry: ${MSI_ORDER_EXPIRY:30m}
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
+  # Set to "native" when a proxy (nginx) sits in front, or the IP lock sees the proxy's address, not the viewer's.
+  forward-headers-strategy: ${MSI_FORWARD_HEADERS:none}
   servlet:
     session:
       timeout: 7d

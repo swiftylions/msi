@@ -51,9 +51,7 @@ class LearnController {
     @GetMapping("/{courseId}/lessons/{lessonId}/video")
     ResponseEntity<Resource> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID lessonId) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType("video/mp4"))
-                .body(learning.video(viewer(me), courseId, lessonId));
+        return learning.video(viewer(me), courseId, lessonId).response();
     }
 
     @PutMapping("/{courseId}/lessons/{lessonId}/progress")

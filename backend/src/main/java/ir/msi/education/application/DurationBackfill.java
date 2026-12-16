@@ -25,6 +25,9 @@ class DurationBackfill implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         for (var lesson : lessons.findByDurationSecondsIsNullAndVideoKeyIsNotNull()) {
+            if (VideoFiles.hosted(lesson.getVideoKey())) {
+                continue; // measured from the file when it was uploaded; the host has no file on our disk
+            }
             try {
                 Integer seconds = Mp4.durationSeconds(storage.load(lesson.getVideoKey()).getFile().toPath());
                 if (seconds != null) {

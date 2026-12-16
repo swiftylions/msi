@@ -1,0 +1,123 @@
+package ir.msi.education;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ir.msi.TestBrowser;
+import ir.msi.education.infrastructure.arvan.FakeArvanApi;
+import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** Videos on the (pretend) ArvanCloud: the same access rules, a short-lived link instead of the bytes. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {"msi.video.storage=arvan-mock", "msi.video.link-lifetime=90m",
+                "msi.storage.dir=target/test-storage-arvan"})
+class ArvanStorageTest {
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private FakeArvanApi arvan;
+
+    @Test
+    void uploadsGoToTheTeachersChannelAndWatchingGivesAShortLivedLink() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        TestBrowser stranger = signedIn(null);
+        String course = create(teacher);
+        teacher.addCover(course);
+        String lesson = teacher.addLesson(course);
+        String video = "/api/lessons/" + lesson + "/video";
+
+        String key = jdbc.queryForObject("SELECT video_key FROM education.lesson WHERE id = ?::uuid",
+                String.class, lesson);
+        assertThat(key).startsWith("arvan:");
+        assertThat(arvan.videos).containsKey(key.substring("arvan:".length()));
+        // A second video from the same teacher goes to the same channel.
+        int channelsBefore = arvan.channels.size();
+        teacher.addLesson(course);
+        assertThat(arvan.channels).hasSize(channelsBefore);
+
+        var link = teacher.download(video, null);
+        assertThat(link.statusCode()).isEqualTo(302);
+        // The best of the three renditions, and never cached.
+        assertThat(link.headers().firstValue("Location").orElse("")).startsWith("https://fake.arvanvod.invalid/")
+                .contains("h_720");
+        assertThat(link.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        long minutes = java.time.Duration.between(java.time.Instant.now(), arvan.lastExpiry).toMinutes();
+        assertThat(minutes).isBetween(88L, 90L);
+
+        // The access rules are the same as for files on our own disk.
+        assertThat(stranger.download(video, null).statusCode()).isEqualTo(404);
+        assertThat(admin.download(video, null).statusCode()).isEqualTo(404);
+        assertThat(new TestBrowser(port).download(video, null).statusCode()).isEqualTo(401);
+
+        String upload = "/api/courses/" + course + "/lessons/" + lesson;
+        assertThat(teacher.delete(upload).statusCode()).isEqualTo(204);
+        assertThat(arvan.videos).doesNotContainKey(key.substring("arvan:".length()));
+    }
+
+    @Test
+    void onlyTheOwnerCanSwitchTheIpLockAndItReachesEveryChannelAndLink() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        TestBrowser owner = signedIn("OWNER");
+        String course = create(teacher);
+        teacher.addCover(course);
+        String lesson = teacher.addLesson(course);
+        String video = "/api/lessons/" + lesson + "/video";
+
+        var start = owner.get("/api/admin/video-settings");
+        assertThat(start.statusCode()).isEqualTo(200);
+        assertThat(start.body()).contains("\"storage\":\"arvan-mock\"", "\"ipLock\":false", "\"linkMinutes\":90");
+
+        assertThat(teacher.put("/api/admin/video-settings", "{\"ipLock\":true}").statusCode()).isEqualTo(403);
+        assertThat(admin.put("/api/admin/video-settings", "{\"ipLock\":true}").statusCode()).isEqualTo(403);
+        assertThat(owner.put("/api/admin/video-settings", "{}").statusCode()).isEqualTo(400);
+
+        try {
+            assertThat(owner.put("/api/admin/video-settings", "{\"ipLock\":true}").statusCode()).isEqualTo(204);
+            assertThat(owner.get("/api/admin/video-settings").body()).contains("\"ipLock\":true");
+            assertThat(arvan.channels.values()).isNotEmpty().allMatch(on -> on);
+            assertThat(teacher.download(video, null).statusCode()).isEqualTo(302);
+            assertThat(arvan.linkIps.getLast()).isNotBlank();
+
+            // A teacher who starts after the switch gets a locked channel from the start.
+            TestBrowser newcomer = signedIn(null);
+            newcomer.addLesson(create(newcomer));
+            assertThat(arvan.channels.values()).allMatch(on -> on);
+        } finally {
+            assertThat(owner.put("/api/admin/video-settings", "{\"ipLock\":false}").statusCode()).isEqualTo(204);
+        }
+        assertThat(arvan.channels.values()).allMatch(on -> !on);
+        assertThat(teacher.download(video, null).statusCode()).isEqualTo(302);
+        assertThat(arvan.linkIps.getLast()).isNull();
+    }
+
+    private static String create(TestBrowser browser) throws Exception {
+        var response = browser.post("/api/courses", "{\"title\":\"Hosted\",\"topics\":[\"مسترینگ\"],"
+                + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"tier\":\"GOLD\",\"description\":\"text\"}");
+        assertThat(response.statusCode()).isEqualTo(201);
+        return response.body().split("\"")[3];
+    }
+
+    private TestBrowser signedIn(String staffRole) throws Exception {
+        TestBrowser browser = new TestBrowser(port);
+        int digits = ThreadLocalRandom.current().nextInt(10_000_000);
+        String credentials = "{\"phone\":\"0938%07d\",\"password\":\"a-good-password\"}".formatted(digits);
+        assertThat(browser.post("/api/auth/register", credentials).statusCode()).isEqualTo(201);
+        if (staffRole != null) {
+            jdbc.update("UPDATE identity.user_account SET staff_role = ? WHERE phone = ?",
+                    staffRole, "+98938%07d".formatted(digits));
+        }
+        assertThat(browser.post("/api/auth/login", credentials).statusCode()).isEqualTo(204);
+        return browser;
+    }
+}

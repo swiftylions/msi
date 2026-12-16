@@ -27,6 +27,7 @@ const MockBank = lazy(() => import('./features/checkout/MockBank').then((m) => (
 const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })))
 const FinanceDesk = lazy(() => import('./features/wallet/FinanceDesk').then((m) => ({ default: m.FinanceDesk })))
+const VideoSettings = lazy(() => import('./features/admin/VideoSettings').then((m) => ({ default: m.VideoSettings })))
 const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) => ({ default: m.Suspensions })))
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
 
@@ -73,6 +74,7 @@ export function App() {
             <Route path="/checkout/orders/:id" element={<OrderPage />} />
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />
+            <Route path="/admin/video" element={<VideoSettings />} />
             <Route path="/:username" element={<PublicProfile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

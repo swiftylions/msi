@@ -48,17 +48,19 @@ public class CourseLifecycleService {
     private final ChapterRepository chapters;
     private final CourseEventRepository events;
     private final FileStorage storage;
+    private final VideoFiles videos;
     private final CourseListingLifecyclePort listings;
     private final TransactionTemplate transaction;
 
     CourseLifecycleService(CourseRepository courses, LessonRepository lessons, ChapterRepository chapters,
-            CourseEventRepository events, FileStorage storage, CourseListingLifecyclePort listings,
+            CourseEventRepository events, FileStorage storage, VideoFiles videos, CourseListingLifecyclePort listings,
             TransactionTemplate transaction) {
         this.courses = courses;
         this.lessons = lessons;
         this.chapters = chapters;
         this.events = events;
         this.storage = storage;
+        this.videos = videos;
         this.listings = listings;
         this.transaction = transaction;
     }
@@ -245,7 +247,7 @@ public class CourseLifecycleService {
         if (assets.coverKey() != null) {
             storage.delete(assets.coverKey());
         }
-        assets.videoKeys().forEach(storage::delete);
+        assets.videoKeys().forEach(videos::delete);
     }
 
     private void record(UUID courseId, UUID actorId, CourseAction action, String note) {

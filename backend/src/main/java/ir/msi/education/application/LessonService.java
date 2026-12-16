@@ -22,7 +22,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -49,16 +48,18 @@ public class LessonService {
     private final ChapterRepository chapters;
     private final LessonRepository lessons;
     private final FileStorage storage;
+    private final VideoFiles videos;
     private final TransactionTemplate transaction;
     private final long maxVideoBytes;
 
     LessonService(CourseRepository courses, ChapterRepository chapters, LessonRepository lessons,
-            FileStorage storage, TransactionTemplate transaction,
+            FileStorage storage, VideoFiles videos, TransactionTemplate transaction,
             @Value("${msi.storage.max-video-size}") DataSize maxVideoSize) {
         this.courses = courses;
         this.chapters = chapters;
         this.lessons = lessons;
         this.storage = storage;
+        this.videos = videos;
         this.transaction = transaction;
         this.maxVideoBytes = maxVideoSize.toBytes();
     }
@@ -183,7 +184,7 @@ public class LessonService {
             return lesson.getVideoKey();
         });
         if (oldKey != null) {
-            storage.delete(oldKey);
+            videos.delete(oldKey);
         }
     }
 
@@ -197,24 +198,27 @@ public class LessonService {
             lesson(courseId, lessonId);
         });
         Path received = storage.receive(body, maxVideoBytes);
-        String key = "users/%s/courses/%s/videos/%s.mp4".formatted(ownerId, courseId, UUID.randomUUID());
+        String key = null;
         try {
             requireMp4(received);
             long size = Files.size(received);
             Integer seconds = Mp4.durationSeconds(received);
-            storage.store(received, key);
+            key = videos.store(ownerId, courseId, received, size, displayName(fileName));
+            String saved = key;
             String oldKey = transaction.execute(status -> {
                 changeable(ownerId, courseId);
                 Lesson lesson = lesson(courseId, lessonId);
                 String previous = lesson.getVideoKey();
-                lesson.attachVideo(key, displayName(fileName), size, seconds);
+                lesson.attachVideo(saved, displayName(fileName), size, seconds);
                 return previous;
             });
             if (oldKey != null) {
-                storage.delete(oldKey);
+                videos.delete(oldKey);
             }
         } catch (IOException | RuntimeException e) {
-            storage.delete(key);
+            if (key != null) {
+                videos.delete(key);
+            }
             throw e;
         } finally {
             storage.discard(received);
@@ -222,33 +226,33 @@ public class LessonService {
     }
 
     /** The owner may always watch; a reviewer only what has been submitted. */
-    public Resource video(UUID accountId, boolean reviewer, UUID lessonId) {
+    public Playback video(UUID accountId, boolean reviewer, UUID lessonId) {
         Lesson lesson = lessons.findById(lessonId).orElseThrow(LessonService::notFound);
         Course course = courses.findByIdAndDeletedAtIsNull(lesson.getCourseId()).orElseThrow(LessonService::notFound);
         boolean allowed = course.getOwnerAccountId().equals(accountId) || (reviewer && !course.isEditable());
         if (!allowed || lesson.getVideoKey() == null) {
             throw notFound();
         }
-        return storage.load(lesson.getVideoKey());
+        return videos.open(lesson.getVideoKey());
     }
 
     /** A preview lesson's video. The course must still exist and the caller checks publication. */
-    public Resource preview(UUID courseId, UUID lessonId) {
+    public Playback preview(UUID courseId, UUID lessonId) {
         courses.findByIdAndDeletedAtIsNull(courseId).orElseThrow(LessonService::notFound);
         Lesson lesson = lesson(courseId, lessonId);
         if (!lesson.isPreview() || lesson.getVideoKey() == null) {
             throw notFound();
         }
-        return storage.load(lesson.getVideoKey());
+        return videos.open(lesson.getVideoKey());
     }
 
     /** Any lesson's video. The caller has checked that the viewer is entitled to the course. */
-    public Resource content(UUID courseId, UUID lessonId) {
+    public Playback content(UUID courseId, UUID lessonId) {
         Lesson lesson = lesson(courseId, lessonId);
         if (lesson.getVideoKey() == null) {
             throw notFound();
         }
-        return storage.load(lesson.getVideoKey());
+        return videos.open(lesson.getVideoKey());
     }
 
     private void changeable(UUID ownerId, UUID courseId) {
