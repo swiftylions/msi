@@ -136,7 +136,7 @@ export function FinanceDesk() {
           defaultValue={limits.data.maxRial ? limits.data.maxRial / 10 : ''} />
         <button type="submit" className={BUTTON} disabled={busy}>ثبت محدوده</button>
       </form>
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }

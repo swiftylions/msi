@@ -62,7 +62,7 @@ export function Accounting() {
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         <button type="submit" className={BUTTON} disabled={busy}>ثبت</button>
       </form>
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }

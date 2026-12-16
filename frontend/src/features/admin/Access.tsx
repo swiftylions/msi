@@ -81,7 +81,7 @@ export function Access() {
           </li>
         ))}
       </ul>
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }

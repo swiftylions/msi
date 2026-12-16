@@ -85,7 +85,7 @@ export function Courses() {
           </table>
         </div>
       )}
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
       {selected && (
         <SuspendCourseDialog courseTitle={selected.details.title} busy={busy}
           onCancel={() => setSelected(undefined)} onConfirm={suspend} />

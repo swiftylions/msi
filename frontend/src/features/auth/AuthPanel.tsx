@@ -79,11 +79,7 @@ export function AuthPanel() {
     if (staff) {
       groups.push({
         title: tr('مدیریت', 'Administration'),
-        links: [
-          ['/admin/reviews', tr('بررسی دوره‌ها', 'Course reviews')], ['/admin/courses', tr('مدیریت دوره‌ها', 'Manage courses')], ['/admin/access', tr('دسترسی دوره‌ها', 'Course access')],
-          ['/admin/suspensions', tr('دوره‌های توقیف‌شده', 'Suspended courses')], ['/admin/users', tr('مدیریت کاربران', 'Manage users')],
-          ['/admin/accounting', tr('حسابداری', 'Accounting')], ...(me.role === 'OWNER' ? [['/admin/finance', tr('امور مالی', 'Finance')] as [string, string], ['/admin/video', tr('تنظیمات ویدیو', 'Video settings')] as [string, string]] : []),
-        ],
+        links: [['/admin', tr('پنل مدیریت', 'Admin panel')]],
       })
     }
     return (
