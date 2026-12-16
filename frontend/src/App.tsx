@@ -6,6 +6,7 @@ import { PublicProfile } from './features/profile/PublicProfile'
 import { tr, useLang } from './shared/i18n'
 import { PageErrors, ScrollToTop } from './shared/RouteEffects'
 import { LangToggle, ThemeToggle } from './shared/theme'
+import { ModeBanner } from './shared/ModeBanner'
 import { ToastHost } from './shared/ToastHost'
 
 // Visitors do not download the signed-in pages.
@@ -39,6 +40,7 @@ export function App() {
       <ScrollToTop />
       <ToastHost />
       <a href="#content" className="sr-only focus:not-sr-only">{tr('پرش به محتوا', 'Skip to content')}</a>
+      <ModeBanner />
       <header className="flex flex-wrap items-center justify-between gap-2 p-4">
         <h1 className="text-2xl font-bold text-brand-moss">
           <Link to="/">{tr('مدرسه موسیقی ایران', 'Iran Music School')}</Link>

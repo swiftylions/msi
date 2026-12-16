@@ -37,8 +37,9 @@ msi:
     # Encrypts sellers' bank numbers. Empty: withdrawals are off. Keep it safe; changing it loses the saved numbers.
     data-key: ${MSI_BANK_DATA_KEY:}
   video:
-    # local: files on our own disk. arvan: ArvanCloud (needs ARVAN_API_KEY). arvan-mock: a pretend host for tests.
-    storage: ${MSI_VIDEO_STORAGE:local}
+    # arvan: ArvanCloud (needs ARVAN_API_KEY; without it uploads are refused, never kept on our disk).
+    # local: our own disk, for development only. arvan-mock: a pretend host for tests.
+    storage: ${MSI_VIDEO_STORAGE:arvan}
     # A video link stops working after this long, so it must outlast a whole viewing.
     link-lifetime: ${MSI_VIDEO_LINK_LIFETIME:2h}
   arvan:

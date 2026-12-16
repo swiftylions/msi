@@ -38,10 +38,12 @@ class ArvanVideoHost implements VideoHost {
     private final VideoTables tables;
     private final ProfileService profiles;
     private final Duration linkLifetime;
+    private final String mode;
     private final Object[] locks = new Object[32];
 
     ArvanVideoHost(ObjectProvider<ArvanApi> api, VideoTables tables, ProfileService profiles,
-            @Value("${msi.video.link-lifetime}") Duration linkLifetime) {
+            @Value("${msi.video.link-lifetime}") Duration linkLifetime, @Value("${msi.video.storage}") String mode) {
+        this.mode = mode;
         this.api = api;
         this.tables = tables;
         this.profiles = profiles;
@@ -53,7 +55,7 @@ class ArvanVideoHost implements VideoHost {
 
     @Override
     public boolean enabled() {
-        return api.getIfAvailable() != null;
+        return !"local".equals(mode);
     }
 
     @Override
@@ -157,7 +159,7 @@ class ArvanVideoHost implements VideoHost {
     private ArvanApi arvan() {
         ArvanApi arvan = api.getIfAvailable();
         if (arvan == null) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "video host is switched off");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "video host is not configured (ARVAN_API_KEY missing)");
         }
         return arvan;
     }

@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -26,7 +26,7 @@ import org.springframework.web.client.RestClientException;
 
 /** The real ArvanCloud video API. Every call here was tried against the live API (see the notes file). */
 @Component
-@ConditionalOnProperty(name = "msi.video.storage", havingValue = "arvan")
+@ConditionalOnExpression("'${msi.video.storage}' == 'arvan' and !'${msi.arvan.api-key:}'.isBlank()")
 public class HttpArvanApi implements ArvanApi {
 
     private final RestClient json;
