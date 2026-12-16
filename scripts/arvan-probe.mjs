@@ -2,7 +2,7 @@
 // Asks the real Arvan VOD API the questions our notes still have open (docs/reference/ARVAN_VOD_API_NOTES.md).
 // Run on your own computer; the key never leaves it and is never printed.
 //
-//   export ARVAN_API_KEY="<machine-user key, the part after 'Apikey'>"
+//   Put ARVAN_API_KEY=<key> in the .env file at the repo root (copy .env.example), then:
 //   node scripts/arvan-probe.mjs path/to/small.mp4 [--cleanup]
 //
 // Make a 5 second test file:
@@ -13,10 +13,12 @@ import { basename } from 'node:path'
 import { randomBytes } from 'node:crypto'
 
 const BASE = 'https://napi.arvancloud.ir/vod/2.0'
+// Reads ../.env (repo root) if the key is not already in the environment.
+try { process.loadEnvFile(new URL('../.env', import.meta.url)) } catch { /* no .env file: fine */ }
 const KEY = process.env.ARVAN_API_KEY
 const [file, ...flags] = process.argv.slice(2)
 if (!KEY || !file) {
-  console.error('Usage: ARVAN_API_KEY=... node scripts/arvan-probe.mjs file.mp4 [--cleanup]')
+  console.error('Usage: node scripts/arvan-probe.mjs file.mp4 [--cleanup]   (ARVAN_API_KEY in .env or the environment)')
   process.exit(1)
 }
 const cleanup = flags.includes('--cleanup')
