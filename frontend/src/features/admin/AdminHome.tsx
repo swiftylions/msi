@@ -69,7 +69,7 @@ export function AdminHome() {
               {g.entries.map((e) => (
                 <li key={e.to}>
                   <Link to={e.to} className="flex h-full flex-col gap-1 rounded-lg border border-brand-moss/20 p-3 hover:bg-brand-moss/5">
-                    <span className="font-bold underline">
+                    <span className="font-bold link">
                       {e.label}
                       {e.ownerOnly && <span className="ms-2 rounded bg-brand-moss/10 px-1.5 text-xs font-normal">{tr('فقط مالک', 'Owner only')}</span>}
                     </span>
@@ -80,7 +80,7 @@ export function AdminHome() {
             </ul>
           </div>
         ))}
-      <Link className="underline" to="/account">{tr('بازگشت به حساب', 'Back to account')}</Link>
+      <Link className="link" to="/account">{tr('بازگشت به حساب', 'Back to account')}</Link>
     </section>
   )
 }

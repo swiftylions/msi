@@ -6,7 +6,7 @@ export function LoadState({ status }: { status?: number }) {
   if (status === 401) {
     // After signing in, the person comes back to this page.
     const next = encodeURIComponent(window.location.pathname + window.location.search)
-    return <p role="alert">{tr('ابتدا وارد حساب شوید.', 'Please sign in first.')} <a className="underline" href={`/account?next=${next}`}>{tr('ورود', 'Sign in')}</a></p>
+    return <p role="alert">{tr('ابتدا وارد حساب شوید.', 'Please sign in first.')} <a className="link" href={`/account?next=${next}`}>{tr('ورود', 'Sign in')}</a></p>
   }
   const text =
     status === 403 ? tr('دسترسی ندارید.', 'You do not have access.')

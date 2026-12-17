@@ -21,7 +21,7 @@ export class PageErrors extends Component<{ children: ReactNode }, { failed: boo
 
   render() {
     return this.state.failed
-      ? <p role="alert">صفحه باز نشد. <a className="underline" href="">دوباره امتحان کنید</a></p>
+      ? <p role="alert">صفحه باز نشد. <a className="link" href="">دوباره امتحان کنید</a></p>
       : this.props.children
   }
 }

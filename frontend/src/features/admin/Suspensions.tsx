@@ -33,7 +33,7 @@ export function Suspensions() {
     <section className="w-full max-w-5xl space-y-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">دوره‌های توقیف‌شده</h2>
-        <Link className="underline" to="/admin/courses">بازگشت به مدیریت دوره‌ها</Link>
+        <Link className="link" to="/admin/courses">بازگشت به مدیریت دوره‌ها</Link>
       </div>
       <p className="text-sm opacity-75">توقیف مهلت ندارد و چیزی خودکار پاک نمی‌شود.</p>
       {data.length === 0 ? <p>دوره‌ی توقیف‌شده‌ای نیست.</p> : (
@@ -76,7 +76,7 @@ function Item({ item, siteOwner, done }: { item: Suspension; siteOwner: boolean;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-brand-moss/20 p-4 break-words">
       <h3 className="font-bold">{item.title}</h3>
-      <Link className="self-start underline" to={`/learn/${item.id}`}>تماشا</Link>
+      <Link className="self-start link" to={`/learn/${item.id}`}>تماشا</Link>
       <p className="text-sm opacity-75">صاحب دوره: <bdi dir="ltr">{item.ownerAccountId}</bdi></p>
       <p className="text-sm">تاریخ توقیف: {new Date(item.suspendedAt).toLocaleString('fa-IR')}</p>
       {item.internalReport && (

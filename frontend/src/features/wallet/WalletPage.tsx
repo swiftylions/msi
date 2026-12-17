@@ -69,7 +69,7 @@ export function WalletPage() {
           ))}
         </ul>
       </div>
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="link" to="/account">بازگشت به حساب</Link>
     </section>
   )
 }

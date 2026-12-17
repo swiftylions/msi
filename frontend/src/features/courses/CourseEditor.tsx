@@ -107,7 +107,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
     <div className="flex w-full max-w-2xl flex-col gap-4 text-start">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong>{course.archived && ' (بایگانی‌شده)'}</p>
       {course.chapters.some((c) => c.lessons.some((l) => l.videoName)) && (
-        <Link className="self-start underline" to={`/learn/${course.id}`}>تماشای دوره</Link>
+        <Link className="self-start link" to={`/learn/${course.id}`}>تماشای دوره</Link>
       )}
       {suspended && (
         <p role="alert" className="rounded-lg border border-brand-red/40 p-3">
@@ -191,7 +191,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
           {editable ? 'ذخیره و بعدی' : 'بعدی'}
         </button>
       </div>
-      <Link className="underline" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
+      <Link className="link" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
     </div>
   )
 }

@@ -51,7 +51,7 @@ export function MyCourses() {
     <section className="flex w-full max-w-md flex-col gap-4 text-start">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold">دوره‌های من</h2>
-        <Link className="underline" to="/account/courses/trash">سطل زباله‌ی من</Link>
+        <Link className="link" to="/account/courses/trash">سطل زباله‌ی من</Link>
       </div>
       {data.length === 0 && <p>هنوز دوره‌ای نساخته‌اید.</p>}
       <ul className="flex flex-col gap-2">
@@ -59,12 +59,12 @@ export function MyCourses() {
           const action = c.archived ? 'unarchive' : c.everPublished ? 'archive' : 'trash'
           return (
             <li key={c.id} className="rounded-lg border border-brand-moss/20 p-3">
-              <Link className="underline" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
+              <Link className="link" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
               <span className="mr-2 text-sm text-brand-violet">{STATUS_LABEL[c.status]}</span>
               {c.archived && <span className="mr-2 text-sm">· بایگانی‌شده</span>}
               {c.reviewNote && <span className="mr-2 text-sm">· پیام ادمین دارد</span>}
               {c.suspensionMessage === null ? (
-                <button type="button" className="mr-3 text-sm text-brand-red underline disabled:opacity-50"
+                <button type="button" className="mr-3 text-sm text-brand-red link disabled:opacity-50"
                   disabled={changingId === c.id} onClick={() => change(action, c)}>{ACTION_LABEL[action]}</button>
               ) : (
                 <p className="mt-2 rounded-lg bg-brand-sky/15 p-2 text-sm">
@@ -84,7 +84,7 @@ export function MyCourses() {
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         <button type="submit" className={BUTTON} disabled={busy}>شروع ساخت دوره</button>
       </form>
-      <Link className="underline" to="/">صفحه‌ی اصلی</Link>
+      <Link className="link" to="/">صفحه‌ی اصلی</Link>
     </section>
   )
 }

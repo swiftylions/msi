@@ -47,14 +47,14 @@ export function MyPlaylists() {
       <ul className="flex flex-col gap-2">
         {data.builtIn.map((p) => (
           <li key={p.kind} className={row}>
-            <Link className="flex-1 font-bold underline" to={BUILT_IN[p.kind].path}>{BUILT_IN[p.kind].title}</Link>
+            <Link className="flex-1 font-bold link" to={BUILT_IN[p.kind].path}>{BUILT_IN[p.kind].title}</Link>
             <PublicSwitch name={BUILT_IN[p.kind].title} visibility={p.visibility} busy={busy}
               onChange={(visibility) => run('PUT', `/api/my-playlists/visibility/${p.kind}`, { visibility })} />
           </li>
         ))}
         {data.custom.map((p) => (
           <li key={p.id} className={row}>
-            <Link className="flex-1 underline" to={`/account/playlists/${p.id}`}>{p.title}</Link>
+            <Link className="flex-1 link" to={`/account/playlists/${p.id}`}>{p.title}</Link>
             <span className="text-sm">{p.courses.toLocaleString('fa')} دوره</span>
             <PublicSwitch name={p.title} visibility={p.visibility} busy={busy}
               onChange={(visibility) => run('PUT', `/api/my-playlists/${p.id}`, { title: p.title, visibility })} />
@@ -73,7 +73,7 @@ export function MyPlaylists() {
         <button type="submit" className={BUTTON} disabled={busy}>ساختن</button>
       </form>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <Link className="underline" to="/account">بازگشت به حساب</Link>
+      <Link className="link" to="/account">بازگشت به حساب</Link>
     </section>
   )
 }

@@ -63,7 +63,7 @@ export function VideoSettings() {
         <p>{tr('این گزینه فقط وقتی ویدیوها روی آروان‌اند اثر دارد (MSI_VIDEO_STORAGE).', 'This only matters when videos are on Arvan (MSI_VIDEO_STORAGE).')}</p>
       )}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <Link className="underline" to="/admin">{tr('بازگشت به پنل مدیریت', 'Back to admin panel')}</Link>
+      <Link className="link" to="/admin">{tr('بازگشت به پنل مدیریت', 'Back to admin panel')}</Link>
     </section>
   )
 }

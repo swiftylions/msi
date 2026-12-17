@@ -93,7 +93,7 @@ function Player({ course }: { course: LearnCourse }) {
           </ol>
         </section>
       ))}
-      <Link className="underline" to="/account/courses/purchased">دوره‌های خریداری‌شده</Link>
+      <Link className="link" to="/account/courses/purchased">دوره‌های خریداری‌شده</Link>
     </article>
   )
 }

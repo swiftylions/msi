@@ -6,7 +6,7 @@ import { PublicProfile } from './features/profile/PublicProfile'
 import { tr, useLang } from './shared/i18n'
 import { PageErrors, ScrollToTop } from './shared/RouteEffects'
 import { LangToggle, ThemeToggle } from './shared/theme'
-import { ModeBanner } from './shared/ModeBanner'
+import { AppShell } from './shared/AppShell'
 import { ToastHost } from './shared/ToastHost'
 
 // Visitors do not download the signed-in pages.
@@ -39,20 +39,7 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <ToastHost />
-      <a href="#content" className="sr-only focus:not-sr-only">{tr('پرش به محتوا', 'Skip to content')}</a>
-      <ModeBanner />
-      <header className="flex flex-wrap items-center justify-between gap-2 p-4">
-        <h1 className="text-2xl font-bold text-brand-moss">
-          <Link to="/">{tr('مدرسه موسیقی ایران', 'Iran Music School')}</Link>
-        </h1>
-        <nav aria-label={tr('اصلی', 'Main')} className="flex items-center gap-4">
-          <Link className="underline" to="/">{tr('دوره‌ها', 'Courses')}</Link>
-          <Link className="underline" to="/account">{tr('حساب من', 'My account')}</Link>
-          <ThemeToggle />
-          <LangToggle lang={lang} onChange={setLang} />
-        </nav>
-      </header>
-      <main id="content" className="flex flex-col items-center gap-4 p-4">
+      <AppShell lang={lang} setLang={setLang}>
         <PageErrors><Suspense fallback={<p>…</p>}>
           <Routes>
             <Route path="/" element={<Catalog />} />
@@ -83,11 +70,11 @@ export function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense></PageErrors>
-      </main>
+      </AppShell>
     </BrowserRouter>
   )
 }
 
 function NotFound() {
-  return <p>{tr('چنین صفحه‌ای پیدا نشد.', 'Page not found.')} <Link className="underline" to="/">{tr('صفحه‌ی اصلی', 'Home')}</Link></p>
+  return <p>{tr('چنین صفحه‌ای پیدا نشد.', 'Page not found.')} <Link className="link" to="/">{tr('صفحه‌ی اصلی', 'Home')}</Link></p>
 }

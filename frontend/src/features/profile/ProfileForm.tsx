@@ -62,7 +62,7 @@ export function ProfileForm() {
 
   if (state === 'loading') return <p>…</p>
   if (state === 'failed') return <p role="alert">{GENERIC_ERROR}</p>
-  if (state === 'signedOut') return <Link className="underline" to="/account">برای ویرایش پروفایل وارد شوید</Link>
+  if (state === 'signedOut') return <Link className="link" to="/account">برای ویرایش پروفایل وارد شوید</Link>
 
   return (
     <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-3 text-start">
@@ -95,9 +95,9 @@ export function ProfileForm() {
         className="rounded-lg bg-brand-moss p-2 text-white disabled:opacity-50">
         ذخیره
       </button>
-      {savedUsername && <Link className="underline" to={`/${savedUsername}`}>دیدن صفحه‌ی عمومی</Link>}
-      <Link className="underline" to="/account/playlists">پلی‌لیست‌های من</Link>
-      <Link className="underline" to="/">صفحه‌ی اصلی</Link>
+      {savedUsername && <Link className="link" to={`/${savedUsername}`}>دیدن صفحه‌ی عمومی</Link>}
+      <Link className="link" to="/account/playlists">پلی‌لیست‌های من</Link>
+      <Link className="link" to="/">صفحه‌ی اصلی</Link>
     </form>
   )
 }

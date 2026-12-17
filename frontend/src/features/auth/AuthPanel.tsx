@@ -98,7 +98,7 @@ export function AuthPanel() {
             <nav key={group.title} aria-label={group.title} className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">
               <h2 className="font-bold">{group.title}</h2>
               {group.links.map(([to, label]) => (
-                <Link key={to} className="underline" to={to}>
+                <Link key={to} className="link" to={to}>
                   {label}
                 </Link>
               ))}
@@ -127,7 +127,7 @@ export function AuthPanel() {
       <button type="submit" className={BUTTON} disabled={busy}>
         {mode === 'login' ? tr('ورود', 'Sign in') : tr('ثبت‌نام', 'Register')}
       </button>
-      <button type="button" className="text-sm underline"
+      <button type="button" className="text-sm link"
         onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>
         {mode === 'login' ? tr('حساب ندارم، ثبت‌نام', 'No account? Register') : tr('حساب دارم، ورود', 'Have an account? Sign in')}
       </button>

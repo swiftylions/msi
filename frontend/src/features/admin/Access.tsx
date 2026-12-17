@@ -71,7 +71,7 @@ export function Access() {
             <span className="flex-1">{g.courseTitle}</span>
             <bdi dir="ltr">{g.phone}</bdi>
             {g.source === 'ADMIN_GRANT' && (
-              <button type="button" className="text-sm text-brand-red underline" disabled={busy}
+              <button type="button" className="text-sm text-brand-red link" disabled={busy}
                 onClick={() => {
                   if (window.confirm(`دسترسی ${g.phone} لغو شود؟`)) {
                     void run(() => send('DELETE', `/api/admin/access/${g.id}`), 'دسترسی لغو شد')
@@ -81,7 +81,7 @@ export function Access() {
           </li>
         ))}
       </ul>
-      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
+      <Link className="link" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }

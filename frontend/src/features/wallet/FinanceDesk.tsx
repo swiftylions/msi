@@ -92,7 +92,7 @@ export function FinanceDesk() {
             <button type="button" className={BUTTON} disabled={busy} onClick={() => decide(payout.id, 'paid')}>
               واریز شد
             </button>
-            <button type="button" className="underline" disabled={busy} onClick={() => decide(payout.id, 'reject')}>
+            <button type="button" className="link" disabled={busy} onClick={() => decide(payout.id, 'reject')}>
               رد
             </button>
           </span>
@@ -136,7 +136,7 @@ export function FinanceDesk() {
           defaultValue={limits.data.maxRial ? limits.data.maxRial / 10 : ''} />
         <button type="submit" className={BUTTON} disabled={busy}>ثبت محدوده</button>
       </form>
-      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
+      <Link className="link" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }
@@ -146,7 +146,7 @@ function LedgerTrail({ orderId }: { orderId: string }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="w-full">
-      <button type="button" className="underline" onClick={() => setOpen(!open)}>دفتر</button>
+      <button type="button" className="link" onClick={() => setOpen(!open)}>دفتر</button>
       {open && <TrailRows orderId={orderId} />}
     </div>
   )

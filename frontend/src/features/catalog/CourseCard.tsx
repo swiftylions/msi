@@ -16,7 +16,7 @@ export function CourseCard({ course: c, children }: { course: PublicCourse; chil
           loading="lazy" />
       )}
       <h3 className="font-bold">
-        <Link className="underline" to={`/courses/${c.id}`}>{c.details.title}</Link>
+        <Link className="link" to={`/courses/${c.id}`}>{c.details.title}</Link>
       </h3>
       {c.instructor && (
         <p className="text-sm">

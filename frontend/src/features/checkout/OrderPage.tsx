@@ -58,7 +58,7 @@ export function OrderPage() {
       {data.payment === 'UNKNOWN' && (
         <button type="button" className={BUTTON} disabled={busy} onClick={check}>بررسی دوباره</button>
       )}
-      <Link className="underline" to={`/courses/${data.courseId}`}>صفحه‌ی دوره</Link>
+      <Link className="link" to={`/courses/${data.courseId}`}>صفحه‌ی دوره</Link>
     </section>
   )
 }

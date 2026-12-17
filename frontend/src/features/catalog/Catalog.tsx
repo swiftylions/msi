@@ -24,6 +24,7 @@ export function Catalog() {
   const wanted = params.get('q') ?? ''
   const { data, status, url } = useLoad<{ items: PublicCourse[]; hasMore: boolean }>(
     `/api/catalog?${params}`,
+    20_000, // a course published meanwhile shows up without a reload
   )
   // What is typed now. The list narrows at once from what is loaded; the server follows a moment later.
   const [text, setText] = useState(wanted)
@@ -97,7 +98,7 @@ export function Catalog() {
           ))}
         </fieldset>
         <button type="submit" className={BUTTON}>{tr('نمایش', 'Show')}</button>
-        {filtered && <Link className="underline" to="/">{tr('پاک‌کردن فیلترها', 'Clear filters')}</Link>}
+        {filtered && <Link className="link" to="/">{tr('پاک‌کردن فیلترها', 'Clear filters')}</Link>}
       </form>
 
       {catching && data && (

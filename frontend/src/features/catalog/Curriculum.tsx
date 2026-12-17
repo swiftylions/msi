@@ -56,7 +56,7 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
           <span>
             {fa(chapters.length)} فصل، {fa(all.length)} درس{total(all) && `، ${total(all)}`}
           </span>
-          <button type="button" className="underline"
+          <button type="button" className="link"
             onClick={() => setOpen(new Set(allOpen ? [] : chapters.map((_, i) => i)))}>
             {allOpen ? 'بستن همه' : 'باز کردن همه'}
           </button>
@@ -89,10 +89,10 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
                       {watchPath || lesson.preview ? <PlayIcon /> : <LockIcon />}
                       <span className="min-w-0 flex-1">{lesson.title}</span>
                       {watchPath ? (
-                        <Link className="shrink-0 text-sm text-brand-violet underline"
+                        <Link className="shrink-0 text-sm text-brand-violet link"
                           to={`${watchPath}?lesson=${lesson.id}`}>تماشا</Link>
                       ) : lesson.preview && (
-                        <button type="button" className="shrink-0 text-sm text-brand-violet underline"
+                        <button type="button" className="shrink-0 text-sm text-brand-violet link"
                           aria-pressed={playing === lesson.id} onClick={() => onPlay(lesson)}>
                           پیش‌نمایش
                         </button>

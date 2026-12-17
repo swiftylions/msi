@@ -159,7 +159,7 @@ export function LessonManager({ courseId, chapters, editable, reload }: {
           </ul>
         </SortableContext>
       </DndContext>
-      <button type="button" className="self-start underline" disabled={busy}
+      <button type="button" className="self-start link" disabled={busy}
         onClick={() => change('POST', `${course}/chapters`, {
           title: `فصل ${(outline.length + 1).toLocaleString('fa')}`,
         })}>
@@ -194,7 +194,7 @@ function ChapterRow({ chapter, number, busy, onUp, onDown, onRename, onRemove, o
         }} />
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span>{chapter.lessons.length.toLocaleString('fa')} درس{length && `، ${length}`}</span>
-        <label className="cursor-pointer underline">
+        <label className="cursor-pointer link">
           افزودن ویدیو به این فصل
           <input type="file" accept="video/mp4" multiple className="sr-only" disabled={busy}
             onChange={(e) => {
@@ -208,7 +208,7 @@ function ChapterRow({ chapter, number, busy, onUp, onDown, onRename, onRemove, o
         <button type="button" className="px-2 disabled:opacity-30" aria-label={`پایین بردن ${chapter.title}`} disabled={busy || !onDown}
           onClick={onDown}>↓</button>
         {chapter.lessons.length === 0 && (
-          <button type="button" className="text-brand-red underline" disabled={busy} onClick={onRemove}>حذف فصل</button>
+          <button type="button" className="text-brand-red link" disabled={busy} onClick={onRemove}>حذف فصل</button>
         )}
       </div>
     </li>
@@ -244,7 +244,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {lesson.videoName ? <bdi>{lesson.videoName}</bdi> : <span className="text-brand-red">هنوز ویدیو ندارد.</span>}
         {lesson.videoName && (
-          <button type="button" className="underline" onClick={() => setWatching(!watching)}>
+          <button type="button" className="link" onClick={() => setWatching(!watching)}>
             {watching ? 'بستن' : 'تماشا'}
           </button>
         )}
@@ -254,7 +254,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
             onChange={(e) => onChange(lesson.title, e.target.checked)} />
           پیش‌نمایش رایگان
         </label>
-        <label className="cursor-pointer underline">
+        <label className="cursor-pointer link">
           {lesson.videoName ? 'جایگزینی ویدیو' : 'انتخاب ویدیو'}
           <input type="file" accept="video/mp4" className="sr-only" disabled={busy}
             onChange={(e) => {
@@ -263,7 +263,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
               if (file) onReplace(file)
             }} />
         </label>
-        <button type="button" className="text-brand-red underline" disabled={busy} onClick={onRemove}>حذف</button>
+        <button type="button" className="text-brand-red link" disabled={busy} onClick={onRemove}>حذف</button>
       </div>
       {watching && (
         <video key={lesson.videoBytes} className="aspect-video w-full rounded bg-black" controls

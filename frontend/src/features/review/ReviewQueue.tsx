@@ -20,7 +20,7 @@ export function ReviewQueue() {
       <h2 className="text-xl font-bold">دوره‌های در انتظار بررسی</h2>
       {data.length === 0 && <p>موردی نیست.</p>}
       {data.map((course) => <ReviewItem key={course.id} course={course} done={reload} />)}
-      <Link className="underline" to="/">صفحه‌ی اصلی</Link>
+      <Link className="link" to="/">صفحه‌ی اصلی</Link>
     </section>
   )
 }
@@ -62,7 +62,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
       <GoalList details={course.details} name="requirements" />
       <GoalList details={course.details} name="audience" />
       <LessonList chapters={course.chapters} />
-      <button type="button" className="self-start underline"
+      <button type="button" className="self-start link"
         onClick={() => setEdited(edited ? undefined : course.details)}>
         {edited ? 'انصراف از اصلاح' : 'اصلاح توسط ادمین'}
       </button>
@@ -81,7 +81,7 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
           onClick={() => decide('request-changes')}>
           برگشت برای اصلاح
         </button>
-        <button type="button" className="underline text-brand-red disabled:opacity-50" disabled={busy || !note.trim()}
+        <button type="button" className="link text-brand-red disabled:opacity-50" disabled={busy || !note.trim()}
           onClick={() => decide('reject')}>
           رد دائمی
         </button>

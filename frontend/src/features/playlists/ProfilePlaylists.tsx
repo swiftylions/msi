@@ -10,7 +10,7 @@ export function ProfilePlaylists({ username }: { username: string }) {
   return data.map((list) => (
     <section key={list.id ?? list.kind} className="flex flex-col gap-2">
       <h3 className="text-lg font-bold">
-        {list.id ? <Link className="underline" to={`/playlists/${list.id}`}>{playlistTitle(list)}</Link>
+        {list.id ? <Link className="link" to={`/playlists/${list.id}`}>{playlistTitle(list)}</Link>
           : playlistTitle(list)}
       </h3>
       <ul className="grid gap-3 sm:grid-cols-2">

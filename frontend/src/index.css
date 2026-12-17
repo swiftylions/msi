@@ -35,6 +35,19 @@ body {
   color: var(--color-ink);
 }
 
+@layer components {
+  /* Links and text buttons: color and weight, an underline only on hover. */
+  .link {
+    color: var(--color-brand-moss);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 input, select, textarea {
   background: transparent;
   color: inherit;

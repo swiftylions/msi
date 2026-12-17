@@ -55,7 +55,7 @@ function Owned({ id }: { id: string }) {
         </form>
       )}
       {custom && data.visibility === 'PUBLIC' && data.id && (
-        <Link className="underline" to={`/playlists/${data.id}`}>دیدن صفحه‌ی عمومی</Link>
+        <Link className="link" to={`/playlists/${data.id}`}>دیدن صفحه‌ی عمومی</Link>
       )}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.courses.length === 0 && <p>هنوز دوره‌ای اضافه نشده. از صفحه‌ی هر دوره می‌توانید اضافه کنید.</p>}
@@ -64,23 +64,23 @@ function Owned({ id }: { id: string }) {
           <CourseCard key={course.id} course={course}>
             <div className="mt-2 flex gap-3 text-sm">
               {custom && i > 0 && (
-                <button type="button" className="underline" disabled={busy} onClick={() => move(i, -1)}>بالاتر</button>
+                <button type="button" className="link" disabled={busy} onClick={() => move(i, -1)}>بالاتر</button>
               )}
               {custom && i < ids.length - 1 && (
-                <button type="button" className="underline" disabled={busy} onClick={() => move(i, 1)}>پایین‌تر</button>
+                <button type="button" className="link" disabled={busy} onClick={() => move(i, 1)}>پایین‌تر</button>
               )}
-              <button type="button" className="text-brand-red underline" disabled={busy}
+              <button type="button" className="text-brand-red link" disabled={busy}
                 onClick={() => run('DELETE', `${url}/courses/${course.id}`)}>برداشتن</button>
             </div>
           </CourseCard>
         ))}
       </ul>
       {custom && (
-        <button type="button" className="self-start text-brand-red underline" disabled={busy} onClick={destroy}>
+        <button type="button" className="self-start text-brand-red link" disabled={busy} onClick={destroy}>
           حذف پلی‌لیست
         </button>
       )}
-      <Link className="underline" to="/account/playlists">همه‌ی پلی‌لیست‌ها</Link>
+      <Link className="link" to="/account/playlists">همه‌ی پلی‌لیست‌ها</Link>
     </section>
   )
 }
@@ -97,7 +97,7 @@ export function SharedPlaylist() {
     <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">{playlistTitle(data.playlist)}</h2>
       <p>
-        ساخته‌ی <Link className="underline" to={`/${data.owner.username}`}>{data.owner.displayName}</Link>
+        ساخته‌ی <Link className="link" to={`/${data.owner.username}`}>{data.owner.displayName}</Link>
       </p>
       <ul className="flex flex-col gap-3">
         {data.playlist.courses.map((course) => <CourseCard key={course.id} course={course} />)}

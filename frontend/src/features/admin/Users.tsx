@@ -89,7 +89,7 @@ export function Users() {
           </table>
         </div>
       )}
-      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
+      <Link className="link" to="/admin">بازگشت به پنل مدیریت</Link>
     </section>
   )
 }

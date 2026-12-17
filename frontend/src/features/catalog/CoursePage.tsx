@@ -102,7 +102,7 @@ function Course({ id }: { id: string }) {
       </div>
       {data.instructor && (
         <p>
-          مدرس: <Link className="underline" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
+          مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
         </p>
       )}
       {me && <SaveToPlaylist courseId={courseId} />}
@@ -110,7 +110,7 @@ function Course({ id }: { id: string }) {
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {/* Offered only once we know the course is neither theirs nor already open to them. */}
       {!!data.priceRial && (access.status === 401
-        ? <Link className="underline" to="/account">برای خرید وارد حساب شوید</Link>
+        ? <Link className="link" to="/account">برای خرید وارد حساب شوید</Link>
         : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
       {access.status === 200 && (
         <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
@@ -145,7 +145,7 @@ function Course({ id }: { id: string }) {
         ))}
       </dl>
       <TopicList names={topics}
-        item={(name) => <Link className="underline" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
+        item={(name) => <Link className="link" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
       <GoalList details={data.details} name="outcomes" />
       {data.chapters.length > 0 && (
         <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play}
@@ -154,7 +154,7 @@ function Course({ id }: { id: string }) {
       <GoalList details={data.details} name="requirements" />
       <p className="whitespace-pre-line">{description}</p>
       <GoalList details={data.details} name="audience" />
-      <Link className="underline" to="/">همه‌ی دوره‌ها</Link>
+      <Link className="link" to="/">همه‌ی دوره‌ها</Link>
       {suspending && (
         <SuspendCourseDialog courseTitle={title} busy={busy}
           onCancel={() => setSuspending(false)} onConfirm={suspend} />

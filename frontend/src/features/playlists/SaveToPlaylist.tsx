@@ -29,7 +29,7 @@ export function SaveToPlaylist({ courseId }: { courseId: string }) {
               {p.title}
             </label>
           ))}
-          <Link className="underline" to="/account/playlists">ساخت پلی‌لیست</Link>
+          <Link className="link" to="/account/playlists">ساخت پلی‌لیست</Link>
         </div>
       </details>
       {error && <p role="alert" className="text-brand-red">{error}</p>}

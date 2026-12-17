@@ -50,7 +50,7 @@ export function Courses() {
     <section className="w-full max-w-5xl space-y-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">مدیریت دوره‌ها</h2>
-        <Link className="underline" to="/admin/suspensions">دوره‌های توقیف‌شده</Link>
+        <Link className="link" to="/admin/suspensions">دوره‌های توقیف‌شده</Link>
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.length === 0 ? <p>دوره‌ای برای نمایش وجود ندارد.</p> : (
@@ -71,9 +71,9 @@ export function Courses() {
                   <td className="p-2"><bdi dir="ltr">{course.ownerAccountId}</bdi></td>
                   <td className="p-2"><bdi dir="ltr">{new Date(course.createdAt).toLocaleDateString('fa-IR')}</bdi></td>
                   <td className="space-x-3 space-x-reverse p-2">
-                    <Link className="underline" to={`/learn/${course.id}`}>تماشا</Link>
+                    <Link className="link" to={`/learn/${course.id}`}>تماشا</Link>
                     {course.ownedByCurrentAccount ? (
-                      <Link className="underline" to="/account/courses/uploaded">در دوره‌های من</Link>
+                      <Link className="link" to="/account/courses/uploaded">در دوره‌های من</Link>
                     ) : (
                       <button type="button" className={BUTTON + ' bg-brand-red'} disabled={busy}
                         onClick={() => setSelected(course)}>توقیف</button>
@@ -85,7 +85,7 @@ export function Courses() {
           </table>
         </div>
       )}
-      <Link className="underline" to="/admin">بازگشت به پنل مدیریت</Link>
+      <Link className="link" to="/admin">بازگشت به پنل مدیریت</Link>
       {selected && (
         <SuspendCourseDialog courseTitle={selected.details.title} busy={busy}
           onCancel={() => setSelected(undefined)} onConfirm={suspend} />
