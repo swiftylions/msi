@@ -111,7 +111,7 @@ export function LessonManager({ courseId, chapters, editable, reload }: {
           if (!busy) addFiles([...e.dataTransfer.files])
         }}>
         ویدیوها را اینجا بکشید و رها کنید، یا انتخاب کنید (MP4)
-        <span className="rounded-full bg-brand-moss px-4 py-2 text-white" aria-hidden="true">انتخاب فایل‌ها</span>
+        <span className="rounded-full bg-action px-4 py-2 text-white" aria-hidden="true">انتخاب فایل‌ها</span>
         <input type="file" accept="video/mp4" multiple disabled={busy} className="sr-only"
           onChange={(e) => {
             const files = [...(e.target.files ?? [])]

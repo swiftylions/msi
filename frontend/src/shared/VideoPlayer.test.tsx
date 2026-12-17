@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { VideoPlayer } from './VideoPlayer'
 
@@ -8,16 +8,30 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('asks the endpoint which links exist, then plays the single file when there is no adaptive playlist', async () => {
-  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ mp4: 'https://host/x.mp4', hls: null }) }) as Response)
+test('starts with the best quality and lets the viewer pick another', async () => {
+  const fetchMock = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ mp4: 'https://host/720.mp4', qualities: [{ height: 360, url: 'https://host/360.mp4' }, { height: 720, url: 'https://host/720.mp4' }] }),
+  }) as Response)
   vi.stubGlobal('fetch', fetchMock)
   const { container } = render(<VideoPlayer src="/api/lessons/l1/video" controls />)
-  await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('/api/lessons/l1/video'))
+  const video = container.querySelector('video')!
+  await waitFor(() => expect(video.getAttribute('src')).toBe('https://host/720.mp4'))
   expect(fetchMock).toHaveBeenCalledWith('/api/lessons/l1/video?as=json')
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '0' } })
+  expect(video.getAttribute('src')).toBe('https://host/360.mp4')
+})
+
+test('plays the plain source when there is no list of qualities, and has no right-click menu', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ mp4: null, qualities: [] }) }) as Response))
+  const { container } = render(<VideoPlayer src="/api/lessons/l2/video" controls />)
+  const video = container.querySelector('video')!
+  await waitFor(() => expect(video.getAttribute('src')).toBe('/api/lessons/l2/video'))
+  expect(fireEvent.contextMenu(video)).toBe(false) // default prevented
 })
 
 test('falls back to the plain source when the question fails', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
-  const { container } = render(<VideoPlayer src="/api/lessons/l2/video" controls />)
-  await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('/api/lessons/l2/video'))
+  const { container } = render(<VideoPlayer src="/api/lessons/l3/video" controls />)
+  await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('/api/lessons/l3/video'))
 })

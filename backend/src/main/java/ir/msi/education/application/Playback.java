@@ -8,27 +8,31 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /** How a video reaches the viewer: streamed from our own disk, or by a short-lived link at the video host. */
-public record Playback(Resource file, URI link, URI hls) {
+public record Playback(Resource file, URI link, java.util.List<Quality> qualities) {
 
-    public static Playback of(Resource file) {
-        return new Playback(file, null, null);
+    /** One MP4 file of the video at one height (pixels). */
+    public record Quality(int height, URI url) {
     }
 
-    /** @param link a single MP4 file; @param hls the adaptive playlist with every quality, or null */
-    public static Playback redirect(URI link, URI hls) {
-        return new Playback(null, link, hls);
+    public static Playback of(Resource file) {
+        return new Playback(file, null, java.util.List.of());
+    }
+
+    /** @param link the best MP4 file; @param qualities every MP4 file, so the viewer can pick one */
+    public static Playback redirect(URI link, java.util.List<Quality> qualities) {
+        return new Playback(null, link, qualities);
     }
 
     /**
-     * @param as "json": say which links exist instead of redirecting, so the player can choose adaptive quality
+     * @param as "json": say which links exist instead of redirecting, so the player can offer a quality choice
      */
     public ResponseEntity<?> respond(String as) {
         if (!"json".equals(as)) {
             return response();
         }
-        var body = new java.util.LinkedHashMap<String, String>();
+        var body = new java.util.LinkedHashMap<String, Object>();
         body.put("mp4", link == null ? null : link.toString());
-        body.put("hls", hls == null ? null : hls.toString());
+        body.put("qualities", qualities.stream().map(q -> java.util.Map.of("height", q.height(), "url", q.url().toString())).toList());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
     }
 

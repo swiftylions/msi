@@ -31,4 +31,12 @@ public interface PaymentGateway {
     String paymentUrl(String token);
 
     Verification verify(String refNum);
+
+    /**
+     * Only the mock bank: pay at once, without any page, and return the bank reference. A real bank has no such
+     * thing, so the default is nothing.
+     */
+    default java.util.Optional<String> payInstantly(String token) {
+        return java.util.Optional.empty();
+    }
 }

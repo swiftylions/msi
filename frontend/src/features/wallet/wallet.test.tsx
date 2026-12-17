@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { WalletPage } from './WalletPage'
@@ -41,8 +41,9 @@ test('a preset fills the charge amount and the charge is sent in Rial', async ()
   vi.stubGlobal('fetch', fetchMock)
   render(<MemoryRouter><WalletPage /></MemoryRouter>)
 
+  fireEvent.click(await screen.findByRole('button', { name: 'شارژ کیف واریزی' }))
   fireEvent.click(await screen.findByRole('button', { name: /^۱٬۵۰۰٬۰۰۰/ }))
-  fireEvent.click(screen.getByRole('button', { name: 'شارژ کیف واریزی' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'شارژ کیف واریزی' }))
 
   await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true))
   const [url, init] = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST')!

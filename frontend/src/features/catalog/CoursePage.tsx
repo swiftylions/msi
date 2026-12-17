@@ -1,4 +1,6 @@
+import { Play } from 'lucide-react'
 import { VideoPlayer } from '../../shared/VideoPlayer'
+import { BUTTON } from '../../shared/styles'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { send } from '../../shared/api'
@@ -88,74 +90,80 @@ function Course({ id }: { id: string }) {
     player.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
   }
 
+  const staff = me?.role === 'ADMIN' || me?.role === 'OWNER'
+  const watchLabel = isCourseOwner || staff ? 'تماشای دوره' : 'ادامه‌ی یادگیری'
+  const danger = 'rounded-full border border-brand-red/50 px-4 py-2 text-brand-red transition hover:bg-brand-red/10 disabled:opacity-50'
+
   return (
-    <article className="flex w-full max-w-2xl flex-col gap-3 text-start break-words">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{title}</h2>
-        {isCourseOwner && (
-          <button type="button" className="rounded-full bg-brand-red px-4 py-2 text-white disabled:opacity-50"
-            disabled={busy} onClick={archive}>بایگانی دوره</button>
-        )}
-        {canSuspend && (
-          <button type="button" className="rounded-full bg-brand-red px-4 py-2 text-white disabled:opacity-50"
-            disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>
-        )}
-      </div>
-      {data.instructor && (
-        <p>
-          مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
-        </p>
-      )}
-      {me && <SaveToPlaylist courseId={courseId} />}
-      {!!data.priceRial && <p className="text-lg font-bold">قیمت: {toman(data.priceRial)}</p>}
-      {error && <p role="alert" className="text-brand-red">{error}</p>}
-      {/* Offered only once we know the course is neither theirs nor already open to them. */}
-      {!!data.priceRial && (access.status === 401
-        ? <Link className="link" to="/account">برای خرید وارد حساب شوید</Link>
-        : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
-      {access.status === 200 && (
-        <Link className="rounded-full bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
-          {isCourseOwner || me?.role === 'ADMIN' || me?.role === 'OWNER' ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}
-        </Link>
-      )}
-      {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
-      <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
-        {playing ? (
-          <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay
-            poster={data.cover ? coverUrl(data.id, data.cover) : undefined}
-            src={`/api/catalog/${data.id}/lessons/${playing.id}/preview`} aria-label={playing.title} />
-        ) : (
-          <>
-            {data.cover && <img className="h-full w-full object-cover" src={coverUrl(data.id, data.cover)} alt="" />}
-            {firstPreview && (
-              <button type="button" onClick={() => play(firstPreview)}
-                className="absolute inset-0 m-auto h-fit w-fit rounded-full bg-black/70 px-5 py-3 text-white">
-                ▶ تماشای پیش‌نمایش
-              </button>
+    <article className="grid w-full max-w-5xl gap-6 text-start break-words lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl font-bold">{title}</h2>
+            {data.instructor && (
+              <p>
+                مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
+              </p>
             )}
-          </>
-        )}
-      </div>
-      <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
-      <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-2xl bg-brand-sky/15 p-3 text-center">
-        {facts.map(([name, value]) => (
-          <div key={name}>
-            <dt className="text-sm opacity-70">{name}</dt>
-            <dd className="font-bold">{value}</dd>
           </div>
-        ))}
-      </dl>
-      <TopicList names={topics}
-        item={(name) => <Link className="link" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
-      <GoalList details={data.details} name="outcomes" />
-      {data.chapters.length > 0 && (
-        <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play}
-          watchPath={access.status === 200 ? `/learn/${courseId}` : undefined} />
-      )}
-      <GoalList details={data.details} name="requirements" />
-      <p className="whitespace-pre-line">{description}</p>
-      <GoalList details={data.details} name="audience" />
-      <Link className="link" to="/">همه‌ی دوره‌ها</Link>
+          {me && <SaveToPlaylist courseId={courseId} />}
+        </div>
+        {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
+        <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-3xl bg-black">
+          {playing ? (
+            <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay
+              poster={data.cover ? coverUrl(data.id, data.cover) : undefined}
+              src={`/api/catalog/${data.id}/lessons/${playing.id}/preview`} aria-label={playing.title} />
+          ) : (
+            <>
+              {data.cover && <img className="h-full w-full object-cover" src={coverUrl(data.id, data.cover)} alt="" />}
+              {firstPreview && (
+                <button type="button" onClick={() => play(firstPreview)}
+                  className="absolute inset-0 m-auto flex h-fit w-fit items-center gap-2 rounded-full bg-black/70 px-5 py-3 text-white">
+                  <Play size={18} aria-hidden /> تماشای پیش‌نمایش
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <TopicList names={topics}
+          item={(name) => <Link className="link" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
+        <GoalList details={data.details} name="outcomes" />
+        {data.chapters.length > 0 && (
+          <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play}
+            watchPath={access.status === 200 ? `/learn/${courseId}` : undefined} />
+        )}
+        <GoalList details={data.details} name="requirements" />
+        <p className="whitespace-pre-line">{description}</p>
+        <GoalList details={data.details} name="audience" />
+      </div>
+
+      <aside className="flex h-fit flex-col gap-3 rounded-3xl border border-brand-moss/20 p-4 shadow-s lg:sticky lg:top-4">
+        <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
+        {!!data.priceRial && <p className="text-2xl font-bold">{toman(data.priceRial)}</p>}
+        {error && <p role="alert" className="text-brand-red">{error}</p>}
+        {access.status === 200 && (
+          <Link className={BUTTON} to={`/learn/${courseId}`}>{watchLabel}</Link>
+        )}
+        {/* Offered only once we know the course is neither theirs nor already open to them. */}
+        {!!data.priceRial && (access.status === 401
+          ? <Link className={BUTTON} to="/account">برای خرید وارد حساب شوید</Link>
+          : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
+        <dl className="grid grid-cols-2 gap-3 border-t border-brand-moss/20 pt-3 text-center">
+          {facts.map(([name, value]) => (
+            <div key={name}>
+              <dt className="text-sm opacity-70">{name}</dt>
+              <dd className="font-bold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {(isCourseOwner || canSuspend) && (
+          <div className="flex flex-wrap gap-2 border-t border-brand-moss/20 pt-3">
+            {isCourseOwner && <button type="button" className={danger} disabled={busy} onClick={archive}>بایگانی دوره</button>}
+            {canSuspend && <button type="button" className={danger} disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>}
+          </div>
+        )}
+      </aside>
       {suspending && (
         <SuspendCourseDialog courseTitle={title} busy={busy}
           onCancel={() => setSuspending(false)} onConfirm={suspend} />

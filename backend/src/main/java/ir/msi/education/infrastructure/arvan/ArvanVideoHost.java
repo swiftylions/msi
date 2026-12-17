@@ -92,7 +92,9 @@ class ArvanVideoHost implements VideoHost {
             // Arvan is still converting the upload.
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "video is still being prepared");
         }
-        return Playback.redirect(URI.create(best(links)), found.hls() == null ? null : URI.create(found.hls()));
+        return Playback.redirect(URI.create(best(links)), links.stream()
+                .map(l -> new Playback.Quality(height(l), URI.create(l)))
+                .sorted(Comparator.comparingInt(Playback.Quality::height)).toList());
     }
 
     @Override

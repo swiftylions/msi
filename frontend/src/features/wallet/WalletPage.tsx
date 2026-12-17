@@ -7,6 +7,7 @@ import { showToast } from '../../shared/toast'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
 import { parseDigits, toman } from '../pricing/price'
+import { TopupDialog } from './TopupDialog'
 
 type Wallets = {
   depositRial: number
@@ -30,6 +31,7 @@ const KIND = { REFUND: 'بازپرداخت', RETURNED_PAYMENT: 'برگشت پر�
 export function WalletPage() {
   useTitle('کیف پول')
   const { data, status, reload } = useLoad<Wallets>('/api/wallet')
+  const [topup, setTopup] = useState(false)
   if (!data) return <LoadState status={status} />
 
   return (
@@ -39,7 +41,8 @@ export function WalletPage() {
       <div className="flex flex-col gap-2 rounded-2xl bg-brand-sky/15 p-3">
         <h3 className="font-bold">کیف واریزی: {toman(data.depositRial)}</h3>
         <p className="text-sm">فقط برای خرید دوره؛ برداشت ندارد.</p>
-        <Topup max={data.topupMaxRial} />
+        <button type="button" className={BUTTON + ' self-start'} onClick={() => setTopup(true)}>شارژ کیف واریزی</button>
+        {topup && <TopupDialog max={data.topupMaxRial} onClose={() => setTopup(false)} onDone={() => { setTopup(false); reload() }} />}
         <ul className="text-sm">
           {data.deposits.map((row, i) => (
             <li key={i}>{date(row.createdAt)} · {KIND[row.kind]} · {toman(Math.abs(row.amountRial))}</li>
@@ -144,58 +147,6 @@ function Withdraw({ data, done }: { data: Wallets; done: () => void }) {
       </label>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       <button type="submit" className={BUTTON} disabled={busy || data.availableRial <= 0}>درخواست برداشت</button>
-    </form>
-  )
-}
-
-// Shortcuts, in Toman. The server has its own ceiling; these only fill the input.
-const AMOUNTS = [500_000, 1_500_000, 3_000_000, 5_000_000, 10_000_000]
-
-function Topup({ max }: { max: number }) {
-  const [amount, setAmount] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const tomans = parseDigits(amount)
-    if (!tomans || tomans * 10 > max) {
-      setError(`مبلغ را به تومان بنویس (حداکثر ${toman(max)}).`)
-      return
-    }
-    setBusy(true)
-    setError('')
-    try {
-      const res = await send('POST', '/api/wallet/topups', { amountRial: tomans * 10 })
-      if (res.status === 201) {
-        const { paymentUrl } = (await res.json()) as { paymentUrl: string }
-        window.location.assign(paymentUrl)
-        return
-      }
-      setError(res.status === 503 ? 'پرداخت هنوز فعال نشده است.' : 'شارژ شروع نشد.')
-    } catch {
-      setError('ارتباط با سرور برقرار نشد.')
-    }
-    setBusy(false)
-  }
-
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
-      <label>
-        مبلغ شارژ (تومان)
-        <input className={INPUT} inputMode="numeric" dir="ltr" required value={amount}
-          onChange={(e) => setAmount(e.target.value)} />
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {AMOUNTS.map((value) => (
-          <button key={value} type="button" className="rounded border px-2 py-1 text-sm"
-            onClick={() => setAmount(String(value))}>
-            {toman(value * 10)}
-          </button>
-        ))}
-      </div>
-      {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <button type="submit" className={BUTTON} disabled={busy}>شارژ کیف واریزی</button>
     </form>
   )
 }

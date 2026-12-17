@@ -24,7 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class TopupService {
 
-    public record Started(UUID topupId, String paymentUrl) {
+    /** @param credited true when the mock bank already paid, so there is nowhere to send the buyer */
+    public record Started(UUID topupId, String paymentUrl, boolean credited) {
     }
 
     private static final Logger log = LoggerFactory.getLogger(TopupService.class);
@@ -69,7 +70,13 @@ public class TopupService {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "the bank did not answer");
         }
         transaction.executeWithoutResult(tx -> attempt(attempt.getId()).redirected(token));
-        return new Started(topupId, gateway.paymentUrl(token));
+        // The mock bank pays by itself: same verify path as a real return, just no page in between.
+        var paid = gateway.payInstantly(token);
+        if (paid.isPresent()) {
+            returned(attempt.getId(), "OK", paid.get(), "000000");
+            return new Started(topupId, null, true);
+        }
+        return new Started(topupId, gateway.paymentUrl(token), false);
     }
 
     /** Is this payment attempt a topup? */

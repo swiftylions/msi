@@ -1,76 +1,63 @@
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { tr } from './i18n'
 
-type Info = { mp4: string | null; hls: string | null } | null
+type Quality = { height: number; url: string }
+type Info = { mp4: string | null; qualities?: Quality[] } | null
 
 /**
- * Plays one of our video endpoints. When the host offers an adaptive playlist (Arvan's HLS), the viewer can pick a
- * quality; if that cannot work in this browser or fails, it plays the single MP4 the endpoint redirects to.
+ * Plays one of our video endpoints. When the host offers several MP4 files, the viewer can pick a quality
+ * (the best one starts); if that cannot work it plays the single file the endpoint redirects to.
+ * The browser's own right-click menu (save frame, copy frame) is switched off.
  */
 export function VideoPlayer({ src, className, ...video }: { src: string } & Omit<ComponentProps<'video'>, 'src'>) {
   const ref = useRef<HTMLVideoElement>(null)
-  const hlsRef = useRef<{ currentLevel: number } | null>(null)
-  const [heights, setHeights] = useState<number[]>([])
-  const [level, setLevel] = useState(-1)
+  const [qualities, setQualities] = useState<Quality[]>([])
+  const [current, setCurrent] = useState(0)
 
   useEffect(() => {
     const element = ref.current
     if (!element) return
     let alive = true
-    let player: { destroy: () => void } | null = null
     const plain = () => {
-      hlsRef.current = null
-      setHeights([])
+      setQualities([])
       if (alive) element.src = src
     }
     fetch(`${src}${src.includes('?') ? '&' : '?'}as=json`)
       .then((res) => (res.ok ? (res.json() as Promise<Info>) : null))
-      .then(async (info) => {
+      .then((info) => {
         if (!alive) return
-        if (!info?.hls) return plain()
-        if (element.canPlayType('application/vnd.apple.mpegurl')) {
-          element.src = info.hls // Safari plays HLS itself, with its own quality handling
-          return
-        }
-        const { default: Hls } = await import('hls.js')
-        if (!alive) return
-        if (!Hls.isSupported()) return plain()
-        const hls = new Hls()
-        player = hls
-        hlsRef.current = hls
-        hls.on(Hls.Events.MANIFEST_PARSED, () => setHeights(hls.levels.map((l) => l.height)))
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal) {
-            console.warn('HLS failed, playing the single MP4 instead:', data.details) // often CORS on the video host
-            hls.destroy()
-            plain()
-          }
-        })
-        hls.loadSource(info.hls)
-        hls.attachMedia(element)
+        const list = [...(info?.qualities ?? [])].sort((a, b) => a.height - b.height)
+        if (list.length === 0) return plain()
+        setQualities(list)
+        setCurrent(list.length - 1)
+        element.src = list[list.length - 1].url
       })
       .catch(plain)
-    return () => {
-      alive = false
-      player?.destroy()
-      hlsRef.current = null
-    }
+    return () => { alive = false }
   }, [src])
+
+  function choose(index: number) {
+    const element = ref.current
+    if (!element || index === current) return
+    const time = element.currentTime
+    const wasPlaying = !element.paused
+    setCurrent(index)
+    element.src = qualities[index].url
+    element.addEventListener('loadedmetadata', () => {
+      element.currentTime = time
+      if (wasPlaying) void element.play().catch(() => {})
+    }, { once: true })
+  }
 
   return (
     <div className="relative h-full w-full">
-      <video ref={ref} className={className} {...video} />
-      {heights.length > 1 && (
-        <label className="absolute end-2 top-2 rounded bg-black/60 px-2 py-1 text-xs text-white">
+      <video ref={ref} className={className} {...video} controlsList="nodownload" disablePictureInPicture
+        onContextMenu={(event) => event.preventDefault()} />
+      {qualities.length > 1 && (
+        <label className="absolute end-2 top-2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
           {tr('کیفیت', 'Quality')}{' '}
-          <select value={level} className="bg-transparent"
-            onChange={(e) => {
-              const next = Number(e.target.value)
-              setLevel(next)
-              if (hlsRef.current) hlsRef.current.currentLevel = next
-            }}>
-            <option value={-1}>{tr('خودکار', 'Auto')}</option>
-            {heights.map((h, i) => <option key={i} value={i}>{h}p</option>).reverse()}
+          <select value={current} className="bg-transparent" onChange={(e) => choose(Number(e.target.value))}>
+            {qualities.map((q, i) => <option key={q.height} value={i}>{q.height}p</option>)}
           </select>
         </label>
       )}

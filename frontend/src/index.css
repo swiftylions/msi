@@ -13,6 +13,7 @@
   --color-brand-red: #da1030;
   --color-brand-green: #71f76e;
   --color-paper: #ffffff;
+  --color-action: #41534e;
   --color-ink: #1c2623;
   /* Soft raised look for buttons and cards (same family as the SwiftyStore UI). */
   --shadow-s: inset 0 1px 2px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.08);
@@ -26,6 +27,7 @@
   --color-brand-red: #f0475e;
   --color-brand-violet: #c4a3d1;
   --color-paper: #121816;
+  --color-action: #4d6b62;
   --color-ink: #e8eeec;
 }
 
@@ -46,15 +48,15 @@ body {
     gap: 0.4rem;
     padding: 0.35rem 0.9rem;
     border-radius: 9999px;
-    color: var(--color-brand-moss);
-    background: color-mix(in srgb, var(--color-brand-moss) 12%, transparent);
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-brand-moss) 22%, transparent);
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     transition: background 0.15s, transform 0.15s;
   }
   .link:hover {
-    background: color-mix(in srgb, var(--color-brand-moss) 24%, transparent);
+    background: color-mix(in srgb, var(--color-brand-moss) 38%, transparent);
   }
   .link:active {
     transform: scale(0.97);

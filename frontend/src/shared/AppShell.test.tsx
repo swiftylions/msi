@@ -18,7 +18,10 @@ const as = (me: object | null) =>
 test('the owner sees the learning, teaching, money and admin links', async () => {
   as({ phone: '+98938', role: 'OWNER' })
   render(<MemoryRouter><AppShell lang="fa" setLang={() => {}}><p>صفحه</p></AppShell></MemoryRouter>)
-  expect(await screen.findByRole('link', { name: 'پنل مدیریت' })).toBeTruthy()
+  // The admin panel is a group that only opens; it is not a link. Its sub-groups open the same way.
+  fireEvent.click(await screen.findByRole('button', { name: 'پنل مدیریت' }))
+  fireEvent.click(screen.getByRole('button', { name: 'محتوا و دوره‌ها' }))
+  expect(screen.getByRole('link', { name: 'بررسی دوره‌ها' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'کیف پول' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'دوره‌های من' })).toBeTruthy()
 })

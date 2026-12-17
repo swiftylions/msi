@@ -154,25 +154,16 @@ class CheckoutFlowTest {
     }
 
     @Test
-    void chargingTheDepositWalletIsCreditedOnceAfterTheBankConfirmsAndHasACeiling() throws Exception {
+    void chargingTheDepositWalletWithTheMockBankCreditsAtOnceAndHasACeiling() throws Exception {
         TestBrowser user = signedIn(null);
         assertThat(user.post("/api/wallet/topups", "{\"amountRial\":100000001}").statusCode()).isEqualTo(400);
         assertThat(user.post("/api/wallet/topups", "{\"amountRial\":0}").statusCode()).isEqualTo(400);
         assertThat(user.get("/api/wallet").body()).contains("\"depositRial\":0");
 
+        // The mock bank pays by itself, through the same verify path: the wallet is credited at once, exactly once.
         var started = user.post("/api/wallet/topups", "{\"amountRial\":50000000}");
         assertThat(started.statusCode()).isEqualTo(201);
-        String token = find(started.body(), "token=([0-9a-f-]+)");
-        String resNum = find(user.get("/api/mock-gateway/" + token).body(), "\"resNum\":\"([^\"]+)\"");
-
-        // Coming back without paying credits nothing.
-        assertThat(callback(user, "State=CanceledByUser&ResNum=" + resNum)).endsWith("/account/wallet");
-        assertThat(user.get("/api/wallet").body()).contains("\"depositRial\":0");
-
-        var paid = user.post("/api/mock-gateway/" + token + "/pay", "");
-        String form = "State=OK&ResNum=" + resNum + "&RefNum=" + find(paid.body(), "\"RefNum\":\"([^\"]+)\"");
-        assertThat(callback(user, form)).endsWith("/account/wallet");
-        callback(user, form);
+        assertThat(started.body()).contains("\"credited\":true");
         assertThat(user.get("/api/wallet").body()).contains("\"depositRial\":50000000");
     }
 

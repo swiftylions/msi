@@ -1,60 +1,98 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faBars, faChalkboardUser, faGear, faGraduationCap, faHouse, faListUl, faRightToBracket, faTrash, faUser,
-  faUserCircle, faWallet, type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { Link, NavLink, useLocation } from 'react-router'
-import { fetchMe, type Me } from '../features/auth/api'
+  ChevronDown, GraduationCap, House, ListMusic, LogIn, LogOut, Menu, Presentation, ShieldCheck, User, Wallet,
+  type LucideIcon,
+} from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { adminGroups } from '../features/admin/adminMenu'
+import { fetchMe, type Me, post } from '../features/auth/api'
 import { tr } from './i18n'
 import { ModeBanner } from './ModeBanner'
 import { LangToggle, ThemeToggle } from './theme'
 
-type Item = { to: string; label: string; icon: IconDefinition; end?: boolean }
-type Section = { title?: string; items: Item[] }
+type Leaf = { to: string; label: string; icon?: LucideIcon; end?: boolean }
+/** A group only opens and closes; it is never a link. Its children are links or further groups. */
+type Group = { id: string; label: string; icon?: LucideIcon; children: (Leaf | Group)[] }
+type Node = Leaf | Group
+
+const isGroup = (node: Node): node is Group => 'children' in node
 
 /** The menu for this visitor. The server still decides what each page lets them do. */
-function sections(me: Me | null | undefined): Section[] {
-  const all: Section[] = [{ items: [{ to: '/', label: tr('دوره‌ها', 'Courses'), icon: faHouse, end: true }] }]
-  if (me) {
-    all.push(
-      {
-        title: tr('یادگیری', 'Learning'),
-        items: [
-          { to: '/account/courses/purchased', label: tr('دوره‌های خریداری‌شده', 'Purchased courses'), icon: faGraduationCap },
-          { to: '/account/playlists', label: tr('پلی‌لیست‌های من', 'My playlists'), icon: faListUl },
-        ],
-      },
-      {
-        title: tr('تدریس', 'Teaching'),
-        items: [
-          { to: '/account/courses/uploaded', label: tr('دوره‌های من', 'My courses'), icon: faChalkboardUser },
-          { to: '/account/courses/trash', label: tr('سطل زباله', 'Trash'), icon: faTrash },
-        ],
-      },
-      { title: tr('مالی', 'Money'), items: [{ to: '/account/wallet', label: tr('کیف پول', 'Wallet'), icon: faWallet }] },
-    )
-    if (me.role === 'ADMIN' || me.role === 'OWNER') {
-      all.push({ title: tr('مدیریت', 'Administration'), items: [{ to: '/admin', label: tr('پنل مدیریت', 'Admin panel'), icon: faGear }] })
-    }
-    all.push({
-      title: tr('حساب', 'Account'),
-      items: [
-        { to: '/account', label: tr('حساب من', 'My account'), icon: faUserCircle, end: true },
-        { to: '/account/profile', label: tr('پروفایل', 'Profile'), icon: faUser },
+function menu(me: Me | null | undefined): Node[] {
+  const nodes: Node[] = [{ to: '/', label: tr('دوره‌ها', 'Courses'), icon: House, end: true }]
+  if (!me) return [...nodes, { to: '/account', label: tr('ورود / ثبت‌نام', 'Sign in / Register'), icon: LogIn }]
+  nodes.push(
+    {
+      id: 'learning', label: tr('یادگیری', 'Learning'), icon: GraduationCap,
+      children: [
+        { to: '/account/courses/purchased', label: tr('دوره‌های خریداری‌شده', 'Purchased courses') },
+        { to: '/account/playlists', label: tr('پلی‌لیست‌های من', 'My playlists') },
       ],
+    },
+    {
+      id: 'teaching', label: tr('تدریس', 'Teaching'), icon: Presentation,
+      children: [
+        { to: '/account/courses/uploaded', label: tr('دوره‌های من', 'My courses') },
+        { to: '/account/courses/trash', label: tr('سطل زباله', 'Trash') },
+      ],
+    },
+    { to: '/account/wallet', label: tr('کیف پول', 'Wallet'), icon: Wallet },
+  )
+  if (me.role === 'ADMIN' || me.role === 'OWNER') {
+    const owner = me.role === 'OWNER'
+    nodes.push({
+      id: 'admin', label: tr('پنل مدیریت', 'Admin panel'), icon: ShieldCheck,
+      children: adminGroups()
+        .map((g): Group => ({
+          id: `admin:${g.title}`, label: g.title,
+          children: g.entries.filter((e) => owner || !e.ownerOnly).map((e) => ({ to: e.to, label: e.label })),
+        }))
+        .filter((g) => g.children.length > 0),
     })
-  } else {
-    all.push({ items: [{ to: '/account', label: tr('ورود / ثبت‌نام', 'Sign in / Register'), icon: faRightToBracket }] })
   }
-  return all
+  nodes.push({ to: '/account', label: tr('حساب من', 'My account'), icon: User, end: true })
+  return nodes
 }
 
-const ITEM = 'flex items-center gap-3 rounded-full px-4 py-2 transition hover:bg-brand-moss/10'
+const ROW = 'flex w-full items-center gap-3 rounded-full px-4 py-2 text-start transition hover:bg-brand-moss/15'
+const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const
+
+const contains = (node: Node, path: string): boolean =>
+  isGroup(node) ? node.children.some((c) => contains(c, path)) : path === node.to || path.startsWith(`${node.to}/`)
+
+function Entry({ node, path, depth }: { node: Node; path: string; depth: number }) {
+  const [open, setOpen] = useState(() => isGroup(node) && (contains(node, path) || (depth === 0 && node.id !== 'admin')))
+  // Opening follows the page: arriving at a page inside a closed group opens it.
+  useEffect(() => { if (isGroup(node) && contains(node, path)) setOpen(true) }, [path])  // eslint-disable-line react-hooks/exhaustive-deps
+  const indent = depth > 0 ? { paddingInlineStart: `${0.75 + depth * 0.75}rem` } : undefined
+
+  if (!isGroup(node)) {
+    const Icon = node.icon
+    return (
+      <NavLink to={node.to} end={node.end} style={indent}
+        className={({ isActive }) => `${ROW} ${isActive ? 'bg-brand-moss/25 font-bold shadow-s' : ''}`}>
+        {Icon ? <Icon {...ICON} className="opacity-80" /> : depth === 0 ? null : <span className="w-[18px]" />}
+        <span className="flex-1">{node.label}</span>
+      </NavLink>
+    )
+  }
+  const Icon = node.icon
+  return (
+    <div className="flex flex-col gap-1">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={indent} className={ROW}>
+        {Icon ? <Icon {...ICON} className="opacity-80" /> : <span className="w-[18px]" />}
+        <span className="flex-1 font-bold">{node.label}</span>
+        <ChevronDown {...ICON} size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && node.children.map((child, i) => <Entry key={isGroup(child) ? child.id : child.to + i} node={child} path={path} depth={depth + 1} />)}
+    </div>
+  )
+}
 
 /** Sidebar on wide screens; a drawer behind a menu button on phones. */
 export function AppShell({ lang, setLang, children }: { lang: 'fa' | 'en'; setLang: (lang: 'fa' | 'en') => void; children: ReactNode }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const [me, setMe] = useState<Me | null>()
   const [open, setOpen] = useState(false)
 
@@ -67,15 +105,22 @@ export function AppShell({ lang, setLang, children }: { lang: 'fa' | 'en'; setLa
 
   useEffect(() => setOpen(false), [location.pathname])
 
+  async function logout() {
+    if ((await post('logout')) === 204) {
+      setMe(null)
+      navigate('/', { replace: true })
+    }
+  }
+
   const brand = tr('مدرسه موسیقی ایران', 'Iran Music School')
   return (
     <div className="min-h-screen lg:flex">
       <a href="#content" className="sr-only focus:not-sr-only">{tr('پرش به محتوا', 'Skip to content')}</a>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-brand-moss/20 bg-paper p-3 lg:hidden">
-        <button type="button" className="rounded-full border border-brand-moss/30 px-3 py-1 text-lg" aria-expanded={open}
+        <button type="button" className="rounded-full border border-brand-moss/30 p-2" aria-expanded={open}
           aria-controls="menu" onClick={() => setOpen(!open)}>
-          <FontAwesomeIcon icon={faBars} /><span className="sr-only">{tr('منو', 'Menu')}</span>
+          <Menu {...ICON} /><span className="sr-only">{tr('منو', 'Menu')}</span>
         </button>
         <Link to="/" className="text-lg font-bold text-brand-moss">{brand}</Link>
         <ThemeToggle />
@@ -86,23 +131,21 @@ export function AppShell({ lang, setLang, children }: { lang: 'fa' | 'en'; setLa
       <aside id="menu" key={lang}
         className={`${open ? 'fixed inset-y-0 start-0 z-40 flex shadow-xl' : 'hidden'} w-72 flex-col gap-4 overflow-y-auto border-e border-brand-moss/20 bg-paper p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:shadow-none`}>
         <Link to="/" className="hidden text-xl font-bold text-brand-moss lg:block">{brand}</Link>
-        <nav aria-label={tr('اصلی', 'Main')} className="flex flex-1 flex-col gap-4">
-          {sections(me).map((section, i) => (
-            <div key={i} className="flex flex-col gap-1">
-              {section.title && <h2 className="px-3 text-xs font-bold uppercase opacity-60">{section.title}</h2>}
-              {section.items.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end}
-                  className={({ isActive }) => `${ITEM} ${isActive ? 'bg-brand-moss/15 font-bold shadow-s' : ''}`}>
-                  <FontAwesomeIcon icon={item.icon} className="w-4 opacity-70" fixedWidth />
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-          ))}
+        <nav aria-label={tr('اصلی', 'Main')} className="flex flex-1 flex-col gap-1">
+          {menu(me).map((node, i) => <Entry key={isGroup(node) ? node.id : node.to + i} node={node} path={location.pathname} depth={0} />)}
         </nav>
-        <div className="flex items-center gap-2 border-t border-brand-moss/20 pt-3">
-          <span className="hidden lg:block"><ThemeToggle /></span>
-          <LangToggle lang={lang} onChange={setLang} />
+        <div className="flex flex-col gap-3 border-t border-brand-moss/20 pt-3">
+          {me && (
+            <button type="button" className={ROW} onClick={logout}>
+              <LogOut {...ICON} className="opacity-80" />
+              <span className="flex-1">{tr('خروج', 'Sign out')}</span>
+              <bdi dir="ltr" className="text-xs opacity-70">{me.phone}</bdi>
+            </button>
+          )}
+          <div className="flex items-center gap-2">
+            <span className="hidden lg:block"><ThemeToggle /></span>
+            <LangToggle lang={lang} onChange={setLang} />
+          </div>
         </div>
       </aside>
 

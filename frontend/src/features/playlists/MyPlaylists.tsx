@@ -1,11 +1,16 @@
-import { type FormEvent } from 'react'
+import { GraduationCap, Heart, ListMusic, Plus, Presentation } from 'lucide-react'
+import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { LoadState } from '../../shared/LoadState'
-import { BUTTON, INPUT } from '../../shared/styles'
+import { INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 import { useTitle } from '../../shared/useTitle'
+import { Owned } from './PlaylistPage'
 import { BUILT_IN, type Mine, type Visibility } from './types'
 import { useAction } from './useAction'
+
+const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const
+const ROW = 'flex w-full items-center gap-3 rounded-full px-4 py-2 text-start transition hover:bg-brand-moss/15'
 
 function PublicSwitch({ name, visibility, busy, onChange }: {
   name: string
@@ -14,7 +19,7 @@ function PublicSwitch({ name, visibility, busy, onChange }: {
   onChange: (next: Visibility) => void
 }) {
   return (
-    <label className="flex items-center gap-1 text-sm">
+    <label className="flex items-center gap-2 text-sm">
       <input type="checkbox" disabled={busy} checked={visibility === 'PUBLIC'} aria-label={`عمومی بودن ${name}`}
         onChange={(e) => onChange(e.target.checked ? 'PUBLIC' : 'PRIVATE')} />
       در پروفایلم دیده شود
@@ -22,58 +27,65 @@ function PublicSwitch({ name, visibility, busy, onChange }: {
   )
 }
 
+/** The lists on the left, what is inside the chosen one on the right: add and remove both happen here. */
 export function MyPlaylists() {
   useTitle('پلی‌لیست‌های من')
   const { data, status, reload } = useLoad<Mine>('/api/my-playlists')
   const { run, busy, error } = useAction(reload)
+  const [selected, setSelected] = useState('favorites')
+  const [title, setTitle] = useState('')
   if (!data) return <LoadState status={status} />
 
-  async function create(event: FormEvent<HTMLFormElement>) {
+  const favorites = data.builtIn.find((p) => p.kind === 'FAVORITES')
+  const current = data.custom.find((p) => p.id === selected)
+
+  async function create(event: FormEvent) {
     event.preventDefault()
-    const form = event.currentTarget
-    const values = new FormData(form)
-    const created = await run('POST', '/api/my-playlists', {
-      title: values.get('title'),
-      visibility: values.get('public') ? 'PUBLIC' : 'PRIVATE',
-    })
-    if (created) form.reset()
+    if (!title.trim()) return
+    const response = await run('POST', '/api/my-playlists', { title: title.trim(), visibility: 'PRIVATE' })
+    if (response) setTitle('')
   }
 
-  const row = 'flex flex-wrap items-center gap-3 rounded-2xl border border-brand-moss/20 p-3'
-
   return (
-    <section className="flex w-full max-w-xl flex-col gap-4 text-start">
-      <h2 className="text-xl font-bold">پلی‌لیست‌های من</h2>
-      <ul className="flex flex-col gap-2">
-        {data.builtIn.map((p) => (
-          <li key={p.kind} className={row}>
-            <Link className="flex-1 font-bold link" to={BUILT_IN[p.kind].path}>{BUILT_IN[p.kind].title}</Link>
-            <PublicSwitch name={BUILT_IN[p.kind].title} visibility={p.visibility} busy={busy}
-              onChange={(visibility) => run('PUT', `/api/my-playlists/visibility/${p.kind}`, { visibility })} />
-          </li>
-        ))}
+    <section className="grid w-full max-w-4xl gap-6 text-start md:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="flex flex-col gap-1">
+        <h2 className="px-2 pb-2 text-xl font-bold">پلی‌لیست‌های من</h2>
+        <button type="button" onClick={() => setSelected('favorites')}
+          className={`${ROW} ${selected === 'favorites' ? 'bg-brand-moss/25 font-bold' : ''}`}>
+          <Heart {...ICON} /> <span className="flex-1">{BUILT_IN.FAVORITES.title}</span>
+        </button>
         {data.custom.map((p) => (
-          <li key={p.id} className={row}>
-            <Link className="flex-1 link" to={`/account/playlists/${p.id}`}>{p.title}</Link>
-            <span className="text-sm">{p.courses.toLocaleString('fa')} دوره</span>
-            <PublicSwitch name={p.title} visibility={p.visibility} busy={busy}
-              onChange={(visibility) => run('PUT', `/api/my-playlists/${p.id}`, { title: p.title, visibility })} />
-          </li>
+          <button key={p.id} type="button" onClick={() => setSelected(p.id)}
+            className={`${ROW} ${selected === p.id ? 'bg-brand-moss/25 font-bold' : ''}`}>
+            <ListMusic {...ICON} /> <span className="flex-1">{p.title}</span>
+            <span className="text-sm opacity-70">{p.courses.toLocaleString('fa')}</span>
+          </button>
         ))}
-      </ul>
-      <form onSubmit={create} className="flex flex-wrap items-end gap-2">
-        <label className="min-w-40 flex-1">
-          پلی‌لیست جدید
-          <input className={INPUT} name="title" required maxLength={100} />
-        </label>
-        <label className="flex items-center gap-1">
-          <input type="checkbox" name="public" />
-          عمومی
-        </label>
-        <button type="submit" className={BUTTON} disabled={busy}>ساختن</button>
-      </form>
-      {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <Link className="link" to="/account">بازگشت به حساب</Link>
+        <form onSubmit={create} className="mt-2 flex items-center gap-1 px-1">
+          <input className={INPUT + ' !rounded-full'} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100}
+            placeholder="پلی‌لیست جدید" aria-label="پلی‌لیست جدید" />
+          <button type="submit" aria-label="ساختن پلی‌لیست" disabled={busy || !title.trim()}
+            className="rounded-full bg-action p-2 text-white disabled:opacity-50"><Plus size={18} aria-hidden /></button>
+        </form>
+        {error && <p role="alert" className="text-brand-red">{error}</p>}
+        <div className="mt-3 flex flex-col gap-1 border-t border-brand-moss/20 pt-3">
+          <Link className={ROW} to={BUILT_IN.PURCHASED.path}><GraduationCap {...ICON} /> {BUILT_IN.PURCHASED.title}</Link>
+          <Link className={ROW} to={BUILT_IN.UPLOADED.path}><Presentation {...ICON} /> {BUILT_IN.UPLOADED.title}</Link>
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <Owned key={selected} id={selected} onChanged={reload}
+          onDeleted={() => { setSelected('favorites'); reload() }} />
+        {selected === 'favorites' && favorites && (
+          <PublicSwitch name={BUILT_IN.FAVORITES.title} visibility={favorites.visibility} busy={busy}
+            onChange={(visibility) => run('PUT', '/api/my-playlists/visibility/FAVORITES', { visibility })} />
+        )}
+        {current && (
+          <PublicSwitch name={current.title} visibility={current.visibility} busy={busy}
+            onChange={(visibility) => run('PUT', `/api/my-playlists/${current.id}`, { title: current.title, visibility })} />
+        )}
+      </div>
     </section>
   )
 }

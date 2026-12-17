@@ -12,7 +12,7 @@ const ERRORS: Record<number, string> = {
 }
 const genericError = () => tr('خطایی رخ داد. دوباره امتحان کنید.', 'Something went wrong. Please try again.')
 const INPUT = 'w-full rounded-xl border border-brand-moss/30 p-2'
-const BUTTON = 'w-full rounded-full bg-brand-moss px-5 py-2 font-bold text-white shadow-m transition hover:brightness-110 active:scale-95 disabled:opacity-50'
+const BUTTON = 'w-full rounded-full bg-action px-5 py-2 font-bold text-white shadow-m transition hover:brightness-110 active:scale-95 disabled:opacity-50'
 
 export function AuthPanel() {
   const navigate = useNavigate()
@@ -59,52 +59,16 @@ export function AuthPanel() {
     })
   }
 
-  const logout = () =>
-    run(async () => {
-      const status = await post('logout')
-      if (status !== 204) return setError(genericError())
-      setMe(null)
-    })
-
   if (me === undefined) return <p>…</p>
 
   if (me) {
-    const staff = me.role === 'ADMIN' || me.role === 'OWNER'
-    const groups: { title: string; links: [string, string][] }[] = [
-      { title: tr('یادگیری', 'Learning'), links: [['/account/courses/purchased', tr('دوره‌های خریداری‌شده', 'Purchased courses')], ['/account/playlists', tr('پلی‌لیست‌های من', 'My playlists')]] },
-      { title: tr('تدریس', 'Teaching'), links: [['/account/courses/uploaded', tr('دوره‌های من', 'My courses')], ['/account/courses/trash', tr('سطل زباله‌ی من', 'My trash')]] },
-      { title: tr('مالی', 'Money'), links: [['/account/wallet', tr('کیف پول', 'Wallet')]] },
-      { title: tr('حساب', 'Account'), links: [['/account/profile', tr('پروفایل من', 'My profile')]] },
-    ]
-    if (staff) {
-      groups.push({
-        title: tr('مدیریت', 'Administration'),
-        links: [['/admin', tr('پنل مدیریت', 'Admin panel')]],
-      })
-    }
     return (
-      <section className="flex w-full max-w-3xl flex-col gap-4 text-start">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p>
-            {tr('وارد شدید:', 'Signed in:')} <bdi dir="ltr">{me.phone}</bdi>
-          </p>
-          <button type="button" className={BUTTON} disabled={busy} onClick={logout}>
-            {tr('خروج', 'Sign out')}
-          </button>
-        </div>
-        {error && <p role="alert" className="text-brand-red">{error}</p>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {groups.map((group) => (
-            <nav key={group.title} aria-label={group.title} className="flex flex-col gap-2 rounded-2xl bg-brand-sky/15 p-3">
-              <h2 className="font-bold">{group.title}</h2>
-              {group.links.map(([to, label]) => (
-                <Link key={to} className="link" to={to}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          ))}
-        </div>
+      <section className="flex w-full max-w-md flex-col gap-1 rounded-2xl border border-brand-moss/20 p-4 text-start shadow-s">
+        <h2 className="text-lg font-bold">{tr('حساب من', 'My account')}</h2>
+        <p>
+          {tr('وارد شدید:', 'Signed in:')} <bdi dir="ltr">{me.phone}</bdi>
+        </p>
+        <p className="text-sm opacity-70">{tr('از منوی کناری به بقیه‌ی بخش‌ها بروید؛ خروج هم همان‌جاست.', 'Use the menu for everything else; sign out is there too.')}</p>
       </section>
     )
   }

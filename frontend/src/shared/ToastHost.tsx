@@ -15,7 +15,7 @@ export function ToastHost() {
   if (!toast) return null
 
   return (
-    <div className="fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-brand-moss px-4 py-3 text-white shadow-xl"
+    <div className="fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-action px-4 py-3 text-white shadow-xl"
       role="status" aria-live="polite">
       <span>{toast.message}</span>
       <button type="button" className="shrink-0 rounded px-2 py-1 text-white/80 hover:text-white"

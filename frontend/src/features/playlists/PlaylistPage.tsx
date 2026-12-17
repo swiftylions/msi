@@ -14,10 +14,11 @@ export function MyPlaylist() {
   return <Owned key={id} id={encodeURIComponent(id)} />
 }
 
-function Owned({ id }: { id: string }) {
+/** @param onChanged tells a surrounding page (the list of lists) that the contents changed; @param onDeleted replaces going back */
+export function Owned({ id, onChanged, onDeleted }: { id: string; onChanged?: () => void; onDeleted?: () => void }) {
   const url = `/api/my-playlists/${id}`
   const { data, status, reload } = useLoad<Detail>(url)
-  const { run, busy, error } = useAction(reload)
+  const { run, busy, error } = useAction(() => { reload(); onChanged?.() })
   const navigate = useNavigate()
   useTitle(data && playlistTitle(data))
   if (!data) return <LoadState status={status} />
@@ -38,7 +39,7 @@ function Owned({ id }: { id: string }) {
 
   async function destroy() {
     if (!window.confirm(`پلی‌لیست «${data!.title}» حذف شود؟`)) return
-    if (await run('DELETE', url)) navigate('/account/playlists', { replace: true })
+    if (await run('DELETE', url)) { if (onDeleted) onDeleted(); else navigate('/account/playlists', { replace: true }) }
   }
 
   return (
@@ -70,7 +71,7 @@ function Owned({ id }: { id: string }) {
                 <button type="button" className="link" disabled={busy} onClick={() => move(i, 1)}>پایین‌تر</button>
               )}
               <button type="button" className="text-brand-red link" disabled={busy}
-                onClick={() => run('DELETE', `${url}/courses/${course.id}`)}>برداشتن</button>
+                onClick={() => run('DELETE', `${url}/courses/${course.id}`)}>حذف از این پلی‌لیست</button>
             </div>
           </CourseCard>
         ))}
@@ -80,7 +81,7 @@ function Owned({ id }: { id: string }) {
           حذف پلی‌لیست
         </button>
       )}
-      <Link className="link" to="/account/playlists">همه‌ی پلی‌لیست‌ها</Link>
+      {!onDeleted && <Link className="link" to="/account/playlists">همه‌ی پلی‌لیست‌ها</Link>}
     </section>
   )
 }

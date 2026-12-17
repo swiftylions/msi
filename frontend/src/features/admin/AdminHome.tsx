@@ -4,42 +4,7 @@ import { tr } from '../../shared/i18n'
 import { LoadState } from '../../shared/LoadState'
 import { useTitle } from '../../shared/useTitle'
 import { fetchMe, type Me } from '../auth/api'
-
-type Entry = { to: string; label: string; hint: string; ownerOnly?: boolean }
-
-/** What each staff role may open. The server enforces the same rules; this only keeps the screen tidy. */
-function groups(): { title: string; entries: Entry[] }[] {
-  return [
-    {
-      title: tr('محتوا و دوره‌ها', 'Content and courses'),
-      entries: [
-        { to: '/admin/reviews', label: tr('بررسی دوره‌ها', 'Course reviews'), hint: tr('دوره‌های منتظر تأیید', 'Courses waiting for approval') },
-        { to: '/admin/courses', label: tr('مدیریت دوره‌ها', 'Manage courses'), hint: tr('همه‌ی دوره‌ها؛ توقیف و بایگانی', 'All courses; suspend and archive') },
-        { to: '/admin/suspensions', label: tr('دوره‌های توقیف‌شده', 'Suspended courses'), hint: tr('گزارش توقیف و حذف نهایی', 'Suspension reports and final removal') },
-      ],
-    },
-    {
-      title: tr('کاربران و دسترسی', 'Users and access'),
-      entries: [
-        { to: '/admin/users', label: tr('مدیریت کاربران', 'Manage users'), hint: tr('تعلیق و نقش کاربران', 'Suspend users, staff roles') },
-        { to: '/admin/access', label: tr('دسترسی دوره‌ها', 'Course access'), hint: tr('دادن یا لغو دسترسی یک کاربر به یک دوره', 'Give or take away one user’s access to a course') },
-      ],
-    },
-    {
-      title: tr('حسابداری و مالی', 'Accounting and finance'),
-      entries: [
-        { to: '/admin/accounting', label: tr('حسابداری', 'Accounting'), hint: tr('کمیسیون و تعدیل قیمت (ثبت تغییر فقط مالک)', 'Commission and price adjustment (only the owner can change)') },
-        { to: '/admin/finance', label: tr('امور مالی', 'Finance'), hint: tr('فروش‌ها، دفتر، بازپرداخت و برداشت‌ها', 'Sales, ledger, refunds and withdrawals'), ownerOnly: true },
-      ],
-    },
-    {
-      title: tr('تنظیمات سایت', 'Site settings'),
-      entries: [
-        { to: '/admin/video', label: tr('تنظیمات ویدیو', 'Video settings'), hint: tr('قفل IP لینک ویدیو', 'Video link IP lock'), ownerOnly: true },
-      ],
-    },
-  ]
-}
+import { adminGroups } from './adminMenu'
 
 export function AdminHome() {
   useTitle(tr('پنل مدیریت', 'Admin panel'))
@@ -59,7 +24,7 @@ export function AdminHome() {
   return (
     <section className="flex w-full max-w-3xl flex-col gap-6 text-start">
       <h2 className="text-xl font-bold">{tr('پنل مدیریت', 'Admin panel')}</h2>
-      {groups()
+      {adminGroups()
         .map((g) => ({ ...g, entries: g.entries.filter((e) => owner || !e.ownerOnly) }))
         .filter((g) => g.entries.length > 0)
         .map((g) => (

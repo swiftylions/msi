@@ -57,7 +57,7 @@ class ArvanStorageTest {
         // The player can ask for the links instead of being redirected, to offer every quality.
         var info = teacher.get(video + "?as=json");
         assertThat(info.statusCode()).isEqualTo(200);
-        assertThat(info.body()).contains("\"mp4\":\"https://fake.arvanvod.invalid/", "master.m3u8");
+        assertThat(info.body()).contains("\"mp4\":\"https://fake.arvanvod.invalid/", "\"height\":240", "\"height\":720");
         assertThat(info.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
         assertThat(stranger.get(video + "?as=json").statusCode()).isEqualTo(404);
 

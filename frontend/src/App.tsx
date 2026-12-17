@@ -24,7 +24,6 @@ const MyPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((
 const SharedPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.SharedPlaylist })))
 const Purchased = lazy(() => import('./features/learn/Purchased').then((m) => ({ default: m.Purchased })))
 const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
-const MockBank = lazy(() => import('./features/checkout/MockBank').then((m) => ({ default: m.MockBank })))
 const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })))
 const FinanceDesk = lazy(() => import('./features/wallet/FinanceDesk').then((m) => ({ default: m.FinanceDesk })))
@@ -61,7 +60,6 @@ export function App() {
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/suspensions" element={<Suspensions />} />
             <Route path="/admin/accounting" element={<Accounting />} />
-            <Route path="/checkout/mock-bank" element={<MockBank />} />
             <Route path="/checkout/orders/:id" element={<OrderPage />} />
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />

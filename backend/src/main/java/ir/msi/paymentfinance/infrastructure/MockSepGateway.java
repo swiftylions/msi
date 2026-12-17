@@ -53,6 +53,11 @@ public class MockSepGateway implements PaymentGateway {
                 : new Verification(true, 0, "OK", amount);
     }
 
+    @Override
+    public Optional<String> payInstantly(String token) {
+        return pay(token);
+    }
+
     public Optional<Session> session(String token) {
         return Optional.ofNullable(sessions.get(token));
     }

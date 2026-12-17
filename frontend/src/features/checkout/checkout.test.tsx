@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { BuyButton } from './BuyButton'
-import { MockBank } from './MockBank'
 import { OrderPage } from './OrderPage'
 
 afterEach(() => {
@@ -23,30 +22,27 @@ function server(answers: Record<string, { status: number; body?: unknown }>) {
   return fetchMock
 }
 
-test('buying says so when payments are switched off', async () => {
-  server({ 'POST /api/courses/c1/orders': { status: 503 } })
-  render(<MemoryRouter><BuyButton courseId="c1" priceRial={10} /></MemoryRouter>)
-  fireEvent.click(screen.getByRole('button', { name: 'خرید دوره' }))
-  expect(await screen.findByText('پرداخت هنوز فعال نشده است.')).toBeDefined()
+test('with enough in the deposit wallet, buying asks once and then opens the course', async () => {
+  const fetchMock = server({
+    'GET /api/wallet': { status: 200, body: { depositRial: 100, topupMaxRial: 1000 } },
+    'POST /api/courses/c1/wallet-purchase': { status: 201, body: { id: 'o1' } },
+  })
+  render(<MemoryRouter initialEntries={['/c']}><Routes>
+    <Route path="/c" element={<BuyButton courseId="c1" priceRial={10} />} />
+    <Route path="/learn/c1" element={<p>learning</p>} />
+  </Routes></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: /^خرید دوره/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'تأیید و خرید' }))
+  expect(await screen.findByText('learning')).toBeDefined()
+  expect(fetchMock).toHaveBeenCalledWith('/api/courses/c1/wallet-purchase', expect.objectContaining({ method: 'POST' }))
 })
 
-test('the pretend bank posts the answer back the way a bank does', async () => {
-  server({
-    'GET /api/mock-gateway/t1': { status: 200, body: { amountRial: 1_200_000 } },
-    'POST /api/mock-gateway/t1/pay': {
-      status: 200,
-      body: { redirectUrl: 'http://site/api/payments/saman/callback', callback: { State: 'OK', RefNum: 'MOCK-1' } },
-    },
-  })
-  const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {})
-  render(<MemoryRouter initialEntries={['/checkout/mock-bank?token=t1']}><MockBank /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: 'پرداخت موفق' }))
-  await waitFor(() => expect(submit).toHaveBeenCalled())
-  const form = document.querySelector('form')!
-  expect(form.method).toBe('post')
-  expect(form.action).toBe('http://site/api/payments/saman/callback')
-  expect(new FormData(form).get('RefNum')).toBe('MOCK-1')
-  form.remove()
+test('short of money, buying opens the top-up dialog with the missing amount', async () => {
+  server({ 'GET /api/wallet': { status: 200, body: { depositRial: 0, topupMaxRial: 100_000_000 } } })
+  render(<MemoryRouter><BuyButton courseId="c1" priceRial={50_000} /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: /^خرید دوره/ }))
+  expect(await screen.findByRole('dialog', { name: 'شارژ کیف واریزی' })).toBeDefined()
+  expect((screen.getByLabelText('مبلغ شارژ (تومان)') as HTMLInputElement).value).toBe('5000')
 })
 
 test('an unanswered payment can be checked again', async () => {
