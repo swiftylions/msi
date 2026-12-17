@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { adminGroups } from '../features/admin/adminMenu'
-import { fetchMe, type Me, post } from '../features/auth/api'
+import { AUTH_CHANGED, fetchMe, type Me, post } from '../features/auth/api'
 import { tr } from './i18n'
 import { ModeBanner } from './ModeBanner'
 import { LangToggle, ThemeToggle } from './theme'
@@ -96,18 +96,23 @@ export function AppShell({ lang, setLang, children }: { lang: 'fa' | 'en'; setLa
   const [me, setMe] = useState<Me | null>()
   const [open, setOpen] = useState(false)
 
-  // Ask again after each page change, so signing in or out shows in the menu at once.
+  // Ask again after each page change and after signing in or out, so the menu is never out of date.
+  const [authVersion, setAuthVersion] = useState(0)
+  useEffect(() => {
+    const changed = () => setAuthVersion((v) => v + 1)
+    window.addEventListener(AUTH_CHANGED, changed)
+    return () => window.removeEventListener(AUTH_CHANGED, changed)
+  }, [])
   useEffect(() => {
     let current = true
     fetchMe().then((account) => { if (current) setMe(account) }).catch(() => { if (current) setMe(null) })
     return () => { current = false }
-  }, [location.pathname])
+  }, [location.pathname, authVersion])
 
   useEffect(() => setOpen(false), [location.pathname])
 
   async function logout() {
     if ((await post('logout')) === 204) {
-      setMe(null)
       navigate('/', { replace: true })
     }
   }

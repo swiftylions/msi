@@ -83,6 +83,13 @@ class AdminCourseController {
         lifecycle.deleteSuspended(me.accountId(), id);
     }
 
+    /** Reserved for OWNER in SecurityConfig: removes any course, even a sold one, with its media. */
+    @DeleteMapping("/api/admin/courses/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteForGood(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        lifecycle.deleteForGood(me.accountId(), id);
+    }
+
     private static boolean siteOwner(AccountPrincipal me) {
         return me.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
     }

@@ -40,6 +40,22 @@ body {
   color: var(--color-ink);
 }
 
+/* A soft glow of the brand colors behind every page; it stays put while the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--color-brand-sky) 16%, transparent), transparent 60%),
+    radial-gradient(50rem 28rem at 0% 110%, color-mix(in srgb, var(--color-brand-violet) 16%, transparent), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
 @layer components {
   /* Links and text buttons are small pill buttons: padding, rounded, tinted, never underlined. */
   .link {

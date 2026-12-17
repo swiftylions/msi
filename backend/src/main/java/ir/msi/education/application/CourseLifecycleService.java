@@ -206,6 +206,19 @@ public class CourseLifecycleService {
         }));
     }
 
+    /**
+     * For content that must never have been on the site, or test content, whatever its state: suspended or not,
+     * published or not, sold or not. Only the site owner gets here. It removes course content and media (the
+     * database rows and the files on the video host); money records belong to another module and stay, so refund
+     * first if buyers must be paid back.
+     */
+    public void deleteForGood(UUID staffId, UUID courseId) {
+        discard(transaction.execute(status -> {
+            Course course = courses.findById(courseId).orElseThrow(CourseLifecycleService::notFound);
+            return purge(course, staffId);
+        }));
+    }
+
     private Course ownedAndNotSuspended(UUID ownerId, UUID courseId) {
         Course course = courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
                 .orElseThrow(CourseLifecycleService::notFound);

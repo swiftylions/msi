@@ -1,8 +1,9 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { LoadState } from '../../shared/LoadState'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { useReveal } from '../../shared/useReveal'
 import { useTitle } from '../../shared/useTitle'
 import { LEVEL_LABEL, TIER_LABEL, TYPE_LABEL } from '../courses/types'
 import { CourseCard } from './CourseCard'
@@ -45,6 +46,8 @@ export function Catalog() {
   const items = data && catching ? data.items.filter((c) => matchesText(c, text)) : data?.items
 
   const categories = useLoad<Category[]>('/api/categories').data ?? []
+  const grid = useRef<HTMLUListElement>(null)
+  useReveal(grid, items?.map((c) => c.id).join() ?? '')
   const filtered = [...params.keys()].some((key) => key !== 'page')
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -59,10 +62,16 @@ export function Catalog() {
   }
 
   return (
-    <section className="flex w-full max-w-4xl flex-col gap-4 text-start">
+    <section className="flex w-full max-w-6xl flex-col gap-6 text-start">
+      <header className="flex flex-col gap-2 py-6 sm:py-10">
+        <h1 className="bg-gradient-to-l from-brand-sky via-brand-violet to-brand-moss bg-clip-text text-3xl font-bold text-transparent sm:text-5xl">
+          {tr('موسیقی و صدا را از استادها یاد بگیرید', 'Learn music and audio from the people who do it')}
+        </h1>
+        <p className="max-w-2xl text-lg opacity-80">{tr('دوره‌های آهنگسازی، میکس، مسترینگ و ساخت صدا، هر وقت و هر جا که بخواهید.', 'Courses in composing, mixing, mastering and sound design, whenever and wherever you like.')}</p>
+      </header>
       {/* Remounted when the URL changes, so the fields follow back and forward. */}
-      <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2 rounded-2xl bg-brand-sky/15 p-3">
-        <label className="min-w-48 flex-1">
+      <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="grid items-end gap-3 rounded-3xl border border-brand-moss/20 bg-brand-moss/10 p-4 backdrop-blur sm:grid-cols-2 lg:grid-cols-4">
+        <label className="sm:col-span-2">
           {tr('جستجو', 'Search')}
           <input className={INPUT} type="search" name="q" maxLength={100} value={text}
             onChange={(e) => setText(e.target.value)} />
@@ -88,7 +97,7 @@ export function Catalog() {
             ))}
           </select>
         </label>
-        <fieldset className="flex gap-3">
+        <fieldset className="flex flex-wrap gap-3">
           <legend>{tr('رده', 'Tier')}</legend>
           {Object.entries(TIER_LABEL).map(([key, label]) => (
             <label key={key} className="flex items-center gap-1">
@@ -105,7 +114,7 @@ export function Catalog() {
         <p role="status" className="text-sm">{tr('نتیجه‌ی موقت از دوره‌های بارگذاری‌شده؛ جستجوی کامل در حال انجام است…', 'Temporary results from the courses already loaded; the full search is running…')}</p>
       )}
       {!data || !items ? <LoadState status={status} /> : items.length === 0 ? <p>{catching ? '…' : tr('دوره‌ای پیدا نشد.', 'No courses found.')}</p> : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={catching}>
+        <ul ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={catching}>
           {items.map((c) => <CourseCard key={c.id} course={c} />)}
         </ul>
       )}

@@ -146,6 +146,21 @@ class CourseRemovalFlowTest {
     }
 
     @Test
+    void onlyTheSiteOwnerCanRemoveAnyCourseForGoodEvenAPublishedOne() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        TestBrowser siteOwner = signedIn("OWNER");
+        String id = published(teacher);
+
+        assertThat(teacher.delete("/api/admin/courses/" + id).statusCode()).isEqualTo(403);
+        assertThat(admin.delete("/api/admin/courses/" + id).statusCode()).isEqualTo(403);
+        assertThat(siteOwner.delete("/api/admin/courses/" + id).statusCode()).isEqualTo(204);
+        assertDataRemoved(id);
+        assertThat(teacher.get("/api/catalog/" + id).statusCode()).isEqualTo(404);
+        assertThat(siteOwner.delete("/api/admin/courses/" + id).statusCode()).isEqualTo(404);
+    }
+
+    @Test
     void staffUseTheOwnerActionsForTheirOwnCourses() throws Exception {
         TestBrowser admin = signedIn("ADMIN");
         String id = submitted(admin);

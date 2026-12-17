@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PlaylistItemRepository extends JpaRepository<PlaylistItem, UUID> {
 
     List<PlaylistItem> findByPlaylistIdOrderByPosition(UUID playlistId);
+
+    void deleteAllByCourseId(UUID courseId);
 }

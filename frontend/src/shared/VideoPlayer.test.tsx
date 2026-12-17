@@ -18,7 +18,8 @@ test('starts with the best quality and lets the viewer pick another', async () =
   const video = container.querySelector('video')!
   await waitFor(() => expect(video.getAttribute('src')).toBe('https://host/720.mp4'))
   expect(fetchMock).toHaveBeenCalledWith('/api/lessons/l1/video?as=json')
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: '0' } })
+  fireEvent.click(screen.getByRole('button', { name: 'کیفیت' }))
+  fireEvent.click(screen.getByRole('menuitemradio', { name: '360p' }))
   expect(video.getAttribute('src')).toBe('https://host/360.mp4')
 })
 
@@ -34,4 +35,16 @@ test('falls back to the plain source when the question fails', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
   const { container } = render(<VideoPlayer src="/api/lessons/l3/video" controls />)
   await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('/api/lessons/l3/video'))
+})
+
+test('a quality that cannot play makes the next lower one start', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ mp4: 'https://host/720.mp4', qualities: [{ height: 360, url: 'https://host/360.mp4' }, { height: 720, url: 'https://host/720.mp4' }] }),
+  }) as Response))
+  const { container } = render(<VideoPlayer src="/api/lessons/l4/video" controls />)
+  const video = container.querySelector('video')!
+  await waitFor(() => expect(video.getAttribute('src')).toBe('https://host/720.mp4'))
+  fireEvent.error(video)
+  expect(video.getAttribute('src')).toBe('https://host/360.mp4')
 })

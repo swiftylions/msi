@@ -1,4 +1,5 @@
 import { Play } from 'lucide-react'
+import { Modal } from '../../shared/Modal'
 import { VideoPlayer } from '../../shared/VideoPlayer'
 import { BUTTON } from '../../shared/styles'
 import { useRef, useState } from 'react'
@@ -36,6 +37,7 @@ function Course({ id }: { id: string }) {
   const access = useLoad(`/api/learn/${encodeURIComponent(id)}`)
   const [busy, setBusy] = useState(false)
   const [suspending, setSuspending] = useState(false)
+  const [purging, setPurging] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const [playing, setPlaying] = useState<PublicLesson>()
@@ -61,6 +63,26 @@ function Course({ id }: { id: string }) {
     const problem = await changeVisibility('archive', courseId, title)
     if (problem) setError(problem)
     else if (problem === '') navigate('/', { replace: true })
+    setBusy(false)
+  }
+
+  /** Site owner only: removes the course and its videos from the server for good. */
+  async function deleteForGood() {
+    setBusy(true)
+    setError('')
+    try {
+      const response = await send('DELETE', `/api/admin/courses/${courseId}`)
+      if (response.status === 204) {
+        setPurging(false)
+        showToast('دوره و ویدیوهایش برای همیشه حذف شد')
+        navigate('/', { replace: true })
+        return
+      }
+      setError('حذف کامل انجام نشد.')
+    } catch {
+      setError('ارتباط با سرور برقرار نشد.')
+    }
+    setPurging(false)
     setBusy(false)
   }
 
@@ -157,13 +179,24 @@ function Course({ id }: { id: string }) {
             </div>
           ))}
         </dl>
-        {(isCourseOwner || canSuspend) && (
+        {(isCourseOwner || canSuspend || me?.role === 'OWNER') && (
           <div className="flex flex-wrap gap-2 border-t border-brand-moss/20 pt-3">
             {isCourseOwner && <button type="button" className={danger} disabled={busy} onClick={archive}>بایگانی دوره</button>}
             {canSuspend && <button type="button" className={danger} disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>}
+            {me?.role === 'OWNER' && <button type="button" className={danger} disabled={busy} onClick={() => setPurging(true)}>حذف کامل</button>}
           </div>
         )}
       </aside>
+      {purging && (
+        <Modal title="حذف کامل دوره" onClose={() => setPurging(false)}>
+          <p>دوره‌ی «{title}» با همه‌ی درس‌ها و ویدیوهایش از سایت و از آروان پاک می‌شود و برگشت ندارد.</p>
+          <p className="text-sm opacity-80">اگر کسی این دوره را خریده، پول او را جداگانه از بخش مالی برگردانید؛ حذف کامل به پول دست نمی‌زند.</p>
+          <div className="flex justify-end gap-2">
+            <button type="button" className="rounded-full border border-brand-moss/30 px-4 py-2" onClick={() => setPurging(false)}>انصراف</button>
+            <button type="button" className={danger} disabled={busy} onClick={deleteForGood}>حذف کامل</button>
+          </div>
+        </Modal>
+      )}
       {suspending && (
         <SuspendCourseDialog courseTitle={title} busy={busy}
           onCancel={() => setSuspending(false)} onConfirm={suspend} />
