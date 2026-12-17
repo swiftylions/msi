@@ -8,6 +8,7 @@ import { PageErrors, ScrollToTop } from './shared/RouteEffects'
 import { LangToggle, ThemeToggle } from './shared/theme'
 import { AppShell } from './shared/AppShell'
 import { ToastHost } from './shared/ToastHost'
+import { InstallPrompt } from './shared/InstallPrompt'
 
 // Visitors do not download the signed-in pages.
 const AccountHome = lazy(() => import('./features/auth/AccountHome'))
@@ -38,6 +39,7 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <ToastHost />
+      <InstallPrompt />
       <AppShell lang={lang} setLang={setLang}>
         <PageErrors><Suspense fallback={<p>…</p>}>
           <Routes>
