@@ -1,3 +1,4 @@
+import { VideoPlayer } from '../../shared/VideoPlayer'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { send } from '../../shared/api'
@@ -62,7 +63,7 @@ function Player({ course }: { course: LearnCourse }) {
       </p>
       <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
         {lesson && (
-          <video key={lesson.id} className="h-full w-full" controls aria-label={lesson.title}
+          <VideoPlayer key={lesson.id} className="h-full w-full" controls aria-label={lesson.title}
             poster={course.cover ? `${base}/cover?v=${course.cover}` : undefined}
             src={`${base}/lessons/${lesson.id}/video`}
             onLoadedMetadata={(e) => resume(e.currentTarget, lesson)}

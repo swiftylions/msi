@@ -80,18 +80,19 @@ class ArvanVideoHost implements VideoHost {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "viewer address unknown");
             }
         }
-        List<String> links;
+        ArvanApi.Links found;
         try {
-            links = arvan.links(videoId(key), Instant.now().plus(linkLifetime), ip).mp4();
+            found = arvan.links(videoId(key), Instant.now().plus(linkLifetime), ip);
         } catch (ArvanException e) {
             log.warn("could not get a video link from ArvanCloud", e);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "video host failed");
         }
+        List<String> links = found.mp4();
         if (links.isEmpty()) {
             // Arvan is still converting the upload.
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "video is still being prepared");
         }
-        return Playback.redirect(URI.create(best(links)));
+        return Playback.redirect(URI.create(best(links)), found.hls() == null ? null : URI.create(found.hls()));
     }
 
     @Override

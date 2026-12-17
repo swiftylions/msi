@@ -1,3 +1,4 @@
+import { VideoPlayer } from '../../shared/VideoPlayer'
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -266,7 +267,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
         <button type="button" className="text-brand-red link" disabled={busy} onClick={onRemove}>حذف</button>
       </div>
       {watching && (
-        <video key={lesson.videoBytes} className="aspect-video w-full rounded bg-black" controls
+        <VideoPlayer key={lesson.videoBytes} className="aspect-video w-full rounded bg-black" controls
           src={`/api/lessons/${lesson.id}/video`} />
       )}
     </li>

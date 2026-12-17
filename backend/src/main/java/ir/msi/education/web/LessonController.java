@@ -115,9 +115,10 @@ class LessonController {
 
     /** Spring answers Range requests for a Resource, so seeking does not re-download. */
     @GetMapping("/api/lessons/{lessonId}/video")
-    ResponseEntity<Resource> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID lessonId) {
+    ResponseEntity<?> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID lessonId,
+            @RequestParam(required = false) String as) {
         boolean reviewer = me.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_OWNER"));
-        return lessons.video(me.accountId(), reviewer, lessonId).response();
+        return lessons.video(me.accountId(), reviewer, lessonId).respond(as);
     }
 }

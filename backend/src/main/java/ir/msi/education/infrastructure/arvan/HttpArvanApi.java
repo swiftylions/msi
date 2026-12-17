@@ -103,10 +103,11 @@ public class HttpArvanApi implements ArvanApi {
                         .retrieve().body(Map.class)
                 : json.get().uri(baseUrl + "/videos/{id}?secure_expire_time={t}&secure_ip={ip}", videoId, expiry,
                         viewerIp).retrieve().body(Map.class)));
+        String hls = video.get("hls_playlist") instanceof String s && !s.isBlank() ? s : null;
         if (video.get("mp4_videos") instanceof List<?> list) {
-            return new Links(list.stream().filter(String.class::isInstance).map(String.class::cast).toList());
+            return new Links(list.stream().filter(String.class::isInstance).map(String.class::cast).toList(), hls);
         }
-        return new Links(List.of());
+        return new Links(List.of(), hls);
     }
 
     @Override

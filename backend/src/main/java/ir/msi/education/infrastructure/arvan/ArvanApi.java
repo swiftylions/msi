@@ -7,8 +7,8 @@ import java.util.List;
 /** The few calls we make to the ArvanCloud video API (see docs/reference/ARVAN_VOD_API_NOTES.md). */
 public interface ArvanApi {
 
-    /** Signed MP4 links of a video; empty while Arvan is still converting it. */
-    record Links(List<String> mp4) {
+    /** Signed links of a video (single-quality MP4 files and the adaptive HLS playlist); empty while converting. */
+    record Links(List<String> mp4, String hls) {
     }
 
     /** A channel with secure links always on; its secret key is made here and never leaves Arvan. Returns its id. */

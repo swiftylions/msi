@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -49,9 +50,9 @@ class LearnController {
     }
 
     @GetMapping("/{courseId}/lessons/{lessonId}/video")
-    ResponseEntity<Resource> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
-            @PathVariable UUID lessonId) {
-        return learning.video(viewer(me), courseId, lessonId).response();
+    ResponseEntity<?> video(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @PathVariable UUID lessonId, @RequestParam(required = false) String as) {
+        return learning.video(viewer(me), courseId, lessonId).respond(as);
     }
 
     @PutMapping("/{courseId}/lessons/{lessonId}/progress")

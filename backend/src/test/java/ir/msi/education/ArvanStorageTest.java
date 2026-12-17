@@ -54,6 +54,13 @@ class ArvanStorageTest {
         long minutes = java.time.Duration.between(java.time.Instant.now(), arvan.lastExpiry).toMinutes();
         assertThat(minutes).isBetween(88L, 90L);
 
+        // The player can ask for the links instead of being redirected, to offer every quality.
+        var info = teacher.get(video + "?as=json");
+        assertThat(info.statusCode()).isEqualTo(200);
+        assertThat(info.body()).contains("\"mp4\":\"https://fake.arvanvod.invalid/", "master.m3u8");
+        assertThat(info.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        assertThat(stranger.get(video + "?as=json").statusCode()).isEqualTo(404);
+
         // The access rules are the same as for files on our own disk.
         assertThat(stranger.download(video, null).statusCode()).isEqualTo(404);
         assertThat(admin.download(video, null).statusCode()).isEqualTo(404);

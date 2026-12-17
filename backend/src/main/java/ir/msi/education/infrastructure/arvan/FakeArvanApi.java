@@ -57,7 +57,7 @@ public class FakeArvanApi implements ArvanApi {
         lastExpiry = expires;
         String base = "https://fake.arvanvod.invalid/" + videoId + "/token/" + expires.getEpochSecond() + "/x/";
         return new Links(List.of(base + "h_240_50k.mp4?secure=true", base + "h_720_50k.mp4?secure=true",
-                base + "h_360_50k.mp4?secure=true"));
+                base + "h_360_50k.mp4?secure=true"), base + "master.m3u8?secure=true");
     }
 
     @Override

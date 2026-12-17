@@ -1,3 +1,4 @@
+import { VideoPlayer } from '../../shared/VideoPlayer'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { send } from '../../shared/api'
@@ -120,7 +121,7 @@ function Course({ id }: { id: string }) {
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
       <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
-          <video key={playing.id} className="h-full w-full" controls autoPlay
+          <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay
             poster={data.cover ? coverUrl(data.id, data.cover) : undefined}
             src={`/api/catalog/${data.id}/lessons/${playing.id}/preview`} aria-label={playing.title} />
         ) : (

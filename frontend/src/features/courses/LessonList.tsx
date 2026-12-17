@@ -1,3 +1,4 @@
+import { VideoPlayer } from '../../shared/VideoPlayer'
 import { clock } from './duration'
 import type { Chapter } from './types'
 
@@ -17,7 +18,7 @@ export function LessonList({ chapters }: { chapters: Chapter[] }) {
                 {lesson.videoName ? (
                   <>
                     <p className="text-sm"><bdi>{lesson.videoName}</bdi></p>
-                    <video key={`${lesson.id}-${lesson.videoBytes}`} className="aspect-video w-full rounded bg-black"
+                    <VideoPlayer key={`${lesson.id}-${lesson.videoBytes}`} className="aspect-video w-full rounded bg-black"
                       controls preload="none" src={`/api/lessons/${lesson.id}/video`} />
                   </>
                 ) : (
