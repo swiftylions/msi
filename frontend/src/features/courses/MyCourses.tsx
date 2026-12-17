@@ -58,7 +58,7 @@ export function MyCourses() {
         {data.map((c) => {
           const action = c.archived ? 'unarchive' : c.everPublished ? 'archive' : 'trash'
           return (
-            <li key={c.id} className="rounded-lg border border-brand-moss/20 p-3">
+            <li key={c.id} className="rounded-2xl border border-brand-moss/20 p-3">
               <Link className="link" to={`/account/courses/uploaded/${c.id}`}>{c.details.title}</Link>
               <span className="mr-2 text-sm text-brand-violet">{STATUS_LABEL[c.status]}</span>
               {c.archived && <span className="mr-2 text-sm">· بایگانی‌شده</span>}
@@ -67,7 +67,7 @@ export function MyCourses() {
                 <button type="button" className="mr-3 text-sm text-brand-red link disabled:opacity-50"
                   disabled={changingId === c.id} onClick={() => change(action, c)}>{ACTION_LABEL[action]}</button>
               ) : (
-                <p className="mt-2 rounded-lg bg-brand-sky/15 p-2 text-sm">
+                <p className="mt-2 rounded-2xl bg-brand-sky/15 p-2 text-sm">
                   <strong className="text-brand-red">توقیف‌شده: </strong>{c.suspensionMessage}
                 </p>
               )}

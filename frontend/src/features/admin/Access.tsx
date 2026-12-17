@@ -67,7 +67,7 @@ export function Access() {
       {grants.data.length === 0 && <p>هنوز دسترسی‌ای داده نشده.</p>}
       <ul className="flex flex-col gap-2">
         {grants.data.map((g) => (
-          <li key={g.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-moss/20 p-3">
+          <li key={g.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-brand-moss/20 p-3">
             <span className="flex-1">{g.courseTitle}</span>
             <bdi dir="ltr">{g.phone}</bdi>
             {g.source === 'ADMIN_GRANT' && (

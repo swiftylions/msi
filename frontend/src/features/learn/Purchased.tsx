@@ -14,7 +14,7 @@ export function Purchased() {
       {data.length === 0 && <p>هنوز به دوره‌ای دسترسی ندارید.</p>}
       <ul className="flex flex-col gap-3">
         {data.map((course) => (
-          <li key={course.id} className="overflow-hidden rounded-lg border border-brand-moss/20">
+          <li key={course.id} className="overflow-hidden rounded-2xl border border-brand-moss/20">
             <Link to={`/learn/${course.id}`} className="flex flex-col gap-2">
               {course.cover && (
                 <img className="aspect-video w-full object-cover" alt=""

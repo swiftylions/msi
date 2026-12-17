@@ -36,7 +36,7 @@ export function WalletPage() {
     <section className="flex w-full max-w-md flex-col gap-5 text-start">
       <h2 className="text-xl font-bold">کیف پول</h2>
 
-      <div className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">
+      <div className="flex flex-col gap-2 rounded-2xl bg-brand-sky/15 p-3">
         <h3 className="font-bold">کیف واریزی: {toman(data.depositRial)}</h3>
         <p className="text-sm">فقط برای خرید دوره؛ برداشت ندارد.</p>
         <Topup max={data.topupMaxRial} />
@@ -47,7 +47,7 @@ export function WalletPage() {
         </ul>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">
+      <div className="flex flex-col gap-2 rounded-2xl bg-brand-sky/15 p-3">
         <h3 className="font-bold">کیف درآمد: {toman(data.availableRial)}</h3>
         {data.heldRial > 0 && <p className="text-sm">در انتظار آزادسازی: {toman(data.heldRial)}</p>}
         <Withdraw data={data} done={reload} />

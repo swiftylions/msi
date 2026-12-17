@@ -61,7 +61,7 @@ export function Catalog() {
   return (
     <section className="flex w-full max-w-4xl flex-col gap-4 text-start">
       {/* Remounted when the URL changes, so the fields follow back and forward. */}
-      <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2 rounded-lg bg-brand-sky/15 p-3">
+      <form key={`${[...params].filter(([k]) => k !== 'q')}|${categories.length}`} role="search" onSubmit={search} className="flex flex-wrap items-end gap-2 rounded-2xl bg-brand-sky/15 p-3">
         <label className="min-w-48 flex-1">
           {tr('جستجو', 'Search')}
           <input className={INPUT} type="search" name="q" maxLength={100} value={text}

@@ -47,7 +47,7 @@ export function BuyButton({ courseId, priceRial }: { courseId: string; priceRial
     <>
       <button type="button" className={BUTTON} disabled={busy} onClick={() => buy('orders')}>{tr('خرید دوره', 'Buy course')}</button>
       {!!wallet && wallet.depositRial >= priceRial && (
-        <button type="button" className="rounded-lg border border-brand-moss px-4 py-2 disabled:opacity-50" disabled={busy}
+        <button type="button" className="rounded-full border border-brand-moss px-4 py-2 disabled:opacity-50" disabled={busy}
           onClick={() => window.confirm(tr(`${toman(priceRial)} از کیف واریزی پرداخت شود؟`, `Pay ${toman(priceRial)} from the deposit wallet?`)) && buy('wallet-purchase')}>
           {tr('خرید از کیف واریزی', 'Buy from deposit wallet')}
         </button>

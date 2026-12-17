@@ -33,7 +33,7 @@ export function CourseEditor() {
 
 function Corrections({ changes }: { changes: CourseState['corrections'] }) {
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-brand-violet/40 p-3 break-words">
+    <section className="flex flex-col gap-2 rounded-2xl border border-brand-violet/40 p-3 break-words">
       <h3 className="font-bold">اصلاحاتی که ادمین انجام داده</h3>
       {changes.map((c) => (
         <dl key={c.field} className="whitespace-pre-line">
@@ -110,13 +110,13 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <Link className="self-start link" to={`/learn/${course.id}`}>تماشای دوره</Link>
       )}
       {suspended && (
-        <p role="alert" className="rounded-lg border border-brand-red/40 p-3">
+        <p role="alert" className="rounded-2xl border border-brand-red/40 p-3">
           <strong className="text-brand-red">دوره توقیف شده و قابل تغییر نیست. </strong>
           {course.suspensionMessage}
         </p>
       )}
       {course.reviewNote && (
-        <p role="note" className="rounded-lg bg-brand-sky/20 p-3">
+        <p role="note" className="rounded-2xl bg-brand-sky/20 p-3">
           <strong>توضیح ادمین: </strong>
           {course.reviewNote}
         </p>
@@ -155,11 +155,11 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <PriceStep courseId={course.id} locked={suspended} />
       </section>
       <section {...panel(5)}>
-        <dl className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4 break-words">
+        <dl className="flex flex-col gap-2 rounded-2xl border border-brand-moss/20 p-4 break-words">
           <dt className="font-bold">{details.title}</dt>
           <dd>
             {course.cover
-              ? <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(course.id, course.cover)} alt="" />
+              ? <img className="aspect-video w-full rounded-2xl object-cover" src={coverUrl(course.id, course.cover)} alt="" />
               : 'بدون کاور'}
           </dd>
           <dd>{TYPE_LABEL[details.type]}، {LEVEL_LABEL[details.level]}{tierSuffix(details.tier)}</dd>

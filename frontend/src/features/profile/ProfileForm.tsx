@@ -10,7 +10,7 @@ const ERRORS: Record<number, string> = {
   422: 'نام کاربری قابل تغییر نیست.',
 }
 const GENERIC_ERROR = 'خطایی رخ داد. دوباره امتحان کنید.'
-const INPUT = 'w-full rounded-lg border border-brand-moss/30 p-2 read-only:bg-brand-moss/10'
+const INPUT = 'w-full rounded-xl border border-brand-moss/30 p-2 read-only:bg-brand-moss/10'
 
 export function ProfileForm() {
   const [state, setState] = useState<'loading' | 'ready' | 'signedOut' | 'failed'>('loading')
@@ -92,7 +92,7 @@ export function ProfileForm() {
         </p>
       )}
       <button type="submit" disabled={busy}
-        className="rounded-lg bg-brand-moss p-2 text-white disabled:opacity-50">
+        className="rounded-2xl bg-brand-moss p-2 text-white disabled:opacity-50">
         ذخیره
       </button>
       {savedUsername && <Link className="link" to={`/${savedUsername}`}>دیدن صفحه‌ی عمومی</Link>}

@@ -24,7 +24,7 @@ export function CoverField({ courseId, cover, editable, reload }: Props) {
   return (
     <div className="flex flex-col gap-2">
       {cover && (
-        <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(courseId, cover)} alt="کاور دوره" />
+        <img className="aspect-video w-full rounded-2xl object-cover" src={coverUrl(courseId, cover)} alt="کاور دوره" />
       )}
       {editable && (
         <label>

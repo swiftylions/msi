@@ -10,7 +10,7 @@ import { tr } from '../../shared/i18n'
 /** One course in any list, always with its publisher's name. */
 export function CourseCard({ course: c, children }: { course: PublicCourse; children?: ReactNode }) {
   return (
-    <li className="rounded-lg border border-brand-moss/20 p-4 break-words">
+    <li className="rounded-2xl border border-brand-moss/20 p-4 break-words">
       {c.cover && (
         <img className="mb-2 aspect-video w-full rounded object-cover" src={coverUrl(c.id, c.cover)} alt=""
           loading="lazy" />

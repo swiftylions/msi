@@ -75,7 +75,7 @@ export function FinanceDesk() {
     act('PUT', '/limits', { minRial: rial('min'), maxRial: rial('max') })
   }
 
-  const row = 'flex flex-col gap-1 rounded-lg border border-brand-moss/20 p-2 text-sm'
+  const row = 'flex flex-col gap-1 rounded-2xl border border-brand-moss/20 p-2 text-sm'
 
   return (
     <section className="flex w-full max-w-md flex-col gap-4 text-start">
@@ -119,7 +119,7 @@ export function FinanceDesk() {
         <div key={s.orderId} className={row}>
           <span>{s.courseTitle} · {toman(s.amountRial)} · <span dir="ltr">{s.buyerPhone}</span></span>
           {s.refunded ? <span>بازپرداخت شده</span> : (
-            <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50" disabled={busy}
+            <button type="button" className="rounded-full bg-brand-red px-4 py-2 text-white disabled:opacity-50" disabled={busy}
               onClick={() => window.confirm('دسترسی لغو و کل مبلغ به کیف واریزی خریدار برگردد؟') && act('POST', `/sales/${s.orderId}/refund`)}>
               بازپرداخت
             </button>

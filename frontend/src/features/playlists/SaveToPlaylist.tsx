@@ -16,10 +16,10 @@ export function SaveToPlaylist({ courseId }: { courseId: string }) {
   return (
     <div className="flex flex-wrap items-start gap-3">
       <button type="button" aria-pressed={favorite} disabled={busy} onClick={() => toggle('favorites', !favorite)}
-        className="rounded-lg border border-brand-moss/30 px-3 py-1">
+        className="rounded-full border border-brand-moss/30 px-3 py-1">
         <span className="text-brand-red">{favorite ? '♥' : '♡'}</span> مورد علاقه
       </button>
-      <details className="rounded-lg border border-brand-moss/30 px-3 py-1">
+      <details className="rounded-full border border-brand-moss/30 px-3 py-1">
         <summary>افزودن به پلی‌لیست</summary>
         <div className="flex flex-col gap-1 py-2">
           {mine.data.custom.map((p) => (

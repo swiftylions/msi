@@ -93,11 +93,11 @@ function Course({ id }: { id: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">{title}</h2>
         {isCourseOwner && (
-          <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
+          <button type="button" className="rounded-full bg-brand-red px-4 py-2 text-white disabled:opacity-50"
             disabled={busy} onClick={archive}>بایگانی دوره</button>
         )}
         {canSuspend && (
-          <button type="button" className="rounded-lg bg-brand-red px-4 py-2 text-white disabled:opacity-50"
+          <button type="button" className="rounded-full bg-brand-red px-4 py-2 text-white disabled:opacity-50"
             disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>
         )}
       </div>
@@ -114,12 +114,12 @@ function Course({ id }: { id: string }) {
         ? <Link className="link" to="/account">برای خرید وارد حساب شوید</Link>
         : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
       {access.status === 200 && (
-        <Link className="rounded-lg bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
+        <Link className="rounded-full bg-brand-moss px-4 py-2 text-center text-white" to={`/learn/${courseId}`}>
           {isCourseOwner || me?.role === 'ADMIN' || me?.role === 'OWNER' ? 'تماشای دوره' : 'ادامه‌ی یادگیری'}
         </Link>
       )}
       {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
-      <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+      <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
         {playing ? (
           <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay
             poster={data.cover ? coverUrl(data.id, data.cover) : undefined}
@@ -137,7 +137,7 @@ function Course({ id }: { id: string }) {
         )}
       </div>
       <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
-      <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-lg bg-brand-sky/15 p-3 text-center">
+      <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-2xl bg-brand-sky/15 p-3 text-center">
         {facts.map(([name, value]) => (
           <div key={name}>
             <dt className="text-sm opacity-70">{name}</dt>

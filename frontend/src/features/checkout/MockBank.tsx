@@ -53,13 +53,13 @@ export function MockBank() {
   if (!data) return <LoadState status={status} />
 
   return (
-    <section className="flex w-full max-w-sm flex-col gap-3 rounded-lg border-2 border-dashed border-brand-red p-4 text-center">
+    <section className="flex w-full max-w-sm flex-col gap-3 rounded-2xl border-2 border-dashed border-brand-red p-4 text-center">
       <h2 className="text-xl font-bold">درگاه پرداخت آزمایشی</h2>
       <p>هیچ پولی جابه‌جا نمی‌شود.</p>
       <p className="text-lg font-bold">{toman(data.amountRial)}</p>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       <button type="button" className={BUTTON} disabled={busy} onClick={() => answer('pay')}>پرداخت موفق</button>
-      <button type="button" className="rounded-lg border border-brand-red px-4 py-2 text-brand-red disabled:opacity-50"
+      <button type="button" className="rounded-full border border-brand-red px-4 py-2 text-brand-red disabled:opacity-50"
         disabled={busy} onClick={() => answer('cancel')}>انصراف</button>
     </section>
   )

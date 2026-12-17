@@ -39,7 +39,7 @@ export function MyPlaylists() {
     if (created) form.reset()
   }
 
-  const row = 'flex flex-wrap items-center gap-3 rounded-lg border border-brand-moss/20 p-3'
+  const row = 'flex flex-wrap items-center gap-3 rounded-2xl border border-brand-moss/20 p-3'
 
   return (
     <section className="flex w-full max-w-xl flex-col gap-4 text-start">

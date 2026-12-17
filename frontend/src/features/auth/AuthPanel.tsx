@@ -11,8 +11,8 @@ const ERRORS: Record<number, string> = {
   get 429() { return tr('تلاش‌های زیادی انجام شد. ۱۵ دقیقه بعد دوباره امتحان کنید.', 'Too many attempts. Try again in 15 minutes.') },
 }
 const genericError = () => tr('خطایی رخ داد. دوباره امتحان کنید.', 'Something went wrong. Please try again.')
-const INPUT = 'w-full rounded-lg border border-brand-moss/30 p-2'
-const BUTTON = 'w-full rounded-lg bg-brand-moss p-2 text-white disabled:opacity-50'
+const INPUT = 'w-full rounded-xl border border-brand-moss/30 p-2'
+const BUTTON = 'w-full rounded-full bg-brand-moss px-5 py-2 font-bold text-white shadow-m transition hover:brightness-110 active:scale-95 disabled:opacity-50'
 
 export function AuthPanel() {
   const navigate = useNavigate()
@@ -95,7 +95,7 @@ export function AuthPanel() {
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           {groups.map((group) => (
-            <nav key={group.title} aria-label={group.title} className="flex flex-col gap-2 rounded-lg bg-brand-sky/15 p-3">
+            <nav key={group.title} aria-label={group.title} className="flex flex-col gap-2 rounded-2xl bg-brand-sky/15 p-3">
               <h2 className="font-bold">{group.title}</h2>
               {group.links.map(([to, label]) => (
                 <Link key={to} className="link" to={to}>

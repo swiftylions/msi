@@ -52,9 +52,9 @@ function ReviewItem({ course, done }: { course: CourseState; done: () => void })
   }
 
   return (
-    <article className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-3 break-words">
+    <article className="flex flex-col gap-2 rounded-2xl border border-brand-moss/20 p-3 break-words">
       <h3 className="font-bold">{title}</h3>
-      {course.cover && <img className="aspect-video w-full rounded-lg object-cover" src={coverUrl(course.id, course.cover)} alt="" />}
+      {course.cover && <img className="aspect-video w-full rounded-2xl object-cover" src={coverUrl(course.id, course.cover)} alt="" />}
       <p className="text-sm text-brand-violet">{TYPE_LABEL[type]}، {LEVEL_LABEL[level]}{tierSuffix(tier)}</p>
       <TopicList names={topics} />
       <p className="whitespace-pre-line">{description}</p>

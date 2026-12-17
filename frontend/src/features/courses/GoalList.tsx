@@ -8,7 +8,7 @@ export function GoalList({ details, name }: Props) {
   if (items.length === 0) return null
   const learn = name === 'outcomes'
   return (
-    <section className={learn ? 'flex flex-col gap-2 rounded-lg border border-brand-moss/20 p-4' : 'flex flex-col gap-2'}>
+    <section className={learn ? 'flex flex-col gap-2 rounded-2xl border border-brand-moss/20 p-4' : 'flex flex-col gap-2'}>
       <h3 className="text-lg font-bold">{FIELD_LABEL[name]}</h3>
       <ul className={learn ? 'grid gap-2 sm:grid-cols-2' : 'flex list-disc flex-col gap-1 ps-5'}>
         {items.map((item, i) => (

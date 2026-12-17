@@ -80,7 +80,7 @@ function Item({ item, siteOwner, done }: { item: Suspension; siteOwner: boolean;
       <p className="text-sm opacity-75">صاحب دوره: <bdi dir="ltr">{item.ownerAccountId}</bdi></p>
       <p className="text-sm">تاریخ توقیف: {new Date(item.suspendedAt).toLocaleString('fa-IR')}</p>
       {item.internalReport && (
-        <p className="whitespace-pre-line rounded-lg bg-brand-sky/15 p-3 text-sm">
+        <p className="whitespace-pre-line rounded-2xl bg-brand-sky/15 p-3 text-sm">
           <strong>گزارش داخلی: </strong>{item.internalReport}
         </p>
       )}

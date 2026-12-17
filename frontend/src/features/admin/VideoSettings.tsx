@@ -47,7 +47,7 @@ export function VideoSettings() {
         {' · '}
         {tr(`عمر لینک پخش: ${data.linkMinutes} دقیقه`, `Play link lifetime: ${data.linkMinutes} min`)}
       </p>
-      <label className="flex items-start gap-2 rounded-lg border border-brand-moss/20 p-3">
+      <label className="flex items-start gap-2 rounded-2xl border border-brand-moss/20 p-3">
         <input type="checkbox" className="mt-1" checked={data.ipLock} disabled={busy || !hosted}
           onChange={(event) => void change(event.target.checked)} />
         <span>

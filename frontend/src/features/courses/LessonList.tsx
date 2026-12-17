@@ -11,7 +11,7 @@ export function LessonList({ chapters }: { chapters: Chapter[] }) {
           <h4 className="font-bold break-words">{chapter.title}</h4>
           <ol className="flex list-inside list-decimal flex-col gap-2">
             {chapter.lessons.map((lesson) => (
-              <li key={lesson.id} className="rounded-lg border border-brand-moss/20 p-3 break-words">
+              <li key={lesson.id} className="rounded-2xl border border-brand-moss/20 p-3 break-words">
                 <strong>{lesson.title}</strong>
                 {lesson.durationSeconds && <span className="mr-2 text-sm">{clock(lesson.durationSeconds)}</span>}
                 {lesson.preview && <span className="mr-2 text-sm text-brand-violet">پیش‌نمایش رایگان</span>}

@@ -68,8 +68,8 @@ export function AdminHome() {
             <ul className="grid gap-2 sm:grid-cols-2">
               {g.entries.map((e) => (
                 <li key={e.to}>
-                  <Link to={e.to} className="flex h-full flex-col gap-1 rounded-lg border border-brand-moss/20 p-3 hover:bg-brand-moss/5">
-                    <span className="font-bold link">
+                  <Link to={e.to} className="flex h-full flex-col gap-1 rounded-2xl border border-brand-moss/20 p-4 shadow-s transition hover:-translate-y-0.5 hover:bg-brand-moss/10">
+                    <span className="font-bold">
                       {e.label}
                       {e.ownerOnly && <span className="ms-2 rounded bg-brand-moss/10 px-1.5 text-xs font-normal">{tr('فقط مالک', 'Owner only')}</span>}
                     </span>

@@ -14,6 +14,9 @@
   --color-brand-green: #71f76e;
   --color-paper: #ffffff;
   --color-ink: #1c2623;
+  /* Soft raised look for buttons and cards (same family as the SwiftyStore UI). */
+  --shadow-s: inset 0 1px 2px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-m: inset 0 1px 2px rgba(255, 255, 255, 0.31), 0 2px 4px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* The same names, lighter where they sit on a dark page. */
@@ -36,15 +39,31 @@ body {
 }
 
 @layer components {
-  /* Links and text buttons: color and weight, an underline only on hover. */
+  /* Links and text buttons are small pill buttons: padding, rounded, tinted, never underlined. */
   .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
     color: var(--color-brand-moss);
+    background: color-mix(in srgb, var(--color-brand-moss) 12%, transparent);
     font-weight: 600;
     cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
   }
   .link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: color-mix(in srgb, var(--color-brand-moss) 24%, transparent);
+  }
+  .link:active {
+    transform: scale(0.97);
+  }
+  .link.text-brand-red {
+    background: color-mix(in srgb, var(--color-brand-red) 12%, transparent);
+  }
+  .link.text-brand-red:hover {
+    background: color-mix(in srgb, var(--color-brand-red) 24%, transparent);
   }
 }
 

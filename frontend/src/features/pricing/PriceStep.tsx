@@ -61,7 +61,7 @@ function Price({ courseId, locked, initial }: { courseId: string; locked: boolea
       </label>
       {quote === 'unset' && <p className="text-sm">قیمت نهایی پس از تعیین درصدهای سایت نشان داده می‌شود.</p>}
       {quote && quote !== 'unset' && (
-        <dl className="flex flex-col gap-1 rounded-lg bg-brand-sky/20 p-3">
+        <dl className="flex flex-col gap-1 rounded-2xl bg-brand-sky/20 p-3">
           <div>قیمت نهایی برای خریدار: <strong>{toman(quote.finalPriceRial)}</strong></div>
           <div className="text-sm">سهم شما: {toman(quote.sellerShareRial)}</div>
           <div className="text-sm">کمیسیون سایت: {toman(quote.platformShareRial)}</div>

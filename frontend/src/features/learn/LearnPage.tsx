@@ -61,7 +61,7 @@ function Player({ course }: { course: LearnCourse }) {
       <p className="text-sm">
         {done.toLocaleString('fa')} از {all.length.toLocaleString('fa')} درس تمام شده
       </p>
-      <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+      <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
         {lesson && (
           <VideoPlayer key={lesson.id} className="h-full w-full" controls aria-label={lesson.title}
             poster={course.cover ? `${base}/cover?v=${course.cover}` : undefined}

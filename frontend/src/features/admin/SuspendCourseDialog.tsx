@@ -44,7 +44,7 @@ export function SuspendCourseDialog({ courseTitle, busy, onCancel, onConfirm }: 
           </label>
           <p className="text-sm">دوره تا رفع توقیف دیده نمی‌شود و صاحبش نمی‌تواند تغییرش دهد. چیزی پاک نمی‌شود.</p>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className="rounded-lg border border-brand-moss/30 px-4 py-2"
+            <button type="button" className="rounded-full border border-brand-moss/30 px-4 py-2"
               disabled={busy} onClick={onCancel}>انصراف</button>
             <button type="submit" className={BUTTON + ' bg-brand-red'}
               disabled={busy || !internalReport.trim() || !ownerMessage.trim()}>

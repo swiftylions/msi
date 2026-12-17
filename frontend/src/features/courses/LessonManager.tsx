@@ -111,7 +111,7 @@ export function LessonManager({ courseId, chapters, editable, reload }: {
           if (!busy) addFiles([...e.dataTransfer.files])
         }}>
         ویدیوها را اینجا بکشید و رها کنید، یا انتخاب کنید (MP4)
-        <span className="rounded-lg bg-brand-moss px-4 py-2 text-white" aria-hidden="true">انتخاب فایل‌ها</span>
+        <span className="rounded-full bg-brand-moss px-4 py-2 text-white" aria-hidden="true">انتخاب فایل‌ها</span>
         <input type="file" accept="video/mp4" multiple disabled={busy} className="sr-only"
           onChange={(e) => {
             const files = [...(e.target.files ?? [])]
@@ -186,7 +186,7 @@ function ChapterRow({ chapter, number, busy, onUp, onDown, onRename, onRemove, o
 
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="mt-3 flex flex-col gap-2 rounded-lg bg-brand-sky/20 p-3">
+      className="mt-3 flex flex-col gap-2 rounded-2xl bg-brand-sky/20 p-3">
       <input className={`${INPUT} font-bold`} aria-label={`عنوان فصل ${number}`} maxLength={150}
         key={chapter.title} defaultValue={chapter.title}
         onBlur={(e) => {
@@ -229,7 +229,7 @@ function SortableLesson({ lesson, number, busy, onChange, onReplace, onRemove }:
 
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="flex flex-col gap-2 rounded-lg border border-brand-moss/20 bg-paper p-3">
+      className="flex flex-col gap-2 rounded-2xl border border-brand-moss/20 bg-paper p-3">
       <div className="flex items-center gap-2">
         <button type="button" className="cursor-grab touch-none px-2 text-xl" aria-label={`جابه‌جایی ${lesson.title}`}
           {...attributes} {...listeners}>
