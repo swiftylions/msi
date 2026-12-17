@@ -33,7 +33,7 @@ test('a visitor sees courses and a sign-in link only', async () => {
 test('the menu button opens and closes the drawer', async () => {
   as(null)
   render(<MemoryRouter><AppShell lang="fa" setLang={() => {}}><p>صفحه</p></AppShell></MemoryRouter>)
-  const button = await screen.findByRole('button', { name: 'منو' })
+  const button = await screen.findByRole('button', { name: /منو/ })
   expect(button.getAttribute('aria-expanded')).toBe('false')
   fireEvent.click(button)
   expect(button.getAttribute('aria-expanded')).toBe('true')
