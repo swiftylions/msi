@@ -37,6 +37,19 @@ test('with enough in the deposit wallet, buying asks once and then opens the cou
   expect(fetchMock).toHaveBeenCalledWith('/api/courses/c1/wallet-purchase', expect.objectContaining({ method: 'POST' }))
 })
 
+test('bought on the course page itself: the dialog closes and the page is asked to look again', async () => {
+  server({
+    'GET /api/wallet': { status: 200, body: { depositRial: 100, topupMaxRial: 1000 } },
+    'POST /api/courses/c1/wallet-purchase': { status: 201, body: { id: 'o1' } },
+  })
+  const onBought = vi.fn()
+  render(<MemoryRouter><BuyButton courseId="c1" priceRial={10} onBought={onBought} /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: /^خرید دوره/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'تأیید و خرید' }))
+  await waitFor(() => expect(onBought).toHaveBeenCalled())
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
 test('short of money, buying opens the top-up dialog with the missing amount', async () => {
   server({ 'GET /api/wallet': { status: 200, body: { depositRial: 0, topupMaxRial: 100_000_000 } } })
   render(<MemoryRouter><BuyButton courseId="c1" priceRial={50_000} /></MemoryRouter>)

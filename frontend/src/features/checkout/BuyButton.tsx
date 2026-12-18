@@ -16,7 +16,7 @@ const PROBLEMS: Record<number, string> = {
 }
 
 /** Courses are bought from the deposit wallet. Short of money, the buyer tops up in a dialog and carries on. */
-export function BuyButton({ courseId, priceRial }: { courseId: string; priceRial: number }) {
+export function BuyButton({ courseId, priceRial, onBought }: { courseId: string; priceRial: number; onBought?: () => void }) {
   const { data: wallet, reload } = useLoad<{ depositRial: number; topupMaxRial: number }>('/api/wallet')
   const navigate = useNavigate()
   const [dialog, setDialog] = useState<'confirm' | 'topup' | null>(null)
@@ -31,7 +31,11 @@ export function BuyButton({ courseId, priceRial }: { courseId: string; priceRial
       const response = await send('POST', `/api/courses/${courseId}/wallet-purchase`)
       if (response.status === 201) {
         showToast(tr('دوره برای شما باز شد', 'The course is yours now'))
-        navigate(`/courses/${courseId}`)
+        setDialog(null)
+        setBusy(false)
+        // Usually we are on the course page already: ask it to look again, otherwise go there.
+        if (onBought) onBought()
+        else navigate(`/courses/${courseId}`)
         return
       }
       setDialog(null)

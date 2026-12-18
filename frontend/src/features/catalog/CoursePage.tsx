@@ -192,7 +192,7 @@ function Course({ id }: { id: string }) {
         {/* Offered only once we know the course is neither theirs nor already open to them. */}
         {!!data.priceRial && (access.status === 401
           ? <Link className={BUTTON} to="/account">برای خرید وارد حساب شوید</Link>
-          : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} />)}
+          : mine.status === 404 && (access.status === 403 || access.status === 404) && <BuyButton courseId={courseId} priceRial={data.priceRial} onBought={access.reload} />)}
         <dl className="grid grid-cols-2 gap-3 border-t border-brand-moss/20 pt-3 text-center">
           {facts.map(([name, value]) => (
             <div key={name}>
