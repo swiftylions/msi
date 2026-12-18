@@ -23,6 +23,7 @@ test('the owner sees the learning, teaching, money and admin links', async () =>
   fireEvent.click(screen.getByRole('button', { name: 'محتوا و دوره‌ها' }))
   expect(screen.getByRole('link', { name: 'بررسی دوره‌ها' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'کیف پول' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'پروفایل من' })).toBeTruthy() // where the username is set
   expect(screen.getByRole('link', { name: 'دوره‌های من' })).toBeTruthy()
 })
 

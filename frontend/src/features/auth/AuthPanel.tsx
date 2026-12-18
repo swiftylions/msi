@@ -68,7 +68,8 @@ export function AuthPanel() {
         <p>
           {tr('وارد شدید:', 'Signed in:')} <bdi dir="ltr">{me.phone}</bdi>
         </p>
-        <p className="text-sm opacity-70">{tr('از منوی کناری به بقیه‌ی بخش‌ها بروید؛ خروج هم همان‌جاست.', 'Use the menu for everything else; sign out is there too.')}</p>
+        <p className="text-sm opacity-70">{tr('برای آپلود دوره، نام کاربری و نام نمایشی را در پروفایل تعیین کنید.', 'To upload courses, set your username and display name in your profile.')}</p>
+        <Link className="link mt-2 self-start" to="/account/profile">{tr('ویرایش پروفایل', 'Edit profile')}</Link>
       </section>
     )
   }

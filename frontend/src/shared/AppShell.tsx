@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import {
-  ChevronDown, GraduationCap, House, ListMusic, LogIn, LogOut, Menu, Presentation, ShieldCheck, User, Wallet,
+  ChevronDown, GraduationCap, House, ListMusic, LogIn, LogOut, Menu, Presentation, ShieldCheck, User, UserRound, Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
@@ -50,7 +50,10 @@ function menu(me: Me | null | undefined): Node[] {
         .filter((g) => g.children.length > 0),
     })
   }
-  nodes.push({ to: '/account', label: tr('حساب من', 'My account'), icon: User, end: true })
+  nodes.push(
+    { to: '/account/profile', label: tr('پروفایل من', 'My profile'), icon: UserRound },
+    { to: '/account', label: tr('حساب من', 'My account'), icon: User, end: true },
+  )
   return nodes
 }
 
