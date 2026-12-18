@@ -28,7 +28,7 @@ impossible data even if a service is wrong.
 | Videos | no address in public JSON; signed links expire (`msi.video.link-lifetime`); optional IP lock | `Playback`, `/admin/video` |
 | Money | `BIGINT` Rial, append-only ledger, idempotency keys, balances summed from rows | `paymentfinance` |
 | Payment truth | only a server-side verify with the bank counts, never the callback | `CheckoutService.returned` |
-| Bank numbers | encrypted with `msi.payout.data-key` (empty = withdrawals off) | `MoneyStore` |
+| Bank numbers | encrypted with `msi.payout.data-key` (empty = withdrawals off) | `WalletService` |
 | Secrets | never in git; API keys in `.env` / environment only | `.gitignore`, `.githooks/pre-push` |
 
 A client that tampers with the UI gains nothing: hiding a button is never the control, the backend refuses the call.
