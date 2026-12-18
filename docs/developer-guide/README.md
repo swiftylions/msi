@@ -15,6 +15,11 @@ is put together and how to change it**.
 | 5 | [04-flows.md](04-flows.md) | sequence diagrams of the important flows (sign in, buy, play, publish, top-up) |
 | 6 | [05-use-cases.md](05-use-cases.md) | who can do what, and which screen and endpoint does it |
 | 7 | [06-recipes.md](06-recipes.md) | step-by-step: add a column, an endpoint, a screen, a module |
+| 8 | [07-data-dictionary.md](07-data-dictionary.md), [08-er-diagrams.md](08-er-diagrams.md) | every column, constraint and index; ER diagrams per schema (generated) |
+| 9 | [09-domain-model.md](09-domain-model.md) | entities, enums, value objects as class diagrams (generated) |
+| 10 | [10-architecture.md](10-architecture.md) | C4 views: context, containers, components, deployment |
+| 11 | [11-state-machines.md](11-state-machines.md) | every status field and its legal transitions |
+| 12 | [12-security-and-operations.md](12-security-and-operations.md) | security rules, all configuration, operations, testing, doc upkeep |
 
 Diagrams are Mermaid; GitHub renders them. Product background: `docs/05-PRODUCT.md`, `GLOSSARY.md`.
 Current state of each branch: `docs/01-STATUS.md`. Closed decisions: `docs/04-DECISIONS.md`, `docs/adr/`.
