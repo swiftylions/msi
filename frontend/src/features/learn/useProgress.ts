@@ -39,7 +39,7 @@ export function useProgress(course: LearnCourse | undefined) {
   function videoProps(lesson: LearnLesson): Video {
     return {
       onLoadedMetadata: (e) => {
-        const position = seen[lesson.id]?.position ?? 0
+        const position = seen[lesson.id]?.position ?? lesson.positionSeconds
         // A lesson left at its very end starts over.
         if (position < (lesson.durationSeconds ?? Infinity) - 5) e.currentTarget.currentTime = position
         saved.current = position
