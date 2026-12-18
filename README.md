@@ -14,3 +14,4 @@ cd frontend && npm ci && npm run dev
 ## مستندات
 - [وضعیت فعلی](docs/01-STATUS.md) · [معماری و منطق](docs/02-ARCHITECTURE.md) · [برنامه](docs/03-PLAN.md) · [تصمیم‌ها](docs/04-DECISIONS.md) · [محصول](docs/05-PRODUCT.md)
 - [ادامه‌ی کار با مدل‌های دیگر](docs/00-HANDOFF.md)
+- [راهنمای توسعه‌دهنده (دیتابیس، بک‌اند، فرانت‌اند، فلوها)](docs/developer-guide/README.md)
