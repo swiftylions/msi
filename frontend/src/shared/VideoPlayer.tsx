@@ -1,4 +1,4 @@
-import { Check, Maximize, Minimize, Settings } from 'lucide-react'
+import { Check, Settings } from 'lucide-react'
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { tr } from './i18n'
 
@@ -9,18 +9,16 @@ const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 /**
  * Plays one of our video endpoints. When the host offers several MP4 files, a gear menu lets the viewer pick a
- * quality (the best one starts, and a file that fails to play makes the next lower one start). The menu and the
- * full-screen button live in our own wrapper, so they stay visible in full screen. The browser's own
- * right-click menu (save frame, copy frame) is off. This only hides the obvious ways to save the video; whoever
+ * quality (the best one starts, and a file that fails to play makes the next lower one start). Full screen is the
+ * browser's own button; the gear is hidden while the video itself is full screen, so change quality before it.
+ * The browser's own right-click menu (save frame, copy frame) is off. This only hides the obvious ways to save the video; whoever
  * has the signed link can still fetch the file, which is why links are short-lived and can be IP-locked.
  */
 export function VideoPlayer({ src, className, ...video }: { src: string } & Omit<ComponentProps<'video'>, 'src'>) {
-  const frame = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLVideoElement>(null)
   const [qualities, setQualities] = useState<Quality[]>([])
   const [current, setCurrent] = useState(0)
   const [menu, setMenu] = useState(false)
-  const [full, setFull] = useState(false)
 
   useEffect(() => {
     const element = ref.current
@@ -44,12 +42,6 @@ export function VideoPlayer({ src, className, ...video }: { src: string } & Omit
     return () => { alive = false }
   }, [src])
 
-  useEffect(() => {
-    const changed = () => setFull(document.fullscreenElement === frame.current)
-    document.addEventListener('fullscreenchange', changed)
-    return () => document.removeEventListener('fullscreenchange', changed)
-  }, [])
-
   function choose(index: number) {
     const element = ref.current
     setMenu(false)
@@ -69,15 +61,10 @@ export function VideoPlayer({ src, className, ...video }: { src: string } & Omit
     if (qualities.length > 0 && current > 0) choose(current - 1)
   }
 
-  function toggleFull() {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void frame.current?.requestFullscreen?.()
-  }
-
   const button = 'rounded-full bg-black/60 p-2 text-white transition hover:bg-black/80 focus-visible:opacity-100'
   return (
-    <div ref={frame} className="group relative h-full w-full bg-black">
-      <video ref={ref} className={`${className ?? ''} h-full w-full`} {...video} controlsList="nodownload nofullscreen"
+    <div className="group relative h-full w-full bg-black">
+      <video ref={ref} className={`${className ?? ''} h-full w-full`} {...video} controlsList="nodownload"
         disablePictureInPicture onContextMenu={(event) => event.preventDefault()} onError={failed} />
       <div className="absolute end-2 top-2 flex items-start gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
         {qualities.length > 1 && (
@@ -102,8 +89,6 @@ export function VideoPlayer({ src, className, ...video }: { src: string } & Omit
             )}
           </div>
         )}
-        <button type="button" className={button} aria-label={full ? tr('خروج از تمام‌صفحه', 'Exit full screen') : tr('تمام‌صفحه', 'Full screen')}
-          onClick={toggleFull}>{full ? <Minimize {...ICON} /> : <Maximize {...ICON} />}</button>
       </div>
     </div>
   )

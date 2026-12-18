@@ -76,7 +76,7 @@ function Item({ item, siteOwner, done }: { item: Suspension; siteOwner: boolean;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-brand-moss/20 p-4 break-words">
       <h3 className="font-bold">{item.title}</h3>
-      <Link className="self-start link" to={`/learn/${item.id}`}>تماشا</Link>
+      <Link className="self-start link" to={`/courses/${item.id}`}>تماشا</Link>
       <p className="text-sm opacity-75">صاحب دوره: <bdi dir="ltr">{item.ownerAccountId}</bdi></p>
       <p className="text-sm">تاریخ توقیف: {new Date(item.suspendedAt).toLocaleString('fa-IR')}</p>
       {item.internalReport && (

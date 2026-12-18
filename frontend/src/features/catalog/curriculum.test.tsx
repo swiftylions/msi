@@ -19,9 +19,12 @@ test('chapters open on demand and only previews can be played', () => {
   // The first chapter is open, the second closed.
   expect(screen.getByText('معرفی')).toBeDefined()
   expect(screen.queryByText('کمپرسور')).toBeNull()
-  expect(screen.getAllByRole('button', { name: 'پیش‌نمایش' })).toHaveLength(1)
+  // The preview lesson is a button; the locked one is only a title: nothing to click.
+  expect(screen.getByRole('button', { name: /معرفی/ })).toBeDefined()
+  expect(screen.queryByRole('button', { name: /نصب/ })).toBeNull()
+  expect(screen.getByText('نصب').closest('li')?.querySelector('[aria-disabled="true"]')).not.toBeNull()
   expect(screen.getAllByLabelText('قفل')).toHaveLength(1)
-  fireEvent.click(screen.getByRole('button', { name: 'پیش‌نمایش' }))
+  fireEvent.click(screen.getByRole('button', { name: /معرفی/ }))
   expect(onPlay).toHaveBeenCalledWith(chapters[0].lessons[0])
 
   fireEvent.click(screen.getByRole('button', { name: 'باز کردن همه' }))
@@ -35,4 +38,13 @@ test('searching opens matching chapters and keeps lesson numbers', () => {
   fireEvent.change(screen.getByLabelText('جستجوی درس'), { target: { value: 'کمپ' } })
   expect(screen.getByText('کمپرسور').closest('li')?.textContent).toContain('۳')
   expect(screen.queryByText('معرفی')).toBeNull()
+})
+
+test('an owner can play every lesson and sees which are finished', () => {
+  const onPlay = vi.fn()
+  render(<Curriculum chapters={chapters} onPlay={onPlay} owned completed={(id) => id === '2'} />)
+  expect(screen.queryByLabelText('قفل')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /نصب/ }))
+  expect(onPlay).toHaveBeenCalledWith(chapters[0].lessons[1])
+  expect(screen.getByLabelText('تمام‌شده')).toBeDefined()
 })

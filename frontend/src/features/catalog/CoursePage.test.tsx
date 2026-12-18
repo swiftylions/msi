@@ -99,3 +99,46 @@ test('suspending needs an internal report and a message to the owner', async () 
   })
   expect(await screen.findByText('فهرست دوره‌ها')).toBeDefined()
 })
+
+test('an owner plays the whole course on this page, resumes where they stopped and saves completion', async () => {
+  document.cookie = 'XSRF-TOKEN=t; Path=/'
+  const owned = {
+    ...course,
+    chapters: [{ title: 'فصل ۱', lessons: [
+      { id: 'l1', title: 'اول', durationSeconds: 100, preview: false },
+      { id: 'l2', title: 'دوم', durationSeconds: 100, preview: false },
+    ] }],
+  }
+  const learn = {
+    id: 'course-1', title: 'دوره آزمایشی', cover: null, percent: 0, resumeLessonId: 'l2',
+    chapters: [{ title: 'فصل ۱', lessons: [
+      { id: 'l1', title: 'اول', durationSeconds: 100, positionSeconds: 0, completed: false },
+      { id: 'l2', title: 'دوم', durationSeconds: 100, positionSeconds: 40, completed: false },
+    ] }],
+  }
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    const json = (status: number, body: unknown) => ({ status, ok: status < 300, json: async () => body }) as Response
+    if (init?.method === 'PUT') return { status: 204, ok: true } as Response
+    if (url === '/api/auth/me') return json(200, { phone: '+989123456789', role: 'USER' })
+    if (url === '/api/catalog/course-1') return json(200, owned)
+    if (url === '/api/learn/course-1') return json(200, learn)
+    if (url.includes('as=json')) return json(200, { mp4: null, qualities: [] })
+    return json(404, {})
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  renderCourse()
+  const video = await screen.findByLabelText<HTMLVideoElement>('دوم')
+  fireEvent.loadedMetadata(video)
+  expect(video.currentTime).toBe(40)
+  fireEvent.ended(video)
+  await waitFor(() => expect(screen.getByText('۱ از ۲ درس تمام شده')).toBeDefined())
+  expect(fetchMock).toHaveBeenCalledWith('/api/learn/course-1/lessons/l2/progress', expect.objectContaining({ method: 'PUT' }))
+})
+
+test('someone who does not own the course gets no link to any locked lesson', async () => {
+  server('USER')
+  renderCourse()
+  await screen.findByRole('heading', { name: 'دوره آزمایشی' })
+  expect(document.querySelector('video')).toBeNull()
+})

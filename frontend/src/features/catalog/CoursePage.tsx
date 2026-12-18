@@ -3,7 +3,7 @@ import { Modal } from '../../shared/Modal'
 import { VideoPlayer } from '../../shared/VideoPlayer'
 import { BUTTON } from '../../shared/styles'
 import { useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
@@ -20,6 +20,8 @@ import { LEVEL_LABEL, tierSuffix, TYPE_LABEL } from '../courses/types'
 import { hashtag, TopicList } from '../courses/TopicPicker'
 import { SaveToPlaylist } from '../playlists/SaveToPlaylist'
 import { toman } from '../pricing/price'
+import type { LearnCourse } from '../learn/types'
+import { useProgress } from '../learn/useProgress'
 import { Curriculum } from './Curriculum'
 import type { PublicCourse, PublicLesson } from './types'
 
@@ -34,13 +36,18 @@ function Course({ id }: { id: string }) {
   const { data: me } = useLoad<Me>('/api/auth/me')
   // Owner-scoped, so it is the source of truth: 200 is mine, 404 someone else's. Anything else offers no action.
   const mine = useLoad(`/api/my-courses/${encodeURIComponent(id)}`)
-  const access = useLoad(`/api/learn/${encodeURIComponent(id)}`)
+  const access = useLoad<LearnCourse>(`/api/learn/${encodeURIComponent(id)}`)
+  // Only an owner gets this; it carries where they left off. The whole course then plays on this page.
+  const learn = access.status === 200 ? access.data : undefined
+  const progress = useProgress(learn)
+  const [params] = useSearchParams()
   const [busy, setBusy] = useState(false)
   const [suspending, setSuspending] = useState(false)
   const [purging, setPurging] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-  const [playing, setPlaying] = useState<PublicLesson>()
+  const [chosen, setChosen] = useState<string>()
+  const [started, setStarted] = useState(false)
   const player = useRef<HTMLDivElement>(null)
 
   if (!data) return <LoadState status={status} />
@@ -50,6 +57,13 @@ function Course({ id }: { id: string }) {
   const canSuspend = mine.status === 404 && (me?.role === 'ADMIN' || me?.role === 'OWNER')
   const lessons = data.chapters.flatMap((c) => c.lessons)
   const firstPreview = lessons.find((l) => l.preview)
+  const owned = learn !== undefined
+  const learnLessons = learn?.chapters.flatMap((c) => c.lessons) ?? []
+  // An owner sees a lesson loaded at once: the one asked for, else where they left off, else the first.
+  const asked = params.get('lesson')
+  const startAt = [chosen, asked, learn?.resumeLessonId, learnLessons[0]?.id].find((x) => x && lessons.some((l) => l.id === x))
+  const playing = owned ? lessons.find((l) => l.id === startAt) : lessons.find((l) => l.id === chosen)
+  const learning = playing && learnLessons.find((l) => l.id === playing.id)
   const facts = [
     ['مدت', total(lessons)],
     ['درس‌ها', lessons.length.toLocaleString('fa')],
@@ -108,7 +122,8 @@ function Course({ id }: { id: string }) {
   }
 
   function play(lesson: PublicLesson) {
-    setPlaying(lesson)
+    setChosen(lesson.id)
+    setStarted(true)
     player.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
   }
 
@@ -133,9 +148,10 @@ function Course({ id }: { id: string }) {
         {/* The player: the cover until a preview lesson is chosen. Always 16:9. */}
         <div ref={player} className="relative aspect-video w-full overflow-hidden rounded-3xl bg-black">
           {playing ? (
-            <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay
-              poster={data.cover ? coverUrl(data.id, data.cover) : undefined}
-              src={`/api/catalog/${data.id}/lessons/${playing.id}/preview`} aria-label={playing.title} />
+            <VideoPlayer key={playing.id} className="h-full w-full" controls autoPlay={started}
+              poster={data.cover ? coverUrl(data.id, data.cover) : undefined} aria-label={playing.title}
+              src={owned ? `/api/learn/${data.id}/lessons/${playing.id}/video` : `/api/catalog/${data.id}/lessons/${playing.id}/preview`}
+              {...(learning ? progress.videoProps(learning) : {})} />
           ) : (
             <>
               {data.cover && <img className="h-full w-full object-cover" src={coverUrl(data.id, data.cover)} alt="" />}
@@ -148,12 +164,18 @@ function Course({ id }: { id: string }) {
             </>
           )}
         </div>
+        {owned && (
+          <p className="text-sm">
+            {progress.done.toLocaleString('fa')} از {lessons.length.toLocaleString('fa')} درس تمام شده
+            {progress.error && <span role="alert" className="text-brand-red"> · {progress.error}</span>}
+          </p>
+        )}
         <TopicList names={topics}
           item={(name) => <Link className="link" to={`/?q=${encodeURIComponent(name)}`}>{hashtag(name)}</Link>} />
         <GoalList details={data.details} name="outcomes" />
         {data.chapters.length > 0 && (
-          <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play}
-            watchPath={access.status === 200 ? `/learn/${courseId}` : undefined} />
+          <Curriculum chapters={data.chapters} playing={playing?.id} onPlay={play} owned={owned}
+            completed={owned ? progress.completed : undefined} />
         )}
         <GoalList details={data.details} name="requirements" />
         <p className="whitespace-pre-line">{description}</p>
@@ -164,8 +186,8 @@ function Course({ id }: { id: string }) {
         <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
         {!!data.priceRial && <p className="text-2xl font-bold">{toman(data.priceRial)}</p>}
         {error && <p role="alert" className="text-brand-red">{error}</p>}
-        {access.status === 200 && (
-          <Link className={BUTTON} to={`/learn/${courseId}`}>{watchLabel}</Link>
+        {owned && (playing ?? lessons[0]) && (
+          <button type="button" className={BUTTON} onClick={() => play((playing ?? lessons[0])!)}>{watchLabel}</button>
         )}
         {/* Offered only once we know the course is neither theirs nor already open to them. */}
         {!!data.priceRial && (access.status === 401

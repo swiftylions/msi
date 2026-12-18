@@ -53,7 +53,7 @@ export function OrderPage() {
       <p role="status" className="font-bold">{TEXT[data.payment]}</p>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.payment === 'PAID' && (
-        <Link className={BUTTON} to={`/learn/${data.courseId}`}>شروع یادگیری</Link>
+        <Link className={BUTTON} to={`/courses/${data.courseId}`}>شروع یادگیری</Link>
       )}
       {data.payment === 'UNKNOWN' && (
         <button type="button" className={BUTTON} disabled={busy} onClick={check}>بررسی دوباره</button>

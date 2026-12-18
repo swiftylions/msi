@@ -8,11 +8,9 @@ export function clock(seconds: number) {
   return hours ? `${fa(hours)}:${rest}` : rest
 }
 
-/** A chapter or course: «۲ ساعت و ۵ دقیقه»; '' when nothing is measured. */
+/** A chapter or course, exact and never rounded: 40:23:32 is 40 hours 23 minutes 32 seconds; '' when nothing is measured. */
 export function total(lessons: { durationSeconds: number | null }[]) {
   const seconds = lessons.reduce((sum, l) => sum + (l.durationSeconds ?? 0), 0)
   if (!seconds) return ''
-  const minutes = Math.max(1, Math.round(seconds / 60))
-  const hours = Math.floor(minutes / 60)
-  return [hours && `${fa(hours)} ساعت`, minutes % 60 && `${fa(minutes % 60)} دقیقه`].filter(Boolean).join(' و ')
+  return `${two(Math.floor(seconds / 3600))}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`
 }

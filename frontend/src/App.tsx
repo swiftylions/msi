@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router'
 import { Catalog } from './features/catalog/Catalog'
 import { CoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
@@ -19,7 +19,6 @@ const Accounting = lazy(() => import('./features/pricing/Accounting').then((m) =
 const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
 const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
 const AdminUsers = lazy(() => import('./features/admin/Users').then((m) => ({ default: m.Users })))
-const LearnPage = lazy(() => import('./features/learn/LearnPage').then((m) => ({ default: m.LearnPage })))
 const MyPlaylists = lazy(() => import('./features/playlists/MyPlaylists').then((m) => ({ default: m.MyPlaylists })))
 const MyPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.MyPlaylist })))
 const SharedPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.SharedPlaylist })))
@@ -32,6 +31,12 @@ const AdminHome = lazy(() => import('./features/admin/AdminHome').then((m) => ({
 const VideoSettings = lazy(() => import('./features/admin/VideoSettings').then((m) => ({ default: m.VideoSettings })))
 const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) => ({ default: m.Suspensions })))
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
+
+/** The old watch page is gone: the course page plays the course. Old bookmarks land there. */
+function OldLearnLink() {
+  const { id = '' } = useParams()
+  return <Navigate to={`/courses/${id}`} replace />
+}
 
 export function App() {
   const { lang, setLang } = useLang()
@@ -51,7 +56,7 @@ export function App() {
             <Route path="/account/playlists" element={<MyPlaylists />} />
             <Route path="/account/playlists/:id" element={<MyPlaylist />} />
             <Route path="/playlists/:id" element={<SharedPlaylist />} />
-            <Route path="/learn/:id" element={<LearnPage />} />
+            <Route path="/learn/:id" element={<OldLearnLink />} />
             <Route path="/account/courses/purchased" element={<Purchased />} />
             <Route path="/admin" element={<AdminHome />} />
             <Route path="/admin/access" element={<Access />} />

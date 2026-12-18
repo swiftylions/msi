@@ -15,10 +15,10 @@ export function Purchased() {
       <ul className="flex flex-col gap-3">
         {data.map((course) => (
           <li key={course.id} className="overflow-hidden rounded-2xl border border-brand-moss/20">
-            <Link to={`/learn/${course.id}`} className="flex flex-col gap-2">
+            <Link to={`/courses/${course.id}`} className="flex flex-col gap-2">
               {course.cover && (
                 <img className="aspect-video w-full object-cover" alt=""
-                  src={`/api/learn/${course.id}/cover?v=${course.cover}`} />
+                  src={`/api/courses/${course.id}/cover?v=${course.cover}`} />
               )}
               <span className="px-3 font-bold">{course.title}</span>
               <span className="flex items-center gap-2 px-3 pb-3 text-sm">

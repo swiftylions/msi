@@ -31,7 +31,7 @@ export function BuyButton({ courseId, priceRial }: { courseId: string; priceRial
       const response = await send('POST', `/api/courses/${courseId}/wallet-purchase`)
       if (response.status === 201) {
         showToast(tr('دوره برای شما باز شد', 'The course is yours now'))
-        navigate(`/learn/${courseId}`)
+        navigate(`/courses/${courseId}`)
         return
       }
       setDialog(null)

@@ -107,7 +107,7 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
     <div className="flex w-full max-w-2xl flex-col gap-4 text-start">
       <p>وضعیت: <strong>{STATUS_LABEL[course.status]}</strong>{course.archived && ' (بایگانی‌شده)'}</p>
       {course.chapters.some((c) => c.lessons.some((l) => l.videoName)) && (
-        <Link className="self-start link" to={`/learn/${course.id}`}>تماشای دوره</Link>
+        <Link className="self-start link" to={`/courses/${course.id}`}>تماشای دوره</Link>
       )}
       {suspended && (
         <p role="alert" className="rounded-2xl border border-brand-red/40 p-3">

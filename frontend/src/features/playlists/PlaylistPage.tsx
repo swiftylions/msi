@@ -1,4 +1,5 @@
 import { type FormEvent } from 'react'
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { CourseCard } from '../catalog/CourseCard'
 import { LoadState } from '../../shared/LoadState'
@@ -13,6 +14,9 @@ export function MyPlaylist() {
   const { id = '' } = useParams()
   return <Owned key={id} id={encodeURIComponent(id)} />
 }
+
+const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const
+const ROW_BUTTON = 'rounded-full p-2 transition hover:bg-brand-moss/20 disabled:opacity-30'
 
 /** @param onChanged tells a surrounding page (the list of lists) that the contents changed; @param onDeleted replaces going back */
 export function Owned({ id, onChanged, onDeleted }: { id: string; onChanged?: () => void; onDeleted?: () => void }) {
@@ -60,20 +64,27 @@ export function Owned({ id, onChanged, onDeleted }: { id: string; onChanged?: ()
       )}
       {error && <p role="alert" className="text-brand-red">{error}</p>}
       {data.courses.length === 0 && <p>هنوز دوره‌ای اضافه نشده. از صفحه‌ی هر دوره می‌توانید اضافه کنید.</p>}
-      <ul className="flex flex-col gap-3">
+      {/* One short row per course (name, teacher, a line of description) so long lists need little scrolling. */}
+      <ul className="flex flex-col gap-1.5">
         {data.courses.map((course, i) => (
-          <CourseCard key={course.id} course={course}>
-            <div className="mt-2 flex gap-3 text-sm">
-              {custom && i > 0 && (
-                <button type="button" className="link" disabled={busy} onClick={() => move(i, -1)}>بالاتر</button>
-              )}
-              {custom && i < ids.length - 1 && (
-                <button type="button" className="link" disabled={busy} onClick={() => move(i, 1)}>پایین‌تر</button>
-              )}
-              <button type="button" className="text-brand-red link" disabled={busy}
-                onClick={() => run('DELETE', `${url}/courses/${course.id}`)}>حذف از این پلی‌لیست</button>
+          <li key={course.id} className="flex items-center gap-2 rounded-2xl border border-brand-moss/20 px-3 py-2">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <Link className="truncate font-bold hover:text-brand-violet" to={`/courses/${course.id}`}>{course.details.title}</Link>
+              <p className="truncate text-sm opacity-70">
+                {[course.instructor?.displayName, course.details.description].filter(Boolean).join(' · ')}
+              </p>
             </div>
-          </CourseCard>
+            {custom && (
+              <>
+                <button type="button" className={ROW_BUTTON} aria-label="بالاتر" disabled={busy || i === 0}
+                  onClick={() => move(i, -1)}><ChevronUp {...ICON} /></button>
+                <button type="button" className={ROW_BUTTON} aria-label="پایین‌تر" disabled={busy || i === ids.length - 1}
+                  onClick={() => move(i, 1)}><ChevronDown {...ICON} /></button>
+              </>
+            )}
+            <button type="button" className={`${ROW_BUTTON} text-brand-red`} aria-label="حذف از این پلی‌لیست" title="حذف از این پلی‌لیست"
+              disabled={busy} onClick={() => run('DELETE', `${url}/courses/${course.id}`)}><Trash2 {...ICON} /></button>
+          </li>
         ))}
       </ul>
       {custom && (

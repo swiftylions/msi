@@ -1,31 +1,23 @@
+import { Check, ChevronDown, Lock, Play } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { INPUT } from '../../shared/styles'
 import { clock, total } from '../courses/duration'
 import type { PublicChapter, PublicLesson } from './types'
 
 const fa = (n: number) => n.toLocaleString('fa')
-
-const PlayIcon = () => (
-  <svg className="size-5 shrink-0 text-brand-violet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 14V8l6 4-6 4Z" />
-  </svg>
-)
-const LockIcon = () => (
-  <svg className="size-5 shrink-0 opacity-40" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="قفل">
-    <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1Zm-7-2a2 2 0 1 1 4 0v2h-4V7Z" />
-  </svg>
-)
+const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 /**
- * Chapters that open and close. Preview lessons can be played; the rest are locked until bought.
- * With `watchPath`, the viewer has the whole course and every lesson opens in the player.
+ * Chapters that open and close. A lesson is a button that plays it when the viewer may watch it: every lesson
+ * for an owner, only preview lessons for anyone else. For the rest the row is just a title: no button, nothing
+ * to click, and the page never receives a link to its video.
  */
-export function Curriculum({ chapters, playing, onPlay, watchPath }: {
+export function Curriculum({ chapters, playing, onPlay, owned = false, completed }: {
   chapters: PublicChapter[]
   playing?: string
   onPlay: (lesson: PublicLesson) => void
-  watchPath?: string
+  owned?: boolean
+  completed?: (lessonId: string) => boolean
 }) {
   const [open, setOpen] = useState(() => new Set([0]))
   const [query, setQuery] = useState('')
@@ -49,7 +41,7 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
   })).filter((c) => !wanted || c.lessons.length > 0)
 
   return (
-    <section aria-label="محتوای دوره" className="rounded-xl border border-brand-moss/20">
+    <section aria-label="محتوای دوره" className="rounded-3xl border border-brand-moss/20">
       <div className="flex flex-col gap-2 border-b border-brand-moss/20 p-3">
         <h3 className="font-bold">محتوای دوره</h3>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -73,8 +65,8 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
             <div key={index} className="border-b border-brand-moss/10 last:border-b-0">
               <h4>
                 <button type="button" aria-expanded={expanded} onClick={() => toggle(index)}
-                  className="flex w-full items-center gap-2 bg-brand-sky/15 p-3 text-start">
-                  <span aria-hidden="true" className={`transition-transform ${expanded ? '' : 'rotate-90'}`}>▾</span>
+                  className="flex w-full items-center gap-2 bg-brand-moss/10 p-3 text-start">
+                  <ChevronDown size={18} strokeWidth={1.75} aria-hidden className={`transition-transform ${expanded ? '' : '-rotate-90'}`} />
                   <span className="flex-1 font-bold">{chapter.title}</span>
                   <span className="shrink-0 text-sm">
                     {fa(chapter.lessons.length)} درس{total(chapter.lessons) && `، ${total(chapter.lessons)}`}
@@ -83,25 +75,32 @@ export function Curriculum({ chapters, playing, onPlay, watchPath }: {
               </h4>
               {expanded && (
                 <ol>
-                  {lessons.map(({ lesson, number }) => (
-                    <li key={lesson.id} className="flex items-center gap-2 border-t border-brand-moss/10 px-3 py-2">
-                      <span className="w-7 shrink-0 text-sm opacity-60">{fa(number)}</span>
-                      {watchPath || lesson.preview ? <PlayIcon /> : <LockIcon />}
-                      <span className="min-w-0 flex-1">{lesson.title}</span>
-                      {watchPath ? (
-                        <Link className="shrink-0 text-sm text-brand-violet link"
-                          to={`${watchPath}?lesson=${lesson.id}`}>تماشا</Link>
-                      ) : lesson.preview && (
-                        <button type="button" className="shrink-0 text-sm text-brand-violet link"
-                          aria-pressed={playing === lesson.id} onClick={() => onPlay(lesson)}>
-                          پیش‌نمایش
-                        </button>
-                      )}
-                      {lesson.durationSeconds && (
-                        <span className="shrink-0 text-sm opacity-70">{clock(lesson.durationSeconds)}</span>
-                      )}
-                    </li>
-                  ))}
+                  {lessons.map(({ lesson, number }) => {
+                    const playable = owned || lesson.preview
+                    const row = 'flex w-full items-center gap-2 px-3 py-2 text-start'
+                    const content = (
+                      <>
+                        <span className="w-7 shrink-0 text-sm opacity-60">{fa(number)}</span>
+                        {playable ? <Play {...ICON} className="shrink-0 text-brand-violet" /> : <Lock {...ICON} aria-label="قفل" role="img" className="shrink-0 opacity-40" />}
+                        <span className="min-w-0 flex-1">{lesson.title}</span>
+                        {!owned && lesson.preview && <span className="shrink-0 rounded-full bg-brand-violet/20 px-2 text-xs">پیش‌نمایش</span>}
+                        {completed?.(lesson.id) && <Check size={18} aria-label="تمام‌شده" role="img" className="shrink-0 text-brand-moss" />}
+                        {lesson.durationSeconds && (
+                          <span className="shrink-0 text-sm opacity-70">{clock(lesson.durationSeconds)}</span>
+                        )}
+                      </>
+                    )
+                    return (
+                      <li key={lesson.id} className="border-t border-brand-moss/10">
+                        {playable ? (
+                          <button type="button" className={`${row} transition hover:bg-brand-moss/10 aria-[current=true]:bg-brand-moss/15`}
+                            aria-current={playing === lesson.id} onClick={() => onPlay(lesson)}>{content}</button>
+                        ) : (
+                          <div className={`${row} cursor-not-allowed opacity-70`} aria-disabled="true">{content}</div>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ol>
               )}
             </div>

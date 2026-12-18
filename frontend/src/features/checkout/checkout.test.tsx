@@ -29,7 +29,7 @@ test('with enough in the deposit wallet, buying asks once and then opens the cou
   })
   render(<MemoryRouter initialEntries={['/c']}><Routes>
     <Route path="/c" element={<BuyButton courseId="c1" priceRial={10} />} />
-    <Route path="/learn/c1" element={<p>learning</p>} />
+    <Route path="/courses/c1" element={<p>learning</p>} />
   </Routes></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: /^خرید دوره/ }))
   fireEvent.click(screen.getByRole('button', { name: 'تأیید و خرید' }))
