@@ -29,6 +29,7 @@ impossible data even if a service is wrong.
 | Money | `BIGINT` Rial, append-only ledger, idempotency keys, balances summed from rows | `paymentfinance` |
 | Payment truth | only a server-side verify with the bank counts, never the callback | `CheckoutService.returned` |
 | Bank numbers | encrypted with `msi.payout.data-key` (empty = withdrawals off) | `WalletService` |
+| API description | `/v3/api-docs` and `/swagger-ui.html` need ADMIN or OWNER | `SecurityConfig`, `ApiDocsFlowTest` |
 | Secrets | never in git; API keys in `.env` / environment only | `.gitignore`, `.githooks/pre-push` |
 
 A client that tampers with the UI gains nothing: hiding a button is never the control, the backend refuses the call.
@@ -48,6 +49,7 @@ A client that tampers with the UI gains nothing: hiding a button is never the co
 | `MSI_TOPUP_MAX_RIAL` | `msi.topup.max-rial` | `100000000` | largest single wallet charge |
 | `MSI_ORDER_EXPIRY` | `msi.checkout.order-expiry` | `30m` | bank order lifetime |
 | `MSI_STORAGE_DIR`, `MSI_MAX_VIDEO_SIZE` | `msi.storage.*` | `./storage`, `2GB` | local files (back up with the database) |
+| `MSI_API_DOCS` | `springdoc.*.enabled` | `true` | OpenAPI JSON and Swagger UI (staff only either way); `false` removes them |
 | `MSI_FORWARD_HEADERS` | `server.forward-headers-strategy` | `none` | set `native` behind a proxy |
 | `SERVER_ADDRESS` | `server.address` | `127.0.0.1` | bind address |
 | (no variable) | `msi.progress.completed-percent` | `90` | watched percent that counts as finished |

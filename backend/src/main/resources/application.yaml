@@ -17,6 +17,15 @@ spring:
       hibernate:
         # Logs any query slower than this, in milliseconds.
         log_slow_query: 500
+springdoc:
+  # OpenAPI description at /v3/api-docs and Swagger UI at /swagger-ui.html. Staff only (SecurityConfig).
+  # Set MSI_API_DOCS=false on a public server if the API description should not be served at all.
+  api-docs:
+    enabled: ${MSI_API_DOCS:true}
+  swagger-ui:
+    enabled: ${MSI_API_DOCS:true}
+    tags-sorter: alpha
+    operations-sorter: method
 msi:
   storage:
     # Relative to the backend folder. Back this up together with the database.

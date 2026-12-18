@@ -83,6 +83,13 @@ The older bank-order flow (`/orders`, `/api/mock-gateway/**`) is still in the co
 
 ## API surface
 
+**Live and always current:** run the backend and open `/swagger-ui.html` (Swagger UI) or `/v3/api-docs` (OpenAPI 3
+JSON, import it into Postman or a client generator). Staff only: sign in as an ADMIN or OWNER on the site first
+(on `localhost` the session cookie is shared by all ports, so signing in on :5173 is enough; with `npm run dev` the
+paths also work on :5173). Reading endpoints work directly; POST, PUT and DELETE need the `X-XSRF-TOKEN` header
+(copy the value of the `XSRF-TOKEN` cookie), because the API is CSRF protected. Turn it off completely with
+`MSI_API_DOCS=false`. The tables below are the hand-written overview with auth levels and rules.
+
 `{...}` is a path variable. Auth column: **P** public, **U** signed in, **A** ADMIN/OWNER, **O** OWNER only.
 Ownership is always checked again in the service.
 

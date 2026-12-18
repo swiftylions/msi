@@ -32,7 +32,7 @@ export default defineConfig({
         // Only the app's own files are kept offline. Everything under /api (money, wallet, signed video
         // links, sessions) and every video file always goes to the network.
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/actuator\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/actuator\//, /^\/v3\//, /^\/swagger-ui/],
         globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico}'],
         runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' }],
       },
@@ -42,6 +42,9 @@ export default defineConfig({
     proxy: {
       '/actuator': 'http://127.0.0.1:8080',
       '/api': 'http://127.0.0.1:8080',
+      // API description and Swagger UI (staff only, signed in through the site)
+      '/v3': 'http://127.0.0.1:8080',
+      '/swagger-ui': 'http://127.0.0.1:8080',
     },
   },
 })
