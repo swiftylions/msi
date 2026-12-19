@@ -4,8 +4,8 @@ Status: **prepared, not yet run on a real server.** The Dockerfiles and `compose
 assistant's workspace (no Maven repository access there), so the first build on the server is the first test. Expect to
 fix small things. Payment on a server stays `none` (buying off) until the Saman contract exists.
 
-## Decision the owner still has to make
-Where it runs. Both shapes use the same images:
+## Decision (owner, 2026-12-19): one VPS to start, migrate step by step later
+The database, backend and site all run on one VPS with `compose.prod.yaml`. Moving a service to its own host later (managed database, Liara, Arvan storage) only changes the environment variables, because the images stay the same. Both shapes:
 
 | Option | Fit |
 |---|---|
