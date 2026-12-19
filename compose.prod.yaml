@@ -1,0 +1,43 @@
+# One small server: database, backend and the site. TLS is done by the server's proxy (see docs/developer-guide/13-deployment.md).
+# Run:  docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: msi
+      POSTGRES_USER: msi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U msi -d msi"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/msi
+      DB_USER: msi
+      DB_PASSWORD: ${DB_PASSWORD}
+      MSI_PUBLIC_URL: ${MSI_PUBLIC_URL:?set MSI_PUBLIC_URL, e.g. https://example.ir}
+      MSI_PAYMENT_GATEWAY: ${MSI_PAYMENT_GATEWAY:-none}
+      MSI_BANK_DATA_KEY: ${MSI_BANK_DATA_KEY:-}
+      MSI_VIDEO_STORAGE: ${MSI_VIDEO_STORAGE:-arvan}
+      ARVAN_API_KEY: ${ARVAN_API_KEY:-}
+      MSI_API_DOCS: ${MSI_API_DOCS:-false}
+    volumes:
+      - storage:/data/storage
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:8080:80"
+volumes:
+  pgdata:
+  storage:

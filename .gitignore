@@ -10,3 +10,4 @@ dist/
 .DS_Store
 backend/storage/
 context.txt
+.env.prod
