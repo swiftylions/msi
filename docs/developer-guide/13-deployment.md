@@ -34,7 +34,7 @@ Where it runs. Both shapes use the same images:
    ```
 5. **Start.** `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`. Flyway creates the schema on first start. Check `curl http://127.0.0.1:8080/actuator/health`.
 6. **HTTPS.** Put a proxy on the host in front of `127.0.0.1:8080` (Caddy gets a certificate by itself: `your-domain.ir { reverse_proxy 127.0.0.1:8080 }`; nginx with certbot works too). It must send `X-Forwarded-Proto`.
-7. **First accounts.** Register, then give your phone the OWNER role directly in the database (there is no screen for it): `UPDATE identity.account SET staff_role = 'OWNER' WHERE phone = '...';` (check the column name in `07-data-dictionary.md` first).
+7. **First accounts.** Register, then give your phone the OWNER role directly in the database (there is no screen for it): `UPDATE identity.user_account SET staff_role = 'OWNER' WHERE phone = '...';`.
 8. **Backups.** Daily `docker compose exec -T postgres pg_dump -U msi msi | gzip > backup-$(date +%F).sql.gz`, copied off the server. Test a restore once. Videos live on Arvan; `storage` volume holds only local files such as covers.
 9. **Update.** `git pull && docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`. A new Flyway migration runs on start; take a backup first.
 
