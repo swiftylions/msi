@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="دوره‌های آموزشی موسیقی و صدا" />
+    <meta name="theme-color" content="#41534e" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>مدرسه موسیقی ایران</title>
+    <script>
+      // Before the first paint, so a dark page does not flash white.
+      try {
+        var t = localStorage.getItem("msi-theme");
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        if (localStorage.getItem("msi-lang") === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

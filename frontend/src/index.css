@@ -1,0 +1,95 @@
+@import "tailwindcss";
+/* Temporary: Yekan by ParsMizban (SIL OFL), until the IRANYekan licence is bought. */
+@import "typeface-yekan";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: the single source of truth for brand colors. */
+@theme {
+  --font-sans: "Yekan", Tahoma, sans-serif;
+  --color-brand-sky: #50caf1;
+  --color-brand-violet: #9e77ac;
+  --color-brand-moss: #41534e;
+  --color-brand-red: #da1030;
+  --color-brand-green: #71f76e;
+  --color-paper: #ffffff;
+  --color-action: #41534e;
+  --color-ink: #1c2623;
+  /* Soft raised look for buttons and cards (same family as the SwiftyStore UI). */
+  --shadow-s: inset 0 1px 2px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-m: inset 0 1px 2px rgba(255, 255, 255, 0.31), 0 2px 4px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* The same names, lighter where they sit on a dark page. */
+.dark {
+  color-scheme: dark;
+  --color-brand-moss: #6f8c84;
+  --color-brand-red: #f0475e;
+  --color-brand-violet: #c4a3d1;
+  --color-paper: #121816;
+  --color-action: #4d6b62;
+  --color-ink: #e8eeec;
+}
+
+html[lang="en"] {
+  --font-sans: system-ui, "Yekan", sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* A soft glow of the brand colors behind every page; it stays put while the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--color-brand-sky) 16%, transparent), transparent 60%),
+    radial-gradient(50rem 28rem at 0% 110%, color-mix(in srgb, var(--color-brand-violet) 16%, transparent), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@layer components {
+  /* Links and text buttons are small pill buttons: padding, rounded, tinted, never underlined. */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-brand-moss) 22%, transparent);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .link:hover {
+    background: color-mix(in srgb, var(--color-brand-moss) 38%, transparent);
+  }
+  .link:active {
+    transform: scale(0.97);
+  }
+  .link.text-brand-red {
+    background: color-mix(in srgb, var(--color-brand-red) 12%, transparent);
+  }
+  .link.text-brand-red:hover {
+    background: color-mix(in srgb, var(--color-brand-red) 24%, transparent);
+  }
+}
+
+input, select, textarea {
+  background: transparent;
+  color: inherit;
+}
+
+option, optgroup {
+  background: var(--color-paper);
+}

@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: msi
+  config:
+    # Local secrets live in one file at the repo root (.env, ignored by git; see .env.example).
+    # Real environment variables on a server win over this file.
+    import: optional:file:../.env[.properties],optional:file:./.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/msi}
+    username: ${DB_USER:msi}
+    password: ${DB_PASSWORD:msi_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Logs any query slower than this, in milliseconds.
+        log_slow_query: 500
+springdoc:
+  # OpenAPI description at /v3/api-docs and Swagger UI at /swagger-ui.html. Staff only (SecurityConfig).
+  # Set MSI_API_DOCS=false on a public server if the API description should not be served at all.
+  api-docs:
+    enabled: ${MSI_API_DOCS:true}
+  swagger-ui:
+    enabled: ${MSI_API_DOCS:true}
+    tags-sorter: alpha
+    operations-sorter: method
+msi:
+  storage:
+    # Relative to the backend folder. Back this up together with the database.
+    dir: ${MSI_STORAGE_DIR:./storage}
+    max-video-size: ${MSI_MAX_VIDEO_SIZE:2GB}
+  payment:
+    # none: buying is off. mock: a pretend bank, never on a public site. sep: Saman, needs a terminal.
+    gateway: ${MSI_PAYMENT_GATEWAY:none}
+    # Where browsers reach the site; the bank sends buyers back here.
+    public-url: ${MSI_PUBLIC_URL:http://localhost:5173}
+    sep:
+      base-url: ${SEP_BASE_URL:https://sep.shaparak.ir}
+      terminal-id: ${SEP_TERMINAL_ID:}
+  earnings:
+    # A seller's share of a sale can be withdrawn this long after the payment.
+    hold: ${MSI_EARNINGS_HOLD:24h}
+  payout:
+    # Encrypts sellers' bank numbers. Empty: withdrawals are off. Keep it safe; changing it loses the saved numbers.
+    data-key: ${MSI_BANK_DATA_KEY:}
+  video:
+    # arvan: ArvanCloud (needs ARVAN_API_KEY; without it uploads are refused, never kept on our disk).
+    # local: our own disk, for development only. arvan-mock: a pretend host for tests.
+    storage: ${MSI_VIDEO_STORAGE:arvan}
+    # A video link stops working after this long, so it must outlast a whole viewing.
+    link-lifetime: ${MSI_VIDEO_LINK_LIFETIME:2h}
+  arvan:
+    base-url: ${ARVAN_BASE_URL:https://napi.arvancloud.ir/vod/2.0}
+    # Never sent to the browser.
+    api-key: ${ARVAN_API_KEY:}
+  topup:
+    # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
+    max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}
+  checkout:
+    order-expiry: ${MSI_ORDER_EXPIRY:30m}
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  # Set to "native" when a proxy (nginx) sits in front, or the IP lock sees the proxy's address, not the viewer's.
+  forward-headers-strategy: ${MSI_FORWARD_HEADERS:none}
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+        # Set COOKIE_SECURE=true on any HTTPS deployment.
+        secure: ${COOKIE_SECURE:false}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
