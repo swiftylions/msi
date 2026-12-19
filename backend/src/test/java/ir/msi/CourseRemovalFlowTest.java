@@ -106,13 +106,37 @@ class CourseRemovalFlowTest {
         assertThat(teacher.delete("/api/courses/" + id).statusCode()).isEqualTo(409);
         assertThat(teacher.post("/api/courses/" + id + "/archive", "").statusCode()).isEqualTo(409);
         assertThat(teacher.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(409);
-        // Published content is never physically removed.
+        // Only the site owner removes content for good.
         assertThat(admin.delete("/api/admin/suspensions/" + id).statusCode()).isEqualTo(403);
-        assertThat(siteOwner.delete("/api/admin/suspensions/" + id).statusCode()).isEqualTo(409);
 
         assertThat(admin.post("/api/admin/suspensions/" + id + "/lift", "{}").statusCode()).isEqualTo(204);
         assertThat(teacher.get("/api/catalog/" + id).statusCode()).isEqualTo(200);
         assertThat(count("SELECT count(*) FROM education.course_event WHERE course_id = ?::uuid", id)).isEqualTo(2);
+    }
+
+    @Test
+    void theSiteOwnerCanDeleteASuspendedPublishedCourse() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        TestBrowser siteOwner = signedIn("OWNER");
+        String id = published(teacher);
+        assertThat(admin.post("/api/admin/courses/" + id + "/suspend", SUSPEND).statusCode()).isEqualTo(204);
+
+        assertThat(siteOwner.delete("/api/admin/suspensions/" + id).statusCode()).isEqualTo(204);
+        assertDataRemoved(id);
+    }
+
+    @Test
+    void staffCanChangeAPublishedCourseButItsTeacherCannot() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser admin = signedIn("ADMIN");
+        String id = published(teacher);
+
+        assertThat(teacher.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(409);
+        assertThat(admin.put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(204);
+        assertThat(admin.get("/api/admin/courses/" + id + "/state").body()).contains("PUBLISHED");
+        assertThat(teacher.get("/api/admin/courses/" + id + "/state").statusCode()).isEqualTo(403);
+        assertThat(signedIn(null).put("/api/courses/" + id, COURSE).statusCode()).isEqualTo(404);
     }
 
     @Test

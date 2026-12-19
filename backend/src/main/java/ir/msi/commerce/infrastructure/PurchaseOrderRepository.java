@@ -18,6 +18,8 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, UU
 
     List<PurchaseOrder> findTop100ByStatusInOrderByPaidAtDesc(java.util.Collection<PurchaseOrder.Status> statuses);
 
+    List<PurchaseOrder> findByCourseIdAndStatus(UUID courseId, PurchaseOrder.Status status);
+
     List<PurchaseOrder> findByBuyerAccountIdAndCourseId(UUID buyerAccountId, UUID courseId);
 
     /** Held to the end of the transaction, so two orders of one buyer for one course cannot both be applied. */

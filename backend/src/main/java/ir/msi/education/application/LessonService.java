@@ -76,24 +76,24 @@ public class LessonService {
                 .toList();
     }
 
-    public UUID addChapter(UUID ownerId, UUID courseId, String title) {
+    public UUID addChapter(Editor editor, UUID courseId, String title) {
         return transaction.execute(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             return newChapter(courseId, clean(title)).getId();
         });
     }
 
-    public void renameChapter(UUID ownerId, UUID courseId, UUID chapterId, String title) {
+    public void renameChapter(Editor editor, UUID courseId, UUID chapterId, String title) {
         transaction.executeWithoutResult(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             chapter(courseId, chapterId).rename(clean(title));
         });
     }
 
     /** Only an empty chapter, so no video is lost by accident. */
-    public void removeChapter(UUID ownerId, UUID courseId, UUID chapterId) {
+    public void removeChapter(Editor editor, UUID courseId, UUID chapterId) {
         transaction.executeWithoutResult(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             Chapter chapter = chapter(courseId, chapterId);
             if (lessons.findByCourseIdOrderByPosition(courseId).stream()
                     .anyMatch(l -> l.getChapterId().equals(chapterId))) {
@@ -104,9 +104,9 @@ public class LessonService {
     }
 
     /** @param chapterId null for the last chapter, which is created if the course has none */
-    public UUID add(UUID ownerId, UUID courseId, UUID chapterId, String title) {
+    public UUID add(Editor editor, UUID courseId, UUID chapterId, String title) {
         return transaction.execute(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             List<Lesson> existing = lessons.findByCourseIdOrderByPosition(courseId);
             if (existing.size() >= MAX_LESSONS) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "too many lessons");
@@ -121,9 +121,9 @@ public class LessonService {
     }
 
     /** @param preview null to leave it as it is */
-    public void update(UUID ownerId, UUID courseId, UUID lessonId, String title, Boolean preview) {
+    public void update(Editor editor, UUID courseId, UUID lessonId, String title, Boolean preview) {
         transaction.executeWithoutResult(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             Lesson lesson = lesson(courseId, lessonId);
             lesson.rename(clean(title));
             if (preview != null) {
@@ -133,9 +133,9 @@ public class LessonService {
     }
 
     /** @param order every chapter and every lesson of the course, once each, as they should now be */
-    public void arrange(UUID ownerId, UUID courseId, List<ChapterOrder> order) {
+    public void arrange(Editor editor, UUID courseId, List<ChapterOrder> order) {
         transaction.executeWithoutResult(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             Map<UUID, Chapter> chapterById = chapters.findByCourseIdOrderByPosition(courseId).stream()
                     .collect(Collectors.toMap(Chapter::getId, Function.identity()));
             Map<UUID, Lesson> lessonById = lessons.findByCourseIdOrderByPosition(courseId).stream()
@@ -176,9 +176,9 @@ public class LessonService {
         return PersianText.normalize(title.strip());
     }
 
-    public void remove(UUID ownerId, UUID courseId, UUID lessonId) {
+    public void remove(Editor editor, UUID courseId, UUID lessonId) {
         String oldKey = transaction.execute(status -> {
-            changeable(ownerId, courseId);
+            changeable(editor, courseId);
             Lesson lesson = lesson(courseId, lessonId);
             lessons.delete(lesson);
             return lesson.getVideoKey();
@@ -189,13 +189,18 @@ public class LessonService {
     }
 
     /** The upload is received outside any transaction; it can take minutes. */
-    public void upload(UUID ownerId, UUID courseId, UUID lessonId, String fileName, InputStream body)
+    public void upload(Editor editor, UUID courseId, UUID lessonId, String fileName, InputStream body)
             throws IOException {
         // Refuse before accepting the bytes.
-        transaction.executeWithoutResult(status -> {
-            editable(courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
-                    .orElseThrow(LessonService::notFound));
+        UUID ownerId = transaction.execute(status -> {
+            Course course = (editor.staff() ? courses.findByIdAndDeletedAtIsNull(courseId)
+                    : courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, editor.accountId()))
+                    .orElseThrow(LessonService::notFound);
+            if (!editor.staff()) {
+                editable(course);
+            }
             lesson(courseId, lessonId);
+            return course.getOwnerAccountId();
         });
         Path received = storage.receive(body, maxVideoBytes);
         String key = null;
@@ -206,7 +211,7 @@ public class LessonService {
             key = videos.store(ownerId, courseId, received, size, displayName(fileName));
             String saved = key;
             String oldKey = transaction.execute(status -> {
-                changeable(ownerId, courseId);
+                changeable(editor, courseId);
                 Lesson lesson = lesson(courseId, lessonId);
                 String previous = lesson.getVideoKey();
                 lesson.attachVideo(saved, displayName(fileName), size, seconds);
@@ -255,8 +260,13 @@ public class LessonService {
         return videos.open(lesson.getVideoKey());
     }
 
-    private void changeable(UUID ownerId, UUID courseId) {
-        editable(courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
+    /** The owner while the course can be changed; staff always. */
+    private void changeable(Editor editor, UUID courseId) {
+        if (editor.staff()) {
+            courses.findForChangeByIdAndDeletedAtIsNull(courseId).orElseThrow(LessonService::notFound);
+            return;
+        }
+        editable(courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, editor.accountId())
                 .orElseThrow(LessonService::notFound));
     }
 

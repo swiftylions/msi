@@ -13,5 +13,7 @@ public interface EntitlementRepository extends JpaRepository<Entitlement, UUID> 
 
     List<Entitlement> findByAccountIdAndStatusOrderByGrantedAtDesc(UUID accountId, Entitlement.Status status);
 
+    void deleteByCourseId(UUID courseId);
+
     List<Entitlement> findTop200ByStatusOrderByGrantedAtDesc(Entitlement.Status status);
 }

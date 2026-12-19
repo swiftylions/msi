@@ -56,35 +56,35 @@ class LessonController {
     @ResponseStatus(HttpStatus.CREATED)
     Created addChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @Valid @RequestBody Title body) {
-        return new Created(lessons.addChapter(me.accountId(), courseId, body.title()));
+        return new Created(lessons.addChapter(Editors.of(me), courseId, body.title()));
     }
 
     @PutMapping("/api/courses/{courseId}/chapters/{chapterId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void renameChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID chapterId, @Valid @RequestBody Title body) {
-        lessons.renameChapter(me.accountId(), courseId, chapterId, body.title());
+        lessons.renameChapter(Editors.of(me), courseId, chapterId, body.title());
     }
 
     @DeleteMapping("/api/courses/{courseId}/chapters/{chapterId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removeChapter(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID chapterId) {
-        lessons.removeChapter(me.accountId(), courseId, chapterId);
+        lessons.removeChapter(Editors.of(me), courseId, chapterId);
     }
 
     @PostMapping("/api/courses/{courseId}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
     Created add(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @Valid @RequestBody NewLesson body) {
-        return new Created(lessons.add(me.accountId(), courseId, body.chapterId(), body.title()));
+        return new Created(lessons.add(Editors.of(me), courseId, body.chapterId(), body.title()));
     }
 
     @PutMapping("/api/courses/{courseId}/lessons/{lessonId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void update(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID lessonId, @Valid @RequestBody LessonChange body) {
-        lessons.update(me.accountId(), courseId, lessonId, body.title(), body.preview());
+        lessons.update(Editors.of(me), courseId, lessonId, body.title(), body.preview());
     }
 
     /** Chapter order, lesson order, and which chapter each lesson is in. */
@@ -92,7 +92,7 @@ class LessonController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void arrange(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @Valid @RequestBody Outline body) {
-        lessons.arrange(me.accountId(), courseId, body.chapters().stream()
+        lessons.arrange(Editors.of(me), courseId, body.chapters().stream()
                 .map(c -> new ChapterOrder(c.id(), c.lessonIds()))
                 .toList());
     }
@@ -101,7 +101,7 @@ class LessonController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void remove(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID lessonId) {
-        lessons.remove(me.accountId(), courseId, lessonId);
+        lessons.remove(Editors.of(me), courseId, lessonId);
     }
 
     /** The request body is the file itself, streamed straight to disk. */
@@ -110,7 +110,7 @@ class LessonController {
     void upload(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
             @PathVariable UUID lessonId, @RequestParam(defaultValue = "video.mp4") String name,
             HttpServletRequest request) throws IOException {
-        lessons.upload(me.accountId(), courseId, lessonId, name, request.getInputStream());
+        lessons.upload(Editors.of(me), courseId, lessonId, name, request.getInputStream());
     }
 
     /** Spring answers Range requests for a Resource, so seeking does not re-download. */

@@ -154,6 +154,25 @@ class CheckoutFlowTest {
     }
 
     @Test
+    void removingACourseForGoodPaysEveryBuyerBackFromTheSellerAndEndsAllAccess() throws Exception {
+        Shop shop = shop();
+        TestBrowser buyer = signedIn(null);
+        Trip trip = buy(buyer, shop.course);
+        callback(buyer, pay(buyer, trip));
+        assertThat(buyer.get("/api/learn").body()).contains(shop.course);
+
+        assertThat(shop.owner.delete("/api/admin/courses/" + shop.course).statusCode()).isEqualTo(204);
+
+        assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":13200000");
+        assertThat(buyer.get("/api/learn").body()).doesNotContain(shop.course);
+        assertThat(shop.teacher.get("/api/wallet").body()).contains("\"heldRial\":0");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM entitlement.entitlement WHERE course_id = ?",
+                Integer.class, UUID.fromString(shop.course))).isZero();
+        assertThat(jdbc.queryForObject("SELECT status FROM commerce.purchase_order WHERE id = ?", String.class,
+                UUID.fromString(trip.orderId))).isEqualTo("REFUNDED");
+    }
+
+    @Test
     void chargingTheDepositWalletWithTheMockBankCreditsAtOnceAndHasACeiling() throws Exception {
         TestBrowser user = signedIn(null);
         assertThat(user.post("/api/wallet/topups", "{\"amountRial\":100000001}").statusCode()).isEqualTo(400);

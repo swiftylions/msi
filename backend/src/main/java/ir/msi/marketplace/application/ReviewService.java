@@ -58,7 +58,16 @@ public class ReviewService {
     }
 
     public CourseState courseOf(UUID ownerId, UUID courseId) {
-        Course course = courses.owned(ownerId, courseId);
+        return stateOf(courses.owned(ownerId, courseId));
+    }
+
+    /** For staff, who may open any course that is not in a trash. */
+    public CourseState courseForStaff(UUID courseId) {
+        return stateOf(courses.get(courseId));
+    }
+
+    private CourseState stateOf(Course course) {
+        UUID courseId = course.getId();
         List<Change> changes = corrections.findByCourseIdOrderById(courseId).stream()
                 .map(c -> new Change(c.getField(), c.getOldValue(), c.getNewValue()))
                 .toList();

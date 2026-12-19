@@ -44,12 +44,14 @@ class CatalogController {
             @RequestParam(defaultValue = "") String group,
             @RequestParam(required = false) List<String> category,
             @RequestParam(required = false) Length duration,
+            @RequestParam(required = false) CourseSearch.Order sort,
             @RequestParam(defaultValue = "0") int page) {
         if (q.length() > 100 || page < 0 || page > 1000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var topics = categories.matching(group, category == null ? List.of() : category);
-        return catalog.search(new CourseSearch(q, type, level, tier == null ? List.of() : tier, topics, duration), page);
+        return catalog.search(new CourseSearch(q, type, level, tier == null ? List.of() : tier, topics, duration,
+                sort == null ? CourseSearch.Order.NEWEST : sort), page);
     }
 
     @GetMapping("/{id}")

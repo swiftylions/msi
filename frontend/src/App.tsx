@@ -15,6 +15,7 @@ const AccountHome = lazy(() => import('./features/auth/AccountHome'))
 const ProfileForm = lazy(() => import('./features/profile/ProfileForm').then((m) => ({ default: m.ProfileForm })))
 const MyCourses = lazy(() => import('./features/courses/MyCourses').then((m) => ({ default: m.MyCourses })))
 const CourseEditor = lazy(() => import('./features/courses/CourseEditor').then((m) => ({ default: m.CourseEditor })))
+const StaffCourseEditor = lazy(() => import('./features/courses/CourseEditor').then((m) => ({ default: m.StaffCourseEditor })))
 const Accounting = lazy(() => import('./features/pricing/Accounting').then((m) => ({ default: m.Accounting })))
 const ReviewQueue = lazy(() => import('./features/review/ReviewQueue').then((m) => ({ default: m.ReviewQueue })))
 const AdminCourses = lazy(() => import('./features/admin/Courses').then((m) => ({ default: m.Courses })))
@@ -64,6 +65,7 @@ export function App() {
             <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
             <Route path="/admin/reviews" element={<ReviewQueue />} />
             <Route path="/admin/courses" element={<AdminCourses />} />
+            <Route path="/admin/courses/:id/edit" element={<StaffCourseEditor />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/suspensions" element={<Suspensions />} />
             <Route path="/admin/accounting" element={<Accounting />} />

@@ -45,6 +45,12 @@ class ReviewController {
         return reviews.courseOf(me.accountId(), id);
     }
 
+    /** Reserved for ADMIN and OWNER by the /api/admin rule in SecurityConfig. */
+    @GetMapping("/api/admin/courses/{id}/state")
+    CourseState oneForStaff(@PathVariable UUID id) {
+        return reviews.courseForStaff(id);
+    }
+
     @PostMapping("/api/my-courses/{id}/submit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void submit(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {

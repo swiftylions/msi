@@ -11,4 +11,6 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
     Optional<LessonProgress> findByAccountIdAndLessonId(UUID accountId, UUID lessonId);
 
     List<LessonProgress> findByAccountIdAndCourseId(UUID accountId, UUID courseId);
+
+    void deleteByCourseId(UUID courseId);
 }

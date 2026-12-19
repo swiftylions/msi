@@ -85,6 +85,14 @@ export function Catalog() {
             </select>
           </label>
         ))}
+        <label>
+          {tr('مرتب‌سازی', 'Sort by')}
+          <select className={INPUT} name="sort" defaultValue={params.get('sort') ?? ''}>
+            <option value="">{tr('جدیدترین', 'Newest')}</option>
+            <option value="OLDEST">{tr('قدیمی‌ترین', 'Oldest')}</option>
+            <option value="TITLE">{tr('نام دوره (الفبا)', 'Title (A–Z)')}</option>
+          </select>
+        </label>
         <label className="max-w-full">
           {tr('دسته', 'Category')}
           <select className={INPUT} name="topic" defaultValue={categoryValue(params)}>

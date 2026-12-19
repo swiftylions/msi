@@ -203,6 +203,7 @@ function Course({ id }: { id: string }) {
         </dl>
         {(isCourseOwner || canSuspend || me?.role === 'OWNER') && (
           <div className="flex flex-wrap gap-2 border-t border-brand-moss/20 pt-3">
+            {(me?.role === 'ADMIN' || me?.role === 'OWNER') && <Link className="link self-center" to={`/admin/courses/${courseId}/edit`}>ویرایش دوره</Link>}
             {isCourseOwner && <button type="button" className={danger} disabled={busy} onClick={archive}>بایگانی دوره</button>}
             {canSuspend && <button type="button" className={danger} disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>}
             {me?.role === 'OWNER' && <button type="button" className={danger} disabled={busy} onClick={() => setPurging(true)}>حذف کامل</button>}
@@ -212,7 +213,7 @@ function Course({ id }: { id: string }) {
       {purging && (
         <Modal title="حذف کامل دوره" onClose={() => setPurging(false)}>
           <p>دوره‌ی «{title}» با همه‌ی درس‌ها و ویدیوهایش از سایت و از آروان پاک می‌شود و برگشت ندارد.</p>
-          <p className="text-sm opacity-80">اگر کسی این دوره را خریده، پول او را جداگانه از بخش مالی برگردانید؛ حذف کامل به پول دست نمی‌زند.</p>
+          <p className="text-sm opacity-80">اگر کسی این دوره را خریده، پول کامل او از درآمد استاد کسر و به کیف پولش برمی‌گردد و دسترسی‌اش قطع می‌شود.</p>
           <div className="flex justify-end gap-2">
             <button type="button" className="rounded-full border border-brand-moss/30 px-4 py-2" onClick={() => setPurging(false)}>انصراف</button>
             <button type="button" className={danger} disabled={busy} onClick={deleteForGood}>حذف کامل</button>

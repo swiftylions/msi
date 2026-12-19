@@ -40,9 +40,9 @@ public class CourseService {
         return courses.save(new Course(ownerId, details)).getId();
     }
 
-    public void update(UUID ownerId, UUID courseId, CourseDetails details) {
-        Course course = owned(ownerId, courseId);
-        if (!course.isEditable()) {
+    public void update(Editor editor, UUID courseId, CourseDetails details) {
+        Course course = editor.staff() ? get(courseId) : owned(editor.accountId(), courseId);
+        if (!editor.staff() && !course.isEditable()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "course is locked");
         }
         categories.require(details.topics());
@@ -95,7 +95,7 @@ public class CourseService {
                 wanted.tiers().isEmpty(), wanted.tiers().isEmpty() ? List.of(CourseTier.values()) : wanted.tiers(),
                 wanted.topics().isEmpty(), wanted.topics().isEmpty() ? List.of("") : wanted.topics(),
                 length == null ? 0 : length.minSeconds, length == null ? Long.MAX_VALUE : length.maxSeconds,
-                "%" + literal + "%", PageRequest.of(page, PAGE_SIZE));
+                "%" + literal + "%", PageRequest.of(page, PAGE_SIZE, wanted.order().sort));
     }
 
     public Course get(UUID courseId) {

@@ -38,6 +38,8 @@ export function MyPlaylists() {
 
   const favorites = data.builtIn.find((p) => p.kind === 'FAVORITES')
   const current = data.custom.find((p) => p.id === selected)
+  const builtInPanel = selected === 'purchased' ? data.builtIn.find((p) => p.kind === 'PURCHASED')
+    : selected === 'uploaded' ? data.builtIn.find((p) => p.kind === 'UPLOADED') : undefined
 
   async function create(event: FormEvent) {
     event.preventDefault()
@@ -69,14 +71,34 @@ export function MyPlaylists() {
         </form>
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         <div className="mt-3 flex flex-col gap-1 border-t border-brand-moss/20 pt-3">
-          <Link className={ROW} to={BUILT_IN.PURCHASED.path}><GraduationCap {...ICON} /> {BUILT_IN.PURCHASED.title}</Link>
-          <Link className={ROW} to={BUILT_IN.UPLOADED.path}><Presentation {...ICON} /> {BUILT_IN.UPLOADED.title}</Link>
+          <button type="button" onClick={() => setSelected('purchased')}
+            className={`${ROW} ${selected === 'purchased' ? 'bg-brand-moss/25 font-bold' : ''}`}>
+            <GraduationCap {...ICON} /> {BUILT_IN.PURCHASED.title}
+          </button>
+          <button type="button" onClick={() => setSelected('uploaded')}
+            className={`${ROW} ${selected === 'uploaded' ? 'bg-brand-moss/25 font-bold' : ''}`}>
+            <Presentation {...ICON} /> {BUILT_IN.UPLOADED.title}
+          </button>
         </div>
       </div>
 
       <div className="flex min-w-0 flex-col gap-3">
-        <Owned key={selected} id={selected} onChanged={reload}
-          onDeleted={() => { setSelected('favorites'); reload() }} />
+        {builtInPanel ? (
+          <div className="flex flex-col gap-3">
+            <h3 className="text-lg font-bold">{BUILT_IN[builtInPanel.kind].title}</h3>
+            <p className="text-sm opacity-80">
+              {builtInPanel.kind === 'PURCHASED'
+                ? 'دوره‌هایی که خریده‌اید. اگر روشن کنید، در پروفایل عمومی‌تان دیده می‌شوند.'
+                : 'دوره‌هایی که خودتان بارگذاری کرده‌اید. اگر روشن کنید، در پروفایل عمومی‌تان دیده می‌شوند.'}
+            </p>
+            <PublicSwitch name={BUILT_IN[builtInPanel.kind].title} visibility={builtInPanel.visibility} busy={busy}
+              onChange={(visibility) => run('PUT', `/api/my-playlists/visibility/${builtInPanel.kind}`, { visibility })} />
+            <Link className="link self-start" to={BUILT_IN[builtInPanel.kind].path}>دیدن دوره‌ها</Link>
+          </div>
+        ) : (
+          <Owned key={selected} id={selected} onChanged={reload}
+            onDeleted={() => { setSelected('favorites'); reload() }} />
+        )}
         {selected === 'favorites' && favorites && (
           <PublicSwitch name={BUILT_IN.FAVORITES.title} visibility={favorites.visibility} busy={busy}
             onChange={(visibility) => run('PUT', '/api/my-playlists/visibility/FAVORITES', { visibility })} />

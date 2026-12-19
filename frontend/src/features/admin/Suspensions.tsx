@@ -69,7 +69,10 @@ function Item({ item, siteOwner, done }: { item: Suspension; siteOwner: boolean;
   }
 
   function deleteForever() {
-    if (!window.confirm(`دوره «${item.title}» برای همیشه حذف شود؟ این کار قابل بازگشت نیست.`)) return
+    const warning = item.everPublished
+      ? ' پول همه‌ی خریداران از درآمد استاد کسر و به کیف آن‌ها برمی‌گردد و دسترسی‌شان قطع می‌شود.'
+      : ''
+    if (!window.confirm(`دوره «${item.title}» از دیتابیس و آروان برای همیشه حذف شود؟ این کار قابل بازگشت نیست.${warning}`)) return
     void act('DELETE', '', 'به طور کامل حذف شد')
   }
 
@@ -99,7 +102,7 @@ function Item({ item, siteOwner, done }: { item: Suspension; siteOwner: boolean;
           onClick={() => act('POST', '/request-changes', 'برای اصلاح برگشت', { note: note.trim() })}>
           برگشت برای اصلاح
         </button>
-        {siteOwner && !item.everPublished && (
+        {siteOwner && (
           <button type="button" className={BUTTON + ' bg-brand-red'} disabled={busy} onClick={deleteForever}>
             حذف دائمی
           </button>

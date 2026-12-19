@@ -42,7 +42,7 @@ class CourseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void cover(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id, HttpServletRequest request)
             throws IOException {
-        covers.upload(me.accountId(), id, request.getInputStream());
+        covers.upload(Editors.of(me), id, request.getInputStream());
     }
 
     @DeleteMapping("/{id}")
@@ -73,6 +73,6 @@ class CourseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void update(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @Valid @RequestBody CourseInput body) {
-        courses.update(me.accountId(), id, body.toDetails());
+        courses.update(Editors.of(me), id, body.toDetails());
     }
 }
