@@ -11,3 +11,6 @@ dist/
 backend/storage/
 context.txt
 .env.prod
+
+# server address for scripts/deploy-remote.sh
+.deploy-host

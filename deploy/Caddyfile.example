@@ -1,0 +1,10 @@
+# Used by deploy/setup-vps.sh, which puts your domain in place of the placeholder. Caddy sends X-Forwarded-Proto by itself and has no upload size limit
+# (the site's nginx already allows 2 GB videos).
+__DOMAIN__ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}
+
+www.__DOMAIN__ {
+	redir https://__DOMAIN__{uri} permanent
+}
