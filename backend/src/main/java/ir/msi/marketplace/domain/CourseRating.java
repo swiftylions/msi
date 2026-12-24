@@ -22,8 +22,9 @@ public class CourseRating {
     @Column(name = "account_id", nullable = false, updatable = false)
     private UUID accountId;
 
+    /** SMALLINT in the database. */
     @Column(nullable = false)
-    private int rating;
+    private short rating;
 
     @Column(length = 2000)
     private String comment;
@@ -58,7 +59,7 @@ public class CourseRating {
         if (rating < 1 || rating > 5) {
             throw new IllegalArgumentException("rating must be 1 to 5");
         }
-        this.rating = rating;
+        this.rating = (short) rating;
         this.comment = comment == null || comment.isBlank() ? null : comment.strip();
         this.updatedAt = Instant.now();
     }
