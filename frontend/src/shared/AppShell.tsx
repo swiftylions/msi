@@ -1,16 +1,17 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import {
-  ChevronDown, GraduationCap, House, ListMusic, LogIn, LogOut, Menu, Presentation, ShieldCheck, User, UserRound, Wallet,
+  Bell, ChevronDown, GraduationCap, House, ListMusic, LogIn, LogOut, Menu, Presentation, ShieldCheck, User, UserRound, Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { adminGroups } from '../features/admin/adminMenu'
 import { AUTH_CHANGED, fetchMe, type Me, post } from '../features/auth/api'
+import { UnreadBadge } from '../features/notifications/UnreadBadge'
 import { tr } from './i18n'
 import { ModeBanner } from './ModeBanner'
 import { LangToggle, ThemeToggle } from './theme'
 
-type Leaf = { to: string; label: string; icon?: LucideIcon; end?: boolean }
+type Leaf = { to: string; label: string; icon?: LucideIcon; end?: boolean; unread?: boolean }
 /** A group only opens and closes; it is never a link. Its children are links or further groups. */
 type Group = { id: string; label: string; icon?: LucideIcon; children: (Leaf | Group)[] }
 type Node = Leaf | Group
@@ -36,6 +37,7 @@ function menu(me: Me | null | undefined): Node[] {
         { to: '/account/courses/trash', label: tr('سطل زباله', 'Trash') },
       ],
     },
+    { to: '/account/notifications', label: tr('اعلان‌ها', 'Notifications'), icon: Bell, unread: true },
     { to: '/account/wallet', label: tr('کیف پول', 'Wallet'), icon: Wallet },
   )
   if (me.role === 'ADMIN' || me.role === 'OWNER') {
@@ -76,6 +78,7 @@ function Entry({ node, path, depth }: { node: Node; path: string; depth: number 
         className={({ isActive }) => `${ROW} ${isActive ? 'bg-brand-moss/25 font-bold shadow-s' : ''}`}>
         {Icon ? <Icon {...ICON} className="opacity-80" /> : depth === 0 ? null : <span className="w-[18px]" />}
         <span className="flex-1">{node.label}</span>
+        {node.unread && <UnreadBadge path={path} />}
       </NavLink>
     )
   }
@@ -131,7 +134,14 @@ export function AppShell({ lang, setLang, children }: { lang: 'fa' | 'en'; setLa
           <Menu {...ICON} /><span className="sr-only">{tr('منو', 'Menu')}</span>
         </button>
         <Link to="/" className="text-lg font-bold text-brand-moss">{brand}</Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          {me && (
+            <Link to="/account/notifications" className="flex items-center gap-1 rounded-full border border-brand-moss/30 p-2">
+              <Bell {...ICON} /><span className="sr-only">{tr('اعلان‌ها', 'Notifications')}</span><UnreadBadge path={location.pathname} />
+            </Link>
+          )}
+          <ThemeToggle />
+        </div>
       </div>
 
       {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}

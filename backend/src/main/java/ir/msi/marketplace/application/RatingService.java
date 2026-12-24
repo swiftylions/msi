@@ -1,5 +1,7 @@
 package ir.msi.marketplace.application;
 
+import ir.msi.communication.application.NotificationService;
+import ir.msi.communication.domain.Notification.Kind;
 import ir.msi.education.application.CourseService;
 import ir.msi.identity.application.ProfileService;
 import ir.msi.identity.domain.UserProfile;
@@ -70,15 +72,18 @@ public class RatingService {
     private final CourseStudentsPort students;
     private final CourseService courses;
     private final ProfileService profiles;
+    private final NotificationService notifications;
 
     RatingService(CourseRatingRepository ratings, RatingVoteRepository votes, CourseListingRepository listings, CourseStudentsPort students,
-            CourseService courses, ProfileService profiles) {
+            CourseService courses, ProfileService profiles,
+            NotificationService notifications) {
         this.ratings = ratings;
         this.votes = votes;
         this.listings = listings;
         this.students = students;
         this.courses = courses;
         this.profiles = profiles;
+        this.notifications = notifications;
     }
 
     /** Courses without a counted rating are absent from the map. */
@@ -165,6 +170,8 @@ public class RatingService {
         CourseRating existing = ratings.findByCourseIdAndAccountId(courseId, accountId).orElse(null);
         if (existing == null) {
             ratings.save(new CourseRating(courseId, accountId, stars, comment));
+            courses.find(courseId).ifPresent(c -> notifications.notify(c.getOwnerAccountId(), Kind.COURSE_RATED,
+                    courseId, c.details().title(), null));
         } else if (existing.isRemoved()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         } else {

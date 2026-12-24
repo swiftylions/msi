@@ -40,13 +40,28 @@ class RatingFlowTest {
         assertThat(new TestBrowser(port).put(rate, body).statusCode()).isIn(401, 403);
         assertThat(stranger.browser().get(rate).body()).contains("\"canRate\":false");
 
+        // The owner was told the course went live, and only they see it.
+        assertThat(teacher.browser().get("/api/notifications").body()).containsOnlyOnce("COURSE_APPROVED");
+        assertThat(stranger.browser().get("/api/notifications").body()).doesNotContain("COURSE_APPROVED");
+        assertThat(teacher.browser().get("/api/notifications/unread-count").body()).contains("\"unread\":1");
+
         grant(admin, buyer, course);
         grant(admin, second, course);
         assertThat(buyer.browser().get(rate).body()).contains("\"canRate\":true", "\"rating\":null");
         assertThat(buyer.browser().put(rate, "{\"rating\":6}").statusCode()).isEqualTo(400);
         assertThat(buyer.browser().put(rate, "{\"rating\":0}").statusCode()).isEqualTo(400);
         assertThat(buyer.browser().put(rate, body).statusCode()).isEqualTo(204);
+        // A first rating tells the owner; later edits do not.
+        assertThat(teacher.browser().get("/api/notifications").body()).containsOnlyOnce("COURSE_RATED");
         assertThat(second.browser().put(rate, "{\"rating\":2}").statusCode()).isEqualTo(204);
+
+        assertThat(second.browser().put(rate, "{\"rating\":3}").statusCode()).isEqualTo(204);
+        String told = teacher.browser().get("/api/notifications").body();
+        assertThat(told).contains("\"unread\":3");
+        assertThat(stranger.browser().put("/api/notifications/00000000-0000-7000-8000-000000000000/read", "")
+                .statusCode()).isEqualTo(404);
+        assertThat(teacher.browser().put("/api/notifications/read", "").statusCode()).isEqualTo(204);
+        assertThat(teacher.browser().get("/api/notifications/unread-count").body()).contains("\"unread\":0");
 
         // A second write replaces the first: still two ratings, average of 5 and 4 is 4.5.
         assertThat(second.browser().put(rate, "{\"rating\":4,\"comment\":\"  \"}").statusCode()).isEqualTo(204);

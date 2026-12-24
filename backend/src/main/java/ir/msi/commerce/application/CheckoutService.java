@@ -2,6 +2,8 @@ package ir.msi.commerce.application;
 
 import ir.msi.commerce.domain.PurchaseOrder;
 import ir.msi.commerce.infrastructure.PurchaseOrderRepository;
+import ir.msi.communication.application.NotificationService;
+import ir.msi.communication.domain.Notification.Kind;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.domain.Course;
 import ir.msi.entitlement.application.PurchaseAccess;
@@ -61,13 +63,14 @@ public class CheckoutService {
     private final CatalogService catalog;
     private final CourseService courses;
     private final UserAdministrationService accounts;
+    private final NotificationService notifications;
     private final TransactionTemplate transaction;
     private final String publicUrl;
     private final Duration orderExpiry;
 
     CheckoutService(PurchaseOrderRepository orders, PaymentService payments, PurchaseAccess access,
             WalletService wallets, PricingService pricing, CatalogService catalog, CourseService courses, UserAdministrationService accounts,
-            PlatformTransactionManager transactions, @Value("${msi.payment.public-url}") String publicUrl,
+            NotificationService notifications, PlatformTransactionManager transactions, @Value("${msi.payment.public-url}") String publicUrl,
             @Value("${msi.checkout.order-expiry}") Duration orderExpiry) {
         this.orders = orders;
         this.payments = payments;
@@ -77,6 +80,7 @@ public class CheckoutService {
         this.catalog = catalog;
         this.courses = courses;
         this.accounts = accounts;
+        this.notifications = notifications;
         this.transaction = new TransactionTemplate(transactions);
         this.publicUrl = publicUrl;
         this.orderExpiry = orderExpiry;
@@ -146,6 +150,9 @@ public class CheckoutService {
         payments.recordSale(order.getId(), order.getAmountRial(), order.getSellerAccountId(),
                 order.getSellerShareRial(), order.getPlatformShareRial());
         wallets.recordEarning(order.getId(), order.getSellerAccountId(), order.getSellerShareRial());
+        String title = courses.find(order.getCourseId()).map(c -> c.details().title()).orElse(null);
+        notifications.notify(order.getBuyerAccountId(), Kind.PURCHASE_COMPLETED, order.getCourseId(), title, null);
+        notifications.notify(order.getSellerAccountId(), Kind.SALE_MADE, order.getCourseId(), title, null);
     }
 
     /**

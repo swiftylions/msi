@@ -61,6 +61,9 @@ class CheckoutFlowTest {
         assertThat(order(buyer, trip)).contains("\"amountRial\":13200000", "\"payment\":\"PAID\"");
         assertThat(buyer.get(video).statusCode()).isEqualTo(200);
         assertThat(buyer.get("/api/learn").body()).contains(shop.course);
+        // Both sides are told once, even though the bank called back twice.
+        assertThat(buyer.get("/api/notifications").body()).containsOnlyOnce("PURCHASE_COMPLETED");
+        assertThat(shop.teacher.get("/api/notifications").body()).containsOnlyOnce("SALE_MADE");
         assertThat(ledger(trip)).isEqualTo("PLATFORM_FEE=2200000,SALE_RECEIPT=13200000,SELLER_OBLIGATION=11000000");
         assertThat(buyer.post("/api/courses/" + shop.course + "/orders", "").statusCode()).isEqualTo(409);
     }
