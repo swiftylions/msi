@@ -11,7 +11,9 @@ import ir.msi.identity.application.UserAdministrationService;
 import ir.msi.identity.domain.UserProfile;
 import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.domain.ListingStatus;
+import ir.msi.marketplace.domain.Playlist;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
+import ir.msi.marketplace.infrastructure.PlaylistItemRepository;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -49,9 +51,10 @@ public class CatalogService {
      * @param priceRial today's final price; null while the course cannot be priced
      * @param ratingAverage average stars (1 to 5), null while nobody has rated
      * @param students people who bought the course and still have access
+     * @param favorites favorites lists the course is in
      */
     public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<PublicChapter> chapters,
-            String cover, Instant publishedAt, Long priceRial, Double ratingAverage, long ratingCount, long students) {
+            String cover, Instant publishedAt, Long priceRial, Double ratingAverage, long ratingCount, long students, long favorites) {
     }
 
     public record Results(List<PublicCourse> items, boolean hasMore) {
@@ -66,10 +69,12 @@ public class CatalogService {
     private final PricingService pricing;
     private final RatingService ratings;
     private final CourseStudentsPort students;
+    private final PlaylistItemRepository playlistItems;
 
     CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings,
             CoverService covers, UserAdministrationService accounts, PricingService pricing, RatingService ratings,
-            CourseStudentsPort students) {
+            CourseStudentsPort students, PlaylistItemRepository playlistItems) {
+        this.playlistItems = playlistItems;
         this.pricing = pricing;
         this.ratings = ratings;
         this.students = students;
@@ -99,10 +104,13 @@ public class CatalogService {
         if (wanted.order() == CourseSearch.Order.POPULAR) {
             Map<UUID, Long> bought = students.studentCounts(ids);
             order = Comparator.comparingLong((Course c) -> bought.getOrDefault(c.getId(), 0L)).reversed();
+        } else if (wanted.order() == CourseSearch.Order.MOST_LOVED) {
+            Map<UUID, Long> hearts = favoriteCounts(ids);
+            order = Comparator.comparingLong((Course c) -> hearts.getOrDefault(c.getId(), 0L)).reversed();
         } else {
             Map<UUID, RatingService.Summary> sums = ratings.summaries(ids);
             order = Comparator.comparingDouble((Course c) -> sums.containsKey(c.getId())
-                    ? sums.get(c.getId()).average() : 0.0).reversed()
+                    ? sums.get(c.getId()).score() : -1.0).reversed()
                     .thenComparing(Comparator.comparingLong((Course c) -> sums.containsKey(c.getId())
                             ? sums.get(c.getId()).count() : 0L).reversed());
         }
@@ -111,6 +119,16 @@ public class CatalogService {
         int from = Math.min(page * CourseService.PAGE_SIZE, sorted.size());
         int to = Math.min(from + CourseService.PAGE_SIZE, sorted.size());
         return new Results(present(sorted.subList(from, to)), to < sorted.size());
+    }
+
+    private Map<UUID, Long> favoriteCounts(List<UUID> ids) {
+        Map<UUID, Long> counts = new java.util.HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : playlistItems.countByKind(ids, Playlist.Kind.FAVORITES)) {
+                counts.put((UUID) row[0], (Long) row[1]);
+            }
+        }
+        return counts;
     }
 
     /** The publicly visible ones among these courses, in the given order. */
@@ -131,7 +149,7 @@ public class CatalogService {
                 .toList();
         return new PublicCourse(found.id(), found.details(), found.instructor(), chapters, found.cover(),
                 listing.getReviewedAt(), found.priceRial(), found.ratingAverage(), found.ratingCount(),
-                found.students());
+                found.students(), found.favorites());
     }
 
     public Playback preview(UUID courseId, UUID lessonId) {
@@ -176,13 +194,15 @@ public class CatalogService {
         Map<UUID, Long> prices = pricing.finalPrices(ids);
         Map<UUID, RatingService.Summary> sums = ratings.summaries(ids);
         Map<UUID, Long> bought = students.studentCounts(ids);
+        Map<UUID, Long> hearts = favoriteCounts(ids);
         return found.stream().map(course -> {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             RatingService.Summary sum = sums.get(course.getId());
             return new PublicCourse(course.getId(), course.details(),
                     owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of(),
                     course.coverVersion(), null, prices.get(course.getId()), sum == null ? null : sum.average(),
-                    sum == null ? 0 : sum.count(), bought.getOrDefault(course.getId(), 0L));
+                    sum == null ? 0 : sum.count(), bought.getOrDefault(course.getId(), 0L),
+                    hearts.getOrDefault(course.getId(), 0L));
         }).toList();
     }
 }

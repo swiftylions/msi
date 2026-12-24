@@ -60,6 +60,13 @@ class RatingFlowTest {
         assertThat(new TestBrowser(port).get("/api/catalog?sort=TOP_RATED").body()).contains(course);
         assertThat(new TestBrowser(port).get("/api/catalog?sort=POPULAR").body()).contains(course);
 
+        // Hearts: counted per course, listed for the signed-in reader, and sortable.
+        assertThat(buyer.browser().get("/api/my-playlists/favorites/ids").body()).doesNotContain(course);
+        assertThat(buyer.browser().put("/api/my-playlists/favorites/courses/" + course, "").statusCode()).isEqualTo(204);
+        assertThat(buyer.browser().get("/api/my-playlists/favorites/ids").body()).contains(course);
+        assertThat(new TestBrowser(port).get("/api/catalog/" + course).body()).contains("\"favorites\":1");
+        assertThat(new TestBrowser(port).get("/api/catalog?sort=MOST_LOVED").body()).contains(course);
+
         // Only staff remove another person's rating.
         var found = Pattern.compile("\\{\"id\":\"([^\"]+)\",\"courseId\":\"" + course + "\",\"courseTitle\":\"[^\"]*\",\"rating\":5")
                 .matcher(admin.browser().get("/api/admin/ratings").body());

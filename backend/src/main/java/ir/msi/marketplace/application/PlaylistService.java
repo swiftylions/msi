@@ -125,6 +125,14 @@ public class PlaylistService {
                 .orElseGet(() -> new Detail(null, Kind.FAVORITES, null, Visibility.PRIVATE, List.of()));
     }
 
+    /** Just the ids, so a list of cards can show which hearts are filled with one request. */
+    @Transactional(readOnly = true)
+    public List<UUID> favoriteIds(UUID accountId) {
+        return playlists.findByAccountIdAndKind(accountId, Kind.FAVORITES)
+                .map(p -> items.findByPlaylistIdOrderByPosition(p.getId()).stream().map(PlaylistItem::getCourseId).toList())
+                .orElse(List.of());
+    }
+
     public void add(UUID accountId, UUID playlistId, UUID courseId) {
         add(custom(accountId, playlistId), courseId);
     }

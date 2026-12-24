@@ -28,7 +28,9 @@ public record CourseSearch(String text, CourseType type, CourseLevel level, List
         /** Most students first; ranked by the marketplace, which knows the numbers. Ties: newest first. */
         POPULAR(NEWEST_FIRST),
         /** Best average rating first, then most ratings; unrated last. Ranked by the marketplace. */
-        TOP_RATED(NEWEST_FIRST);
+        TOP_RATED(NEWEST_FIRST),
+        /** Most hearts (favorites lists) first. Ranked by the marketplace. */
+        MOST_LOVED(NEWEST_FIRST);
 
         final Sort sort;
 
@@ -38,7 +40,7 @@ public record CourseSearch(String text, CourseType type, CourseLevel level, List
 
         /** True when the database cannot order it and the caller must. */
         public boolean isRanked() {
-            return this == POPULAR || this == TOP_RATED;
+            return this == POPULAR || this == TOP_RATED || this == MOST_LOVED;
         }
     }
 

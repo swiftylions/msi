@@ -14,14 +14,15 @@ export function Stars({ value }: { value: number }) {
 }
 
 /** Average, how many rated and how many study it; shows only what exists. */
-export function RatingSummary({ average, count, students, className = '' }: {
+export function RatingSummary({ average, count, students, favorites, className = '' }: {
   average?: number | null
   count?: number
   students?: number
+  favorites?: number
   className?: string
 }) {
   const rated = average != null && !!count
-  if (!rated && !students) return null
+  if (!rated && !students && !favorites) return null
   return (
     <p className={`flex flex-wrap items-center gap-x-3 text-sm ${className}`}>
       {rated && (
@@ -29,6 +30,7 @@ export function RatingSummary({ average, count, students, className = '' }: {
           <Stars value={average} /> <bdi>{fmt(average)}</bdi> <span className="opacity-70">({fmt(count)})</span>
         </span>
       )}
+      {!!favorites && <span className="opacity-80" title={tr('در فهرست علاقه‌مندی‌ها', 'In favorites lists')}>♥ {fmt(favorites)}</span>}
       {!!students && <span className="opacity-80">{fmt(students)} {tr('دانشجو', 'students')}</span>}
     </p>
   )

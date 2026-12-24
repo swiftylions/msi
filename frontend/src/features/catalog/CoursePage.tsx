@@ -187,7 +187,7 @@ function Course({ id }: { id: string }) {
 
       <aside className="flex h-fit flex-col gap-3 rounded-3xl border border-brand-moss/20 p-4 shadow-s lg:sticky lg:top-4">
         <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
-        <RatingSummary average={data.ratingAverage} count={data.ratingCount} students={data.students} />
+        <RatingSummary average={data.ratingAverage} count={data.ratingCount} students={data.students} favorites={data.favorites} />
         {!!data.priceRial && <p className="text-2xl font-bold">{toman(data.priceRial)}</p>}
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         {owned && (playing ?? lessons[0]) && (

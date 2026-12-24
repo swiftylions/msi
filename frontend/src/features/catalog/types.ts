@@ -19,4 +19,6 @@ export type PublicCourse = {
   ratingCount?: number
   /** People who bought it and still have access. */
   students?: number
+  /** Favorites lists it is in. */
+  favorites?: number
 }

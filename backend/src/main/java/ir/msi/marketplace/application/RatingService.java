@@ -33,8 +33,12 @@ public class RatingService {
 
     static final int PAGE_SIZE = 20;
 
-    /** Average of 1 to 5, and how many ratings it is made of. */
-    public record Summary(double average, long count) {
+    /**
+     * Average of 1 to 5 and how many ratings it is made of. {@code score} is for ranking only: the lower end of
+     * the 95% confidence range of how satisfied the raters are (0 to 1), so a course with a few 5-star ratings
+     * does not beat one with many ratings and a slightly lower average.
+     */
+    public record Summary(double average, long count, double score) {
     }
 
     public record Item(UUID id, int rating, String comment, String username, String displayName, Instant createdAt) {
@@ -78,7 +82,9 @@ public class RatingService {
             return found;
         }
         for (Object[] row : ratings.summaries(courseIds)) {
-            found.put((UUID) row[0], new Summary(round((Double) row[1]), (Long) row[2]));
+            double mean = (Double) row[1];
+            long count = (Long) row[2];
+            found.put((UUID) row[0], new Summary(round(mean), count, satisfaction(mean, count)));
         }
         return found;
     }
@@ -170,6 +176,15 @@ public class RatingService {
         if (!shown) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+    }
+
+    /** Wilson lower bound; a rating of 1 counts as 0 satisfaction and 5 as full satisfaction. */
+    static double satisfaction(double mean, long count) {
+        double p = (mean - 1) / 4.0;
+        double z = 1.96;
+        double z2 = z * z;
+        return (p + z2 / (2.0 * count) - z * Math.sqrt((p * (1 - p) + z2 / (4.0 * count)) / count))
+                / (1 + z2 / count);
     }
 
     private static double round(Double average) {
