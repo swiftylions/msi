@@ -81,6 +81,9 @@ class RatingFlowTest {
         assertThat(buyer.browser().get("/api/my-playlists/favorites/ids").body()).contains(course);
         assertThat(new TestBrowser(port).get("/api/catalog/" + course).body()).contains("\"favorites\":1");
         assertThat(new TestBrowser(port).get("/api/catalog?sort=MOST_LOVED").body()).contains(course);
+        // A course with no price yet still shows, last, under both price orders.
+        assertThat(new TestBrowser(port).get("/api/catalog?sort=PRICE_ASC").body()).contains(course);
+        assertThat(new TestBrowser(port).get("/api/catalog?sort=PRICE_DESC").body()).contains(course);
 
         // Only staff remove another person's rating.
         var found = Pattern.compile("\\{\"id\":\"([^\"]+)\",\"courseId\":\"" + course + "\",\"courseTitle\":\"[^\"]*\",\"rating\":5")

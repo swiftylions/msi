@@ -91,6 +91,8 @@ export function Catalog() {
             <option value="">{tr('جدیدترین', 'Newest')}</option>
             <option value="POPULAR">{tr('محبوب‌ترین', 'Most popular')}</option>
             <option value="MOST_LOVED">{tr('بیشترین علاقه‌مندی', 'Most loved')}</option>
+            <option value="PRICE_ASC">{tr('ارزان‌ترین', 'Cheapest')}</option>
+            <option value="PRICE_DESC">{tr('گران‌ترین', 'Most expensive')}</option>
             <option value="TOP_RATED">{tr('بالاترین امتیاز', 'Top rated')}</option>
             <option value="OLDEST">{tr('قدیمی‌ترین', 'Oldest')}</option>
             <option value="TITLE">{tr('نام دوره (الفبا)', 'Title (A–Z)')}</option>

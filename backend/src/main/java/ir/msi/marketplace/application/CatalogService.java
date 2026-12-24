@@ -104,6 +104,15 @@ public class CatalogService {
         if (wanted.order() == CourseSearch.Order.POPULAR) {
             Map<UUID, Long> bought = students.studentCounts(ids);
             order = Comparator.comparingLong((Course c) -> bought.getOrDefault(c.getId(), 0L)).reversed();
+        } else if (wanted.order() == CourseSearch.Order.PRICE_ASC || wanted.order() == CourseSearch.Order.PRICE_DESC) {
+            Map<UUID, Long> prices = pricing.finalPrices(ids);
+            boolean cheapestFirst = wanted.order() == CourseSearch.Order.PRICE_ASC;
+            // No price yet (not for sale): last in both directions.
+            order = Comparator.comparing((Course c) -> prices.get(c.getId()) == null)
+                    .thenComparing((Course c) -> {
+                        Long price = prices.get(c.getId());
+                        return price == null ? 0L : cheapestFirst ? price : -price;
+                    });
         } else if (wanted.order() == CourseSearch.Order.MOST_LOVED) {
             Map<UUID, Long> hearts = favoriteCounts(ids);
             order = Comparator.comparingLong((Course c) -> hearts.getOrDefault(c.getId(), 0L)).reversed();

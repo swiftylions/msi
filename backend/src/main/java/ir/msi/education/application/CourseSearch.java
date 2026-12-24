@@ -30,7 +30,11 @@ public record CourseSearch(String text, CourseType type, CourseLevel level, List
         /** Best average rating first, then most ratings; unrated last. Ranked by the marketplace. */
         TOP_RATED(NEWEST_FIRST),
         /** Most hearts (favorites lists) first. Ranked by the marketplace. */
-        MOST_LOVED(NEWEST_FIRST);
+        MOST_LOVED(NEWEST_FIRST),
+        /** Lowest price first; courses with no price yet last. Ranked by the marketplace, which owns prices. */
+        PRICE_ASC(NEWEST_FIRST),
+        /** Highest price first; courses with no price yet last. */
+        PRICE_DESC(NEWEST_FIRST);
 
         final Sort sort;
 
@@ -40,7 +44,7 @@ public record CourseSearch(String text, CourseType type, CourseLevel level, List
 
         /** True when the database cannot order it and the caller must. */
         public boolean isRanked() {
-            return this == POPULAR || this == TOP_RATED || this == MOST_LOVED;
+            return this != NEWEST && this != OLDEST && this != TITLE;
         }
     }
 
