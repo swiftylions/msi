@@ -72,6 +72,20 @@ class RatingFlowTest {
                 .matcher(admin.browser().get("/api/admin/ratings").body());
         assertThat(found.find()).isTrue();
         String ratingId = found.group(1);
+        // Helpful votes: not on your own review, not as a visitor, one thumb per reader that can change or go.
+        String vote = "/api/rating-votes/" + ratingId;
+        assertThat(buyer.browser().put(vote, "{\"vote\":1}").statusCode()).isEqualTo(403);
+        assertThat(new TestBrowser(port).put(vote, "{\"vote\":1}").statusCode()).isIn(401, 403);
+        assertThat(second.browser().put(vote, "{\"vote\":2}").statusCode()).isEqualTo(400);
+        assertThat(second.browser().put(vote, "{\"vote\":1}").statusCode()).isEqualTo(204);
+        assertThat(second.browser().get("/api/catalog/" + course + "/ratings").body())
+                .contains("\"likes\":1", "\"myVote\":1");
+        assertThat(second.browser().put(vote, "{\"vote\":-1}").statusCode()).isEqualTo(204);
+        assertThat(new TestBrowser(port).get("/api/catalog/" + course + "/ratings").body())
+                .contains("\"likes\":0", "\"dislikes\":1", "\"myVote\":null");
+        assertThat(second.browser().delete(vote).statusCode()).isEqualTo(204);
+        assertThat(buyer.browser().get("/api/catalog/" + course + "/ratings").body()).contains("\"own\":true");
+
         assertThat(buyer.browser().get("/api/admin/ratings").statusCode()).isEqualTo(403);
         assertThat(buyer.browser().delete("/api/admin/ratings/" + ratingId).statusCode()).isEqualTo(403);
         assertThat(admin.browser().delete("/api/admin/ratings/" + ratingId, "{\"reason\":\"spam\"}").statusCode())

@@ -30,6 +30,10 @@ class RatingController {
     record Write(@Min(1) @Max(5) int rating, @Size(max = 2000) String comment) {
     }
 
+    /** 1 = helpful, -1 = not helpful. */
+    record Vote(int vote) {
+    }
+
     record Removal(@Size(max = 500) String reason) {
     }
 
@@ -40,8 +44,22 @@ class RatingController {
     }
 
     @GetMapping("/api/catalog/{courseId}/ratings")
-    Listing list(@PathVariable UUID courseId, @RequestParam(defaultValue = "0") int page) {
-        return ratings.list(courseId, checked(page));
+    Listing list(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId,
+            @RequestParam(defaultValue = "0") int page) {
+        return ratings.list(courseId, checked(page), me == null ? null : me.accountId());
+    }
+
+    @PutMapping("/api/rating-votes/{ratingId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void vote(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID ratingId,
+            @Valid @RequestBody Vote body) {
+        ratings.vote(me.accountId(), ratingId, body.vote());
+    }
+
+    @DeleteMapping("/api/rating-votes/{ratingId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unvote(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID ratingId) {
+        ratings.unvote(me.accountId(), ratingId);
     }
 
     @GetMapping("/api/my-ratings/{courseId}")

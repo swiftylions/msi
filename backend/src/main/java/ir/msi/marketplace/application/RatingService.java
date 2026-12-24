@@ -5,8 +5,10 @@ import ir.msi.identity.application.ProfileService;
 import ir.msi.identity.domain.UserProfile;
 import ir.msi.marketplace.domain.CourseRating;
 import ir.msi.marketplace.domain.ListingStatus;
+import ir.msi.marketplace.domain.RatingVote;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
 import ir.msi.marketplace.infrastructure.CourseRatingRepository;
+import ir.msi.marketplace.infrastructure.RatingVoteRepository;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
@@ -41,7 +43,9 @@ public class RatingService {
     public record Summary(double average, long count, double score) {
     }
 
-    public record Item(UUID id, int rating, String comment, String username, String displayName, Instant createdAt) {
+    /** {@code own}: written by the viewer; {@code myVote}: the viewer's thumb (1 or -1), null if none. */
+    public record Item(UUID id, int rating, String comment, String username, String displayName, Instant createdAt,
+            long likes, long dislikes, boolean own, Integer myVote) {
     }
 
     public record Listing(Double average, long count, List<Item> items, boolean hasMore) {
@@ -61,14 +65,16 @@ public class RatingService {
     private static final Sort NEWEST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
     private final CourseRatingRepository ratings;
+    private final RatingVoteRepository votes;
     private final CourseListingRepository listings;
     private final CourseStudentsPort students;
     private final CourseService courses;
     private final ProfileService profiles;
 
-    RatingService(CourseRatingRepository ratings, CourseListingRepository listings, CourseStudentsPort students,
+    RatingService(CourseRatingRepository ratings, RatingVoteRepository votes, CourseListingRepository listings, CourseStudentsPort students,
             CourseService courses, ProfileService profiles) {
         this.ratings = ratings;
+        this.votes = votes;
         this.listings = listings;
         this.students = students;
         this.courses = courses;
@@ -89,19 +95,57 @@ public class RatingService {
         return found;
     }
 
-    public Listing list(UUID courseId, int page) {
+    /** @param viewerId the signed-in reader, or null for a visitor */
+    public Listing list(UUID courseId, int page, UUID viewerId) {
         requireOnPublicShelf(courseId);
         Summary summary = summaries(List.of(courseId)).get(courseId);
-        Slice<CourseRating> slice = ratings.findByCourseIdAndRemovedAtIsNull(courseId,
-                PageRequest.of(page, PAGE_SIZE, NEWEST));
+        Slice<CourseRating> slice = ratings.helpfulFirst(courseId, PageRequest.of(page, PAGE_SIZE));
         Map<UUID, UserProfile> authors = authors(slice.getContent());
+        List<UUID> ids = slice.getContent().stream().map(CourseRating::getId).toList();
+        Map<UUID, long[]> tally = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : votes.tally(ids)) {
+                long[] counts = tally.computeIfAbsent((UUID) row[0], k -> new long[2]);
+                counts[((Short) row[1]) == 1 ? 0 : 1] = (Long) row[2];
+            }
+        }
+        Map<UUID, Integer> mine = new HashMap<>();
+        if (viewerId != null && !ids.isEmpty()) {
+            votes.findByAccountIdAndRatingIdIn(viewerId, ids).forEach(v -> mine.put(v.getRatingId(), v.getVote()));
+        }
         List<Item> items = slice.getContent().stream().map(r -> {
             UserProfile author = authors.get(r.getAccountId());
+            long[] counts = tally.getOrDefault(r.getId(), new long[2]);
             return new Item(r.getId(), r.getRating(), r.getComment(), author == null ? null : author.getUsername(),
-                    author == null ? null : author.getDisplayName(), r.getCreatedAt());
+                    author == null ? null : author.getDisplayName(), r.getCreatedAt(), counts[0], counts[1],
+                    r.getAccountId().equals(viewerId), mine.get(r.getId()));
         }).toList();
         return new Listing(summary == null ? null : summary.average(), summary == null ? 0 : summary.count(), items,
                 slice.hasNext());
+    }
+
+    /** Thumbs-up (1) or thumbs-down (-1) on someone else's visible rating; voting again changes the thumb. */
+    @Transactional
+    public void vote(UUID accountId, UUID ratingId, int vote) {
+        if (vote != 1 && vote != -1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        CourseRating rating = ratings.findById(ratingId).filter(r -> !r.isRemoved())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (rating.getAccountId().equals(accountId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        RatingVote existing = votes.findByRatingIdAndAccountId(ratingId, accountId).orElse(null);
+        if (existing == null) {
+            votes.save(new RatingVote(ratingId, accountId, vote));
+        } else {
+            existing.change(vote);
+        }
+    }
+
+    @Transactional
+    public void unvote(UUID accountId, UUID ratingId) {
+        votes.deleteByRatingIdAndAccountId(ratingId, accountId);
     }
 
     public Mine mine(UUID accountId, UUID courseId) {

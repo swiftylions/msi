@@ -1,12 +1,14 @@
+import { ThumbsDown, ThumbsUp } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { send } from '../../shared/api'
-import { tr } from '../../shared/i18n'
+import { locale, tr } from '../../shared/i18n'
 import { showToast } from '../../shared/toast'
 import { useLoad } from '../../shared/useLoad'
 import { BUTTON, INPUT } from '../../shared/styles'
 import { RatingSummary, Stars } from './Stars'
 
-type Item = { id: string; rating: number; comment: string | null; username: string | null; displayName: string | null; createdAt: string }
+type Item = { id: string; rating: number; comment: string | null; username: string | null; displayName: string | null; createdAt: string
+  likes: number; dislikes: number; own: boolean; myVote: 1 | -1 | null }
 type Listing = { average: number | null; count: number; items: Item[]; hasMore: boolean }
 type Mine = { canRate: boolean; rating: number | null; comment: string | null }
 
@@ -27,26 +29,27 @@ export function Ratings({ courseId, signedIn, staff }: { courseId: string; signe
         {Array.from({ length: pages }, (_, page) => {
           const onMore = page === pages - 1 ? () => setPages(pages + 1) : undefined
           return page === 0
-            ? <Rows key={`0-${version}`} data={first.data!} staff={staff} onChanged={refresh} onMore={onMore} />
-            : <Page key={`${page}-${version}`} courseId={courseId} page={page} staff={staff} onChanged={refresh} onMore={onMore} />
+            ? <Rows key={`0-${version}`} data={first.data!} staff={staff} signedIn={signedIn} onChanged={refresh} onMore={onMore} />
+            : <Page key={`${page}-${version}`} courseId={courseId} page={page} staff={staff} signedIn={signedIn} onChanged={refresh} onMore={onMore} />
         })}
       </ul>
     </section>
   )
 }
 
-function Page({ courseId, page, staff, onChanged, onMore }: {
+function Page({ courseId, page, staff, signedIn, onChanged, onMore }: {
   courseId: string
   page: number
   staff: boolean
+  signedIn: boolean
   onChanged: () => void
   onMore?: () => void
 }) {
   const loaded = useLoad<Listing>(`/api/catalog/${encodeURIComponent(courseId)}/ratings?page=${page}`)
-  return loaded.data ? <Rows data={loaded.data} staff={staff} onChanged={onChanged} onMore={onMore} /> : null
+  return loaded.data ? <Rows data={loaded.data} staff={staff} signedIn={signedIn} onChanged={onChanged} onMore={onMore} /> : null
 }
 
-function Rows({ data, staff, onChanged, onMore }: { data: Listing; staff: boolean; onChanged: () => void; onMore?: () => void }) {
+function Rows({ data, staff, signedIn, onChanged, onMore }: { data: Listing; staff: boolean; signedIn: boolean; onChanged: () => void; onMore?: () => void }) {
   async function remove(id: string) {
     if (!window.confirm(tr('این نظر حذف شود؟', 'Remove this review?'))) return
     const response = await send('DELETE', `/api/admin/ratings/${id}`)
@@ -72,12 +75,59 @@ function Rows({ data, staff, onChanged, onMore }: { data: Listing; staff: boolea
             )}
           </div>
           {r.comment && <p className="whitespace-pre-line">{r.comment}</p>}
+          <Reaction item={r} signedIn={signedIn} />
         </li>
       ))}
       {data.hasMore && onMore && (
         <li><button type="button" className="link" onClick={onMore}>{tr('نظرهای بیشتر', 'More reviews')}</button></li>
       )}
     </>
+  )
+}
+
+/** "Was this review helpful": thumbs with counts. Only signed-in readers can vote, never on their own review. */
+function Reaction({ item, signedIn }: { item: Item; signedIn: boolean }) {
+  const [likes, setLikes] = useState(item.likes)
+  const [dislikes, setDislikes] = useState(item.dislikes)
+  const [mine, setMine] = useState(item.myVote)
+  const [busy, setBusy] = useState(false)
+  const url = `/api/rating-votes/${item.id}`
+  const canVote = signedIn && !item.own
+
+  async function press(vote: 1 | -1) {
+    setBusy(true)
+    try {
+      // Pressing the thumb you already gave takes it back.
+      const response = mine === vote ? await send('DELETE', url) : await send('PUT', url, { vote })
+      if (response.status !== 204) {
+        showToast(tr('ثبت نشد', 'Could not save'))
+        return
+      }
+      setLikes(likes - (mine === 1 ? 1 : 0) + (mine !== vote && vote === 1 ? 1 : 0))
+      setDislikes(dislikes - (mine === -1 ? 1 : 0) + (mine !== vote && vote === -1 ? 1 : 0))
+      setMine(mine === vote ? null : vote)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const thumb = (vote: 1 | -1, count: number, label: string) => {
+    const Icon = vote === 1 ? ThumbsUp : ThumbsDown
+    const on = mine === vote
+    return (
+      <button type="button" aria-pressed={on} aria-label={label} disabled={!canVote || busy} onClick={() => void press(vote)}
+        className={`flex items-center gap-1 rounded-full px-2 py-1 transition ${on ? 'bg-brand-violet/15 text-brand-violet' : ''} ${canVote ? 'hover:bg-brand-moss/15' : 'opacity-70'}`}>
+        <Icon size={16} strokeWidth={1.75} className={on ? 'fill-current' : ''} aria-hidden /> <bdi>{count.toLocaleString(locale())}</bdi>
+      </button>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span className="opacity-70">{tr('این نظر مفید بود؟', 'Was this helpful?')}</span>
+      {thumb(1, likes, tr('مفید بود', 'Helpful'))}
+      {thumb(-1, dislikes, tr('مفید نبود', 'Not helpful'))}
+    </div>
   )
 }
 
