@@ -89,6 +89,8 @@ export function Catalog() {
           {tr('مرتب‌سازی', 'Sort by')}
           <select className={INPUT} name="sort" defaultValue={params.get('sort') ?? ''}>
             <option value="">{tr('جدیدترین', 'Newest')}</option>
+            <option value="POPULAR">{tr('محبوب‌ترین', 'Most popular')}</option>
+            <option value="TOP_RATED">{tr('بالاترین امتیاز', 'Top rated')}</option>
             <option value="OLDEST">{tr('قدیمی‌ترین', 'Oldest')}</option>
             <option value="TITLE">{tr('نام دوره (الفبا)', 'Title (A–Z)')}</option>
           </select>

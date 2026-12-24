@@ -13,6 +13,8 @@ import org.springframework.data.domain.Sort;
 public record CourseSearch(String text, CourseType type, CourseLevel level, List<CourseTier> tiers,
         List<String> topics, Length length, Order order) {
 
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+
     public CourseSearch(String text, CourseType type, CourseLevel level, List<CourseTier> tiers,
             List<String> topics, Length length) {
         this(text, type, level, tiers, topics, length, Order.NEWEST);
@@ -20,14 +22,23 @@ public record CourseSearch(String text, CourseType type, CourseLevel level, List
 
     /** How the results are listed; every order ends with the id so pages never overlap. */
     public enum Order {
-        NEWEST(Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))),
+        NEWEST(NEWEST_FIRST),
         OLDEST(Sort.by(Sort.Order.asc("createdAt"), Sort.Order.asc("id"))),
-        TITLE(Sort.by(Sort.Order.asc("title"), Sort.Order.asc("id")));
+        TITLE(Sort.by(Sort.Order.asc("title"), Sort.Order.asc("id"))),
+        /** Most students first; ranked by the marketplace, which knows the numbers. Ties: newest first. */
+        POPULAR(NEWEST_FIRST),
+        /** Best average rating first, then most ratings; unrated last. Ranked by the marketplace. */
+        TOP_RATED(NEWEST_FIRST);
 
         final Sort sort;
 
         Order(Sort sort) {
             this.sort = sort;
+        }
+
+        /** True when the database cannot order it and the caller must. */
+        public boolean isRanked() {
+            return this == POPULAR || this == TOP_RATED;
         }
     }
 

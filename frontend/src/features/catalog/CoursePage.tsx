@@ -23,6 +23,8 @@ import { toman } from '../pricing/price'
 import type { LearnCourse } from '../learn/types'
 import { useProgress } from '../learn/useProgress'
 import { Curriculum } from './Curriculum'
+import { Ratings } from './Ratings'
+import { RatingSummary } from './Stars'
 import type { PublicCourse, PublicLesson } from './types'
 
 export function CoursePage() {
@@ -180,10 +182,12 @@ function Course({ id }: { id: string }) {
         <GoalList details={data.details} name="requirements" />
         <p className="whitespace-pre-line">{description}</p>
         <GoalList details={data.details} name="audience" />
+        <Ratings courseId={courseId} signedIn={!!me} staff={staff} />
       </div>
 
       <aside className="flex h-fit flex-col gap-3 rounded-3xl border border-brand-moss/20 p-4 shadow-s lg:sticky lg:top-4">
         <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
+        <RatingSummary average={data.ratingAverage} count={data.ratingCount} students={data.students} />
         {!!data.priceRial && <p className="text-2xl font-bold">{toman(data.priceRial)}</p>}
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         {owned && (playing ?? lessons[0]) && (

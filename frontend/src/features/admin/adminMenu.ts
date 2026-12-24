@@ -10,6 +10,7 @@ export function adminGroups(): { title: string; entries: Entry[] }[] {
       entries: [
         { to: '/admin/reviews', label: tr('بررسی دوره‌ها', 'Course reviews'), hint: tr('دوره‌های منتظر تأیید', 'Courses waiting for approval') },
         { to: '/admin/courses', label: tr('مدیریت دوره‌ها', 'Manage courses'), hint: tr('همه‌ی دوره‌ها؛ توقیف و بایگانی', 'All courses; suspend and archive') },
+        { to: '/admin/ratings', label: tr('نظرات دوره‌ها', 'Course ratings'), hint: tr('دیدن و حذف امتیاز و نظر کاربران', 'See and remove user ratings and comments') },
         { to: '/admin/suspensions', label: tr('دوره‌های توقیف‌شده', 'Suspended courses'), hint: tr('گزارش توقیف و حذف نهایی', 'Suspension reports and final removal') },
       ],
     },

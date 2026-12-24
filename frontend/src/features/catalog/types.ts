@@ -14,4 +14,9 @@ export type PublicCourse = {
   /** Today's final price; null while the course cannot be priced. */
   priceRial?: number | null
   instructor: { username: string; displayName: string } | null
+  /** Average stars 1 to 5; null while nobody has rated. */
+  ratingAverage?: number | null
+  ratingCount?: number
+  /** People who bought it and still have access. */
+  students?: number
 }

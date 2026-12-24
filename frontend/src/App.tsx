@@ -24,6 +24,7 @@ const MyPlaylists = lazy(() => import('./features/playlists/MyPlaylists').then((
 const MyPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.MyPlaylist })))
 const SharedPlaylist = lazy(() => import('./features/playlists/PlaylistPage').then((m) => ({ default: m.SharedPlaylist })))
 const Purchased = lazy(() => import('./features/learn/Purchased').then((m) => ({ default: m.Purchased })))
+const AdminRatings = lazy(() => import('./features/admin/Ratings').then((m) => ({ default: m.AdminRatings })))
 const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
 const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })))
@@ -61,6 +62,7 @@ export function App() {
             <Route path="/account/courses/purchased" element={<Purchased />} />
             <Route path="/admin" element={<AdminHome />} />
             <Route path="/admin/access" element={<Access />} />
+            <Route path="/admin/ratings" element={<AdminRatings />} />
             <Route path="/account/courses/trash" element={<PersonalTrash />} />
             <Route path="/account/courses/uploaded/:id" element={<CourseEditor />} />
             <Route path="/admin/reviews" element={<ReviewQueue />} />

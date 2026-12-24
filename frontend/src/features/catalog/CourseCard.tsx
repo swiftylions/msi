@@ -6,6 +6,7 @@ import { hashtag } from '../courses/TopicPicker'
 import { toman } from '../pricing/price'
 import type { PublicCourse } from './types'
 import { tr } from '../../shared/i18n'
+import { RatingSummary } from './Stars'
 
 /** One course in any list, always with its publisher's name. */
 export function CourseCard({ course: c, children }: { course: PublicCourse; children?: ReactNode }) {
@@ -31,6 +32,7 @@ export function CourseCard({ course: c, children }: { course: PublicCourse; chil
           {[...c.details.topics.map(hashtag), TYPE_LABEL[c.details.type], LEVEL_LABEL[c.details.level]].join(tr('، ', ', '))}
         </p>
       </div>
+      <RatingSummary average={c.ratingAverage} count={c.ratingCount} students={c.students} className="px-1" />
       {!!c.priceRial && <p className="px-1 text-lg font-bold">{toman(c.priceRial)}</p>}
       {children && <div className="relative z-10">{children}</div>}
     </li>
