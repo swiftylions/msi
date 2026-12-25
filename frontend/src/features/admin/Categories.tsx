@@ -10,14 +10,9 @@ import { useLoad } from '../../shared/useLoad'
 type Category = { id: string; name: string; courses: number }
 type Group = { id: string; name: string; categories: Category[] }
 
-/** What went wrong, in words, from the status and the server's reason. */
+/** What went wrong, in words, from the status. */
 async function failure(response: Response): Promise<string> {
-  if (response.status === 409) {
-    const detail = String((await response.json().catch(() => ({}))).detail ?? '')
-    return detail.includes('still use')
-      ? 'هنوز دوره‌ای به این مورد وصل است؛ اول دوره‌ها را عوض کنید.'
-      : 'این نام قبلاً وجود دارد.'
-  }
+  if (response.status === 409) return 'این نام قبلاً وجود دارد.'
   return response.status === 400 ? 'نام باید بین ۱ تا ۱۰۰ نویسه باشد.' : 'انجام نشد.'
 }
 
@@ -43,7 +38,7 @@ export function AdminCategories() {
     <section className="flex w-full max-w-2xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">دسته‌بندی دوره‌ها</h2>
       <p className="text-sm opacity-80">
-        تغییر نام یک دسته روی دوره‌های موجود هم اعمال می‌شود. دسته یا گروهی که دوره‌ای به آن وصل است حذف نمی‌شود.
+        تغییر نام یک دسته روی دوره‌های موجود هم اعمال می‌شود. حذف یک دسته یا گروه فقط آن را از دوره‌ها برمی‌دارد؛ خود دوره‌ها می‌مانند.
       </p>
       <AddForm placeholder="نام گروه تازه" label="افزودن گروه" onAdd={(name) => act('POST', '/api/admin/category-groups', { name })} />
       {groups.map((g) => (
@@ -65,7 +60,7 @@ function GroupCard({ group, groups, act }: {
         <Name value={group.name} bold onSave={(name) => act('PUT', `/api/admin/category-groups/${group.id}`, { name })} />
         <span className="text-sm opacity-70">{group.categories.length.toLocaleString('fa')} دسته</span>
         <IconButton label={`حذف گروه ${group.name}`} onClick={() => {
-          if (window.confirm(`گروه «${group.name}» و همه‌ی دسته‌هایش حذف شود؟`)) void act('DELETE', `/api/admin/category-groups/${group.id}`)
+          if (window.confirm(`گروه «${group.name}» و همه‌ی دسته‌هایش حذف شود؟ دوره‌ها می‌مانند و فقط این دسته‌ها را از دست می‌دهند.`)) void act('DELETE', `/api/admin/category-groups/${group.id}`)
         }}><Trash2 size={18} aria-hidden /></IconButton>
       </div>
       <ul className="flex flex-col gap-1">
@@ -78,7 +73,7 @@ function GroupCard({ group, groups, act }: {
               {groups.map((other) => <option key={other.id} value={other.id}>{other.name}</option>)}
             </select>
             <IconButton label={`حذف ${c.name}`} onClick={() => {
-              if (window.confirm(`دسته‌ی «${c.name}» حذف شود؟`)) void act('DELETE', `/api/admin/categories/${c.id}`)
+              if (window.confirm(`دسته‌ی «${c.name}» حذف شود؟${c.courses ? ` ${c.courses.toLocaleString('fa')} دوره آن را از دست می‌دهد و می‌ماند.` : ''}`)) void act('DELETE', `/api/admin/categories/${c.id}`)
             }}><Trash2 size={18} aria-hidden /></IconButton>
           </li>
         ))}

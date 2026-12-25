@@ -26,8 +26,10 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
     @Query(value = "select name, count(*) from education.course_topic group by name", nativeQuery = true)
     List<Object[]> courseCounts();
 
-    @Query(value = "select count(*) from education.course_topic where name = :name", nativeQuery = true)
-    long coursesWith(String name);
+    /** A deleted category simply disappears from the courses that had it; the courses stay. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from education.course_topic where name = :name", nativeQuery = true)
+    int removeFromCourses(String name);
 
     /** Courses keep the category by name, so a rename has to follow them. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)

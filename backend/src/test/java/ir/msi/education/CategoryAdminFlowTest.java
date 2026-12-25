@@ -58,22 +58,32 @@ class CategoryAdminFlowTest {
         assertThat(created).contains("id");
         assertThat(owner.get("/api/admin/categories").body()).contains("\"name\":\"دسته " + tag + "\",\"courses\":1");
 
-        // Renaming follows the course; deleting while it is used is refused, group included.
+        // A rename (a spelling fix) follows the course.
         assertThat(owner.put("/api/admin/categories/" + categoryId, "{\"name\":\"نام تازه " + tag + "\"}").statusCode())
                 .isEqualTo(204);
         assertThat(jdbc.queryForObject("select count(*) from education.course_topic where name = ?", Integer.class,
                 "نام تازه " + tag)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from education.course_topic where name = ?", Integer.class,
                 "دسته " + tag)).isZero();
-        assertThat(owner.delete("/api/admin/categories/" + categoryId).statusCode()).isEqualTo(409);
-        assertThat(owner.delete("/api/admin/category-groups/" + groupId).statusCode()).isEqualTo(409);
 
-        // Move it into another group, then free it and delete.
+        // Moving to another group keeps the course tag.
         String other = id(owner.post("/api/admin/category-groups", "{\"name\":\"دوم " + tag + "\"}").body());
         assertThat(owner.put("/api/admin/categories/" + categoryId, "{\"groupId\":\"" + other + "\"}").statusCode())
                 .isEqualTo(204);
-        jdbc.update("delete from education.course_topic where name = ?", "نام تازه " + tag);
+        assertThat(jdbc.queryForObject("select count(*) from education.course_topic where name = ?", Integer.class,
+                "نام تازه " + tag)).isEqualTo(1);
+
+        // Deleting is allowed even though a course uses it: the course stays, it just loses that tag.
         assertThat(owner.delete("/api/admin/categories/" + categoryId).statusCode()).isEqualTo(204);
+        assertThat(jdbc.queryForObject("select count(*) from education.course_topic where name = ?", Integer.class,
+                "نام تازه " + tag)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from education.course where title = 'Category flow'",
+                Integer.class)).isGreaterThanOrEqualTo(1);
+
+        // Same for a whole group.
+        String third = id(owner.post("/api/admin/category-groups/" + other + "/categories",
+                "{\"name\":\"سوم " + tag + "\"}").body());
+        assertThat(third).isNotBlank();
         assertThat(owner.delete("/api/admin/category-groups/" + groupId).statusCode()).isEqualTo(204);
         assertThat(owner.delete("/api/admin/category-groups/" + other).statusCode()).isEqualTo(204);
         assertThat(owner.delete("/api/admin/category-groups/" + other).statusCode()).isEqualTo(404);

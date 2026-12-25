@@ -41,11 +41,22 @@ test('lists groups with course counts and adds a category in place', async () =>
     expect.objectContaining({ method: 'POST', body: JSON.stringify({ name: 'بلوز' }) })))
 })
 
-test('says why a used category cannot be deleted', async () => {
+test('deleting a used category only warns how many courses lose it', async () => {
+  const fetchMock = server()
+  const confirm = vi.fn(() => true)
+  vi.stubGlobal('confirm', confirm)
+  render(<MemoryRouter><AdminCategories /></MemoryRouter>)
+  await screen.findByText('جاز')
+  fireEvent.click(screen.getByRole('button', { name: 'حذف جاز' }))
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('۲ دوره آن را از دست می‌دهد'))
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/admin/categories/c1', expect.objectContaining({ method: 'DELETE' })))
+})
+
+test('says the name is taken on a duplicate', async () => {
   server(409)
   vi.stubGlobal('confirm', () => true)
   render(<MemoryRouter><AdminCategories /></MemoryRouter>)
   await screen.findByText('جاز')
   fireEvent.click(screen.getByRole('button', { name: 'حذف جاز' }))
-  await waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.stringContaining('هنوز دوره‌ای به این مورد وصل است')))
+  await waitFor(() => expect(showToast).toHaveBeenCalledWith('این نام قبلاً وجود دارد.'))
 })

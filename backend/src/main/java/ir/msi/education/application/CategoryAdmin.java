@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Add, rename, move and delete categories and their groups. Courses carry a category by name, so a rename
- * follows them, and a category or group that courses still use cannot be deleted.
+ * follows them. Deleting a category only takes that tag off the courses; the courses themselves stay.
  */
 @Service
 @Transactional
@@ -68,14 +68,11 @@ public class CategoryAdmin {
         groups.flush();
     }
 
-    /** Deletes the group and its categories, but only when no course uses any of them. */
+    /** Deletes the group and its categories; courses lose those tags and stay. */
     public void deleteGroup(UUID id) {
         CategoryGroup group = group(id);
         List<Category> inside = categories.findByGroupId(id);
-        long used = inside.stream().mapToLong(c -> categories.coursesWith(c.getName())).sum();
-        if (used > 0) {
-            conflict("courses still use categories of this group");
-        }
+        inside.forEach(c -> categories.removeFromCourses(c.getName()));
         categories.deleteAll(inside);
         categories.flush();
         groups.delete(group);
@@ -111,9 +108,7 @@ public class CategoryAdmin {
 
     public void deleteCategory(UUID id) {
         Category category = categories.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (categories.coursesWith(category.getName()) > 0) {
-            conflict("courses still use this category");
-        }
+        categories.removeFromCourses(category.getName());
         categories.delete(category);
     }
 
