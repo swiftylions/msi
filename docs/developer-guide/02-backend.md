@@ -21,12 +21,12 @@ module: controllers return small `record`s, so the JSON shape is explicit and an
 | Module | Owns |
 |---|---|
 | `identity` | accounts, sign in/up, profile, staff roles, suspension of accounts, `SecurityConfig` |
-| `education` | courses, chapters, lessons, covers, video upload/playback (Arvan), watch progress, trash/archive/suspension |
-| `marketplace` | publication and review (`CourseListing`), catalog, pricing, playlists |
+| `education` | courses, chapters, lessons, covers, video upload/playback (Arvan), watch progress, trash/archive/suspension, the category list (`Categories`, `CategoryAdmin`) |
+| `marketplace` | publication and review (`CourseListing`), catalog (search, sorts, ranking), pricing, playlists and favorites, ratings and reviews (`RatingService`) |
 | `entitlement` | who may watch what, the learning (player) endpoints, manual grants |
-| `commerce` | orders and the purchase flow (`CheckoutService`), refunds, the finance desk |
-| `paymentfinance` | gateway interface, payment attempts, ledger, wallet, top-ups, withdrawals |
-| `communication` | empty placeholder |
+| `commerce` | orders and the purchase flow (`CheckoutService`), refunds, the finance desk and finance reports (`FinanceReportService`), refunds on course removal (`CourseSettlement`) |
+| `paymentfinance` | gateway interface, payment attempts, ledger, wallet, top-ups, withdrawals, read-only report queries (`FinanceReports`) |
+| `communication` | in-app notifications (`NotificationService`); other modules call `notify`, which joins the caller's transaction |
 
 ```mermaid
 flowchart TD
@@ -35,11 +35,13 @@ flowchart TD
   commerce --> marketplace
   commerce --> education
   commerce --> identity
+  commerce --> communication
   entitlement --> marketplace
   entitlement --> education
   entitlement --> identity
   marketplace --> education
   marketplace --> identity
+  marketplace --> communication
   education --> identity
   paymentfinance --> identity
 ```
@@ -51,6 +53,8 @@ module needs something from a higher one, it declares an interface (a *port*) an
 |---|---|---|
 | `education.CourseListingLifecyclePort` | `marketplace.MarketplaceCourseListingLifecycle` | education removes a course; marketplace must drop its listing, price, playlist items |
 | `marketplace.PurchasedCoursesPort` | `entitlement.PurchasedCourses` | the "purchased" playlist reads entitlements |
+| `marketplace.CourseStudentsPort` | `entitlement.CourseStudents` | ratings: who has access, and how many bought a course |
+| `education.CourseSettlementPort` | `commerce.CourseSettlement` | deleting a course for good first pays every buyer back |
 | `paymentfinance.PaymentGateway` | `MockSepGateway` / `SepGateway` | commerce does not care which bank |
 
 ## Security
@@ -59,7 +63,7 @@ All rules in `identity/infrastructure/SecurityConfig.java`:
 
 - **Fail closed:** anything not listed there needs a session (`anyRequest().authenticated()`).
 - Public: `/actuator/health`, register, login, the Saman callback, the public catalog, profiles, shared playlists, categories, site mode.
-- `/api/admin/**` needs `ADMIN` or `OWNER`; finance, video settings, pricing writes, and permanent course delete need `OWNER`.
+- `/api/admin/**` needs `ADMIN` or `OWNER`; finance (desk and reports), video settings, pricing writes, the category list, and permanent course delete need `OWNER`.
 - **Session cookie + CSRF** (`XSRF-TOKEN` cookie, `X-XSRF-TOKEN` header). The bank callback is exempt because it is a form post from another site.
 - Login throttle: 5 tries per 15 minutes (`LoginThrottle`, in memory).
 - `ActiveAccountFilter` ends the session of a suspended account on its next request.
@@ -112,20 +116,25 @@ Ownership is always checked again in the service.
 | PUT `/api/courses/{id}/lessons/{lessonId}/video` (video/mp4) | U | upload |
 | GET `/api/lessons/{lessonId}/video` | U | video for the editor and the review queue |
 | GET `/api/my-courses/trash`; POST `.../{id}/restore`; DELETE `.../{id}` | U | personal trash |
-| GET `/api/categories` | P | categories |
+| GET `/api/categories` | P | categories (groups with their names) |
+| GET `/api/admin/categories`; POST `/api/admin/category-groups`; PUT/DELETE `/api/admin/category-groups/{id}`; POST `.../{id}/categories`; PUT/DELETE `/api/admin/categories/{id}` | O | edit the category list; deleting a used one only removes the tag from courses |
 | GET `/api/admin/courses`; POST `/api/admin/courses/{id}/suspend` | A | manage |
 | GET `/api/admin/suspensions`; POST `.../{id}/lift`, `.../{id}/request-changes` | A | suspended courses |
-| DELETE `/api/admin/suspensions/{id}`, `/api/admin/courses/{id}` | O | permanent delete (also removes the video from Arvan) |
+| DELETE `/api/admin/suspensions/{id}`, `/api/admin/courses/{id}` | O | permanent delete: buyers are paid back from the seller, access ends, video and cover are removed |
 | GET/PUT `/api/admin/video-settings` | O | Arvan settings |
 
 ### marketplace
 | Method and path | Auth | Purpose |
 |---|---|---|
-| GET `/api/catalog`, `/api/catalog/{id}`, `/{id}/cover`, `/{id}/lessons/{lessonId}/preview` | P | public catalog, previews only |
+| GET `/api/catalog`, `/api/catalog/{id}`, `/{id}/cover`, `/{id}/lessons/{lessonId}/preview` | P | public catalog, previews only. `sort` is `NEWEST`, `OLDEST`, `TITLE`, `POPULAR`, `TOP_RATED`, `MOST_LOVED`, `PRICE_ASC`, `PRICE_DESC` (the last five are ranked in memory, 24 per page) |
+| GET `/api/catalog/{id}/ratings` | P | reviews of a course, most helpful first; summary (average, count, students, favorites) |
+| GET/PUT/DELETE `/api/my-ratings/{courseId}` | U | my rating; only someone with active access to a published course may rate |
+| PUT/DELETE `/api/rating-votes/{ratingId}` | U | mark a review helpful (+1) or not (-1) |
+| GET `/api/admin/ratings`; DELETE `/api/admin/ratings/{id}` | A | staff list and remove a rating (kept, hidden, with a reason) |
 | GET `/api/my-courses`, `/api/my-courses/{id}`; POST `.../{id}/submit` | U | my courses, send for review |
 | GET `/api/admin/reviews`; POST `.../{id}/approve`, `/request-changes`, `/reject` | A | review queue |
 | GET `/api/pricing/quote`; GET/PUT `/api/courses/{id}/price`; GET/PUT `/api/admin/pricing` | U / O | pricing |
-| `/api/my-playlists/**`, `/api/playlists/{id}`, `/api/profiles/{username}/playlists` | U / P | playlists and favorites |
+| `/api/my-playlists/**`, `/api/playlists/{id}`, `/api/profiles/{username}/playlists` | U / P | playlists and favorites (`/favorites/ids` feeds the hearts on cards) |
 
 ### entitlement
 | Method and path | Auth | Purpose |
@@ -136,6 +145,14 @@ Ownership is always checked again in the service.
 | PUT `/api/learn/{courseId}/lessons/{lessonId}/progress` | U | save position or completion |
 | GET/POST/DELETE `/api/admin/access` | A | manual grants |
 
+### communication
+| Method and path | Auth | Purpose |
+|---|---|---|
+| GET `/api/notifications`; GET `/api/notifications/unread-count` | U | my notifications, the bell badge |
+| PUT `/api/notifications/read`; PUT `/api/notifications/{id}/read` | U | mark all or one as read |
+
+Kinds: `PURCHASE_COMPLETED`, `SALE_MADE`, `COURSE_RATED`, `COURSE_APPROVED`, `COURSE_CHANGES_REQUESTED`, `COURSE_REJECTED`.
+
 ### commerce and paymentfinance
 | Method and path | Auth | Purpose |
 |---|---|---|
@@ -144,6 +161,7 @@ Ownership is always checked again in the service.
 | POST `/api/payments/saman/callback` | P | bank return (form post) |
 | GET `/api/wallet`; POST `/api/wallet/topups`; POST `/api/wallet/withdrawals` | U | wallet |
 | `/api/admin/finance/**` (sales, refunds, review queue, payouts, limits) | O | finance desk |
+| GET `/api/admin/finance/reports/{daily,liability,orders,refunds,withdrawals,ledger,sellers}` | O | read-only finance reports, summed from the ledger (see [../08-finance-panel.md](../08-finance-panel.md)) |
 | `/api/mock-gateway/{token}`, `/pay`, `/cancel` | U | dev bank page |
 
 ## Testing

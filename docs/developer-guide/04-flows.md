@@ -108,5 +108,27 @@ active entitlement **and** `PUBLISHED` **and** not suspended. Archiving does not
 
 ## Deleting a course for good (owner)
 
-`DELETE /api/admin/courses/{id}` -> `CourseLifecycleService.deleteForGood` -> removes lessons' videos from Arvan,
-then the rows; `CourseListingLifecyclePort` makes marketplace delete its listing, price and playlist items.
+`DELETE /api/admin/courses/{id}` -> `CourseLifecycleService.deleteForGood` -> `CourseSettlementPort` pays every buyer back
+(the sale is taken from the seller, the money goes to the buyer's deposit wallet) and ends all access -> removes lessons'
+videos from Arvan, then the rows; `CourseListingLifecyclePort` makes marketplace delete its listing, price and playlist items.
+
+## Rating a course and being notified
+
+```mermaid
+sequenceDiagram
+  participant B as Buyer
+  participant R as RatingController / RatingService
+  participant S as CourseStudentsPort (entitlement)
+  participant N as NotificationService
+  B->>R: PUT /api/my-ratings/{courseId} {rating 1..5, comment}
+  R->>S: hasAccess(account, course)?
+  S-->>R: yes (and the course is PUBLISHED, not suspended)
+  R->>R: save or change (one row per account and course)
+  R->>N: notify the course owner COURSE_RATED (first rating only)
+  R-->>B: 204
+```
+
+Other readers can then mark the review helpful (`PUT /api/rating-votes/{ratingId}`). The "top rated" sort uses the lower
+bound of the Wilson score of the stars, so a few 5-star votes do not beat many good ones; the text of a review is not
+analysed. `NotificationService.notify` runs inside the caller's transaction, so a notification exists only if the
+purchase, review decision or rating did.

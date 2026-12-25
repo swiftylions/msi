@@ -6,7 +6,7 @@ Usage: PGHOST=localhost PGPORT=5433 PGUSER=msi PGDATABASE=msi scripts/gen_db_doc
 """
 import subprocess, sys, os, collections
 
-SCHEMAS = ['identity', 'education', 'marketplace', 'entitlement', 'commerce', 'payment_finance']
+SCHEMAS = ['identity', 'education', 'marketplace', 'entitlement', 'commerce', 'payment_finance', 'communication']
 OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'developer-guide')
 
 def q(sql):

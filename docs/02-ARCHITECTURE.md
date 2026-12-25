@@ -23,15 +23,15 @@ cd frontend && npm test && npm run build
 | ماژول | مسئول |
 |---|---|
 | `identity` | حساب، ورود، پروفایل، تعلیق حساب |
-| `education` | دوره، فصل، درس، فایل‌ها، پیشرفت تماشا، سطل/بایگانی/توقیف |
-| `marketplace` | انتشار و بررسی (`CourseListing`)، کاتالوگ، پلی‌لیست |
+| `education` | دوره، فصل، درس، فایل‌ها، پیشرفت تماشا، سطل/بایگانی/توقیف، فهرست دسته‌بندی‌ها (`Categories`، `CategoryAdmin`؛ در دیتابیس، نه فایل) |
+| `marketplace` | انتشار و بررسی (`CourseListing`)، کاتالوگ و رتبه‌بندی، پلی‌لیست و علاقه‌مندی، امتیاز و نظر (`RatingService`) |
 | `entitlement` | چه کسی حق دیدن دارد؛ پلیر کامل |
-| `commerce` | سفارش و جریان خرید (`CheckoutService`) |
+| `commerce` | سفارش و جریان خرید (`CheckoutService`)، بازپرداخت، میز مالی و گزارش‌های مالی (`FinanceReportService`)، بازپرداخت به خریداران هنگام حذف دوره (`CourseSettlement`) |
 | `paymentfinance` | interface درگاه (`PaymentGateway`: سامان یا ماکت)، `PaymentAttempt`، ledger، کیف پول‌ها و برداشت (`WalletService`) |
-| `communication` | خالی |
+| `communication` | اعلان‌های درون‌برنامه‌ای (`NotificationService`؛ ماژول‌های دیگر `notify` را صدا می‌زنند و در تراکنش خودشان می‌ماند) |
 
 **جهت وابستگی:** `commerce → paymentfinance` و `commerce → entitlement → marketplace → education → identity`. اگر ماژول پایین‌تر به بالاتر نیاز داشت، interface (Port) در پایین تعریف و در بالا پیاده می‌شود:
-`CourseListingLifecyclePort` (در education، پیاده در marketplace) و `PurchasedCoursesPort` (در marketplace، پیاده در entitlement). دور وابستگی نساز.
+`CourseListingLifecyclePort` (در education، پیاده در marketplace) و `PurchasedCoursesPort` و `CourseStudentsPort` (در marketplace، پیاده در entitlement) و `CourseSettlementPort` (در education، پیاده در commerce؛ حذف دوره اول پول خریداران را برمی‌گرداند). دور وابستگی نساز.
 
 ## منطق اصلی و چرایی آن
 ### دو محور جدا برای دوره
@@ -94,11 +94,15 @@ callback فقط نشانه است و چیزی را ثابت نمی‌کند. ت�
 | `/api/courses/{id}/orders` ، `/api/orders/{id}[/check]` | خرید |
 | `/api/payments/saman/callback` ، `/api/mock-gateway/*` | بازگشت از بانک، درگاه ماکت |
 | `/api/wallet[/withdrawals]` ، `/api/admin/finance/*` | کیف پول، امور مالی |
-| `/api/my-playlists/*` ، `/api/playlists/{id}` | پلی‌لیست |
+| `/api/my-playlists/*` ، `/api/playlists/{id}` | پلی‌لیست و علاقه‌مندی |
+| `/api/catalog/{id}/ratings` ، `/api/my-ratings/*` ، `/api/rating-votes/*` ، `/api/admin/ratings` | امتیاز، نظر و «نظر مفید بود» |
+| `/api/notifications/*` | اعلان‌ها |
+| `/api/admin/categories` ، `/api/admin/category-groups` | ویرایش دسته‌بندی‌ها (فقط مالک) |
+| `/api/admin/finance/reports/*` | گزارش‌های مالی فقط‌خواندنی (فقط مالک) |
 | `/api/admin/reviews\|courses\|suspensions\|users\|access` | مدیریت |
 
 ## فرانت (`frontend/src`)
-`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing, checkout, wallet` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
+`features/<name>`: `auth, profile, courses, catalog, learn, playlists, review, admin, pricing, checkout, wallet, notifications, finance` و `shared` (`api`, `useLoad`, `styles`, `toast`). مسیرها در `App.tsx`. متن UI فارسی و راست‌چین؛ رنگ‌ها از توکن‌های `index.css`. صفحه‌ی عمومی دوره باید سبک بماند (بقیه lazy).
 
 ## دیتابیس
 Flyway در `backend/src/main/resources/db/migration`. **مهاجرت اجراشده را ویرایش نکن**؛ فایل جدید `V<n>__...sql` (شماره‌ی بعدی در `01-STATUS.md`). Hibernate روی `validate` است.

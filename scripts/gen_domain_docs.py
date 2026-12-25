@@ -6,7 +6,7 @@ import re, os, glob
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 SRC = os.path.join(ROOT, 'backend/src/main/java/ir/msi')
 OUT = os.path.join(ROOT, 'docs/developer-guide/09-domain-model.md')
-MODULES = ['identity', 'education', 'marketplace', 'entitlement', 'commerce', 'paymentfinance']
+MODULES = ['identity', 'education', 'marketplace', 'entitlement', 'commerce', 'paymentfinance', 'communication']
 
 def gen(t): return t.replace('<', '~').replace('>', '~').replace(' ', '')
 

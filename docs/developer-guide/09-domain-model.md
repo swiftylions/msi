@@ -76,6 +76,22 @@ classDiagram
 
 ```mermaid
 classDiagram
+  class Category {
+    <<entity>>
+    UUID id
+    UUID groupId
+    String name
+    int position
+    rename(name)
+    moveTo(groupId, position)
+  }
+  class CategoryGroup {
+    <<entity>>
+    UUID id
+    String name
+    int position
+    rename(name)
+  }
   class Chapter {
     <<entity>>
     UUID id
@@ -267,6 +283,21 @@ classDiagram
     Instant updatedAt
     change(price)
   }
+  class CourseRating {
+    <<entity>>
+    UUID id
+    UUID courseId
+    UUID accountId
+    short rating
+    String comment
+    Instant createdAt
+    Instant updatedAt
+    Instant removedAt
+    UUID removedBy
+    String removeReason
+    change(rating, comment)
+    remove(staffId, reason)
+  }
   class ListingStatus {
     <<enum>>
     PENDING
@@ -323,6 +354,15 @@ classDiagram
     long platformShareRial
     long finalPriceRial
   }
+  class RatingVote {
+    <<entity>>
+    UUID id
+    UUID ratingId
+    UUID accountId
+    short vote
+    Instant createdAt
+    change(vote)
+  }
   class Course {
     <<entity>>
   }
@@ -335,12 +375,15 @@ classDiagram
   CourseListing ..> Course : courseId
   CourseListing ..> UserAccount : reviewerId
   CoursePrice ..> Course : courseId
+  CourseRating ..> Course : courseId
+  CourseRating ..> UserAccount : accountId
   Playlist --> Playlist_Kind
   Playlist --> Playlist_Visibility
   Playlist ..> UserAccount : accountId
   PlaylistItem ..> Course : courseId
   PlaylistItem ..> Playlist : playlistId
   PriceSetting ..> UserAccount : changedBy
+  RatingVote ..> UserAccount : accountId
 ```
 
 ## `entitlement`
@@ -518,4 +561,40 @@ classDiagram
   PaymentAttempt --> PaymentAttempt_Disposition
   PaymentAttempt --> PaymentAttempt_State
   PaymentAttempt ..> PurchaseOrder : orderId
+```
+
+## `communication`
+
+```mermaid
+classDiagram
+  class Notification {
+    <<entity>>
+    UUID id
+    UUID accountId
+    Kind kind
+    UUID courseId
+    String courseTitle
+    String note
+    Instant createdAt
+    Instant readAt
+    markRead()
+  }
+  class Notification_Kind {
+    <<enum>>
+    PURCHASE_COMPLETED
+    SALE_MADE
+    COURSE_RATED
+    COURSE_APPROVED
+    COURSE_CHANGES_REQUESTED
+    COURSE_REJECTED
+  }
+  class Course {
+    <<entity>>
+  }
+  class UserAccount {
+    <<entity>>
+  }
+  Notification --> Notification_Kind
+  Notification ..> Course : courseId
+  Notification ..> UserAccount : accountId
 ```

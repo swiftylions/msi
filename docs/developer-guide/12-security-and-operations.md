@@ -29,6 +29,7 @@ impossible data even if a service is wrong.
 | Money | `BIGINT` Rial, append-only ledger, idempotency keys, balances summed from rows | `paymentfinance` |
 | Payment truth | only a server-side verify with the bank counts, never the callback | `CheckoutService.returned` |
 | Bank numbers | encrypted with `msi.payout.data-key` (empty = withdrawals off) | `WalletService` |
+| Owner-only areas | finance desk and reports, video settings, pricing writes, category list, permanent course delete | `SecurityConfig` (`hasRole("OWNER")`) |
 | API description | `/v3/api-docs` and `/swagger-ui.html` need ADMIN or OWNER | `SecurityConfig`, `ApiDocsFlowTest` |
 | Secrets | never in git; API keys in `.env` / environment only | `.gitignore`, `.githooks/pre-push` |
 
@@ -49,6 +50,8 @@ A client that tampers with the UI gains nothing: hiding a button is never the co
 | `MSI_TOPUP_MAX_RIAL` | `msi.topup.max-rial` | `100000000` | largest single wallet charge |
 | `MSI_ORDER_EXPIRY` | `msi.checkout.order-expiry` | `30m` | bank order lifetime |
 | `MSI_STORAGE_DIR`, `MSI_MAX_VIDEO_SIZE` | `msi.storage.*` | `./storage`, `2GB` | local files (back up with the database) |
+| (no variable) | `msi.course-trash.purge-cron` | `0 0 * * * *` | how often expired trash courses are purged (hourly) |
+| (no variable) | `msi.earnings.suspended-check` | `1m` | how often held sales of a suspended seller are refunded |
 | `MSI_API_DOCS` | `springdoc.*.enabled` | `true` | OpenAPI JSON and Swagger UI (staff only either way); `false` removes them |
 | `MSI_FORWARD_HEADERS` | `server.forward-headers-strategy` | `none` | set `native` behind a proxy |
 | `SERVER_ADDRESS` | `server.address` | `127.0.0.1` | bind address |
@@ -63,7 +66,9 @@ A client that tampers with the UI gains nothing: hiding a button is never the co
 - **Rollback:** migrations only move forward. To undo a change, add a new migration. Code rolls back with `git revert`.
 - **Incidents about money:** do not edit rows. Ledger tables reject updates; correct with a reversing entry
   through the finance desk (`/admin/finance`).
-- **Test videos:** the owner can delete any course for good (also removes the videos from Arvan), so test data never fills the storage.
+- **Test videos and spam:** the owner can delete any course for good, one by one or selected in a list at `/admin/courses` (buyers are
+  paid back from the seller, the videos are removed from Arvan), so test data never fills the storage.
+- **Reports** at `/admin/finance/reports` only read; they are summed from the ledger, so they cannot disagree with the books.
 
 ## Testing strategy
 

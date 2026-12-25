@@ -30,12 +30,17 @@ from tokens in `index.css`, never raw hex in components. Layout uses grid/flex.
 | `/account/courses/purchased`, `/uploaded`, `/uploaded/:id`, `/trash` | my learning, my teaching, editor, trash | learn, courses |
 | `/account/playlists`, `/account/playlists/:id`, `/playlists/:id` | playlists (own and shared) | playlists |
 | `/account/wallet` | wallet and top-up | wallet |
+| `/account/notifications` | notification list (the bell in the menu shows the unread count) | notifications |
 | `/checkout/orders/:id` | bank order status | checkout |
-| `/admin`, `/admin/reviews`, `/admin/courses`, `/admin/users`, `/admin/suspensions`, `/admin/access`, `/admin/accounting`, `/admin/finance`, `/admin/video` | admin pages | admin, review, pricing |
+| `/admin`, `/admin/reviews`, `/admin/courses` (owner: delete for good, one or many), `/admin/ratings`, `/admin/users`, `/admin/suspensions`, `/admin/access`, `/admin/accounting`, `/admin/finance`, `/admin/finance/reports`, `/admin/categories`, `/admin/video` | admin pages (the last four are owner only) | admin, review, pricing, wallet, finance |
 | `/:username` | public profile | profile |
 
 The sidebar (`shared/AppShell.tsx`) builds its groups from a list; admin sub-groups come from
 `features/admin/adminMenu.ts`. Group headings only open and close; leaves are the links.
+
+Reviews and stars live in `catalog/Stars.tsx` and `catalog/Ratings.tsx`; the heart on a course card is
+`playlists/HeartButton.tsx` (`useFavorites`). Charts for the finance reports are drawn by `shared/charts.tsx`
+(small SVG, no chart library); months and years are Persian, computed in `finance/series.ts` from the daily rows.
 
 ## Talking to the backend
 

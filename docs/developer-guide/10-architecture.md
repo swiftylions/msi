@@ -29,7 +29,7 @@ flowchart LR
   subgraph Server["One server"]
     proxy["Reverse proxy (nginx)<br/>TLS, serves SPA, forwards /api"]
     api["Spring Boot app<br/>modular monolith, :8080"]
-    db[("PostgreSQL<br/>6 schemas")]
+    db[("PostgreSQL<br/>7 schemas")]
     disk[("Local storage dir<br/>covers (dev: videos)")]
   end
   spa -->|"HTTPS /api, cookie + CSRF"| proxy --> api
@@ -67,6 +67,7 @@ flowchart TB
     PlC[PlaylistController] --> Pl[PlaylistService]
     PrC[PricingController] --> Pr[PricingService]
     Lst[MarketplaceCourseListingLifecycle]
+    RatC[RatingController] --> Rat[RatingService]
   end
   subgraph entitlement
     LearnC[LearnController] --> Learn[LearningService]
@@ -76,14 +77,23 @@ flowchart TB
   subgraph commerce
     ChkC[CheckoutController] --> Chk[CheckoutService]
     FinC[FinanceController] --> Ref[RefundService]
+    RepC[FinanceReportController] --> Rep[FinanceReportService]
+  end
+  subgraph communication
+    NotC[NotificationController] --> Not[NotificationService]
   end
   subgraph paymentfinance
     Wal[WalletService] --- Top[TopupService]
     Pay[PaymentService] --> GW{{PaymentGateway port}}
     GW --> Sep[SepGateway / MockSepGateway]
     Store[MoneyStore]
+    Rpt[FinanceReports]
   end
   Chk --> Wal & PA & Pr & Cat
+  Chk -.-> Not
+  Rev -.-> Not
+  Rat -.-> Not
+  Rep --> Rpt
   Learn --> Prog & LessonS & Cat
   Life -. port .-> Lst
   Pl -. port .-> Learn
