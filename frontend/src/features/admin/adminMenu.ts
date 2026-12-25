@@ -31,6 +31,7 @@ export function adminGroups(): { title: string; entries: Entry[] }[] {
     {
       title: tr('تنظیمات سایت', 'Site settings'),
       entries: [
+        { to: '/admin/categories', label: tr('دسته‌بندی دوره‌ها', 'Course categories'), hint: tr('افزودن، ویرایش و حذف گروه و دسته', 'Add, edit and remove groups and categories'), ownerOnly: true },
         { to: '/admin/video', label: tr('تنظیمات ویدیو', 'Video settings'), hint: tr('قفل IP لینک ویدیو', 'Video link IP lock'), ownerOnly: true },
       ],
     },

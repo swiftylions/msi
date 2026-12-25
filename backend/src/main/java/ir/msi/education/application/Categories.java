@@ -1,36 +1,44 @@
 package ir.msi.education.application;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import ir.msi.education.domain.Category;
+import ir.msi.education.domain.CategoryGroup;
+import ir.msi.education.infrastructure.CategoryGroupRepository;
+import ir.msi.education.infrastructure.CategoryRepository;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import org.springframework.core.io.ClassPathResource;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** The fixed categories a course can be tagged with, read from categories.txt. */
+/** The categories a course can be tagged with; the owner edits them (see {@link CategoryAdmin}). */
 @Component
+@Transactional(readOnly = true)
 public class Categories {
 
     public record Group(String name, List<String> categories) {
     }
 
-    private final List<Group> groups = new ArrayList<>();
+    private final CategoryGroupRepository groups;
+    private final CategoryRepository categories;
 
-    Categories() throws IOException {
-        for (String line : new ClassPathResource("categories.txt").getContentAsString(StandardCharsets.UTF_8)
-                .lines().map(String::strip).toList()) {
-            if (line.startsWith("## ")) {
-                groups.add(new Group(line.substring(3), new ArrayList<>()));
-            } else if (!line.isEmpty() && !line.startsWith("#")) {
-                groups.getLast().categories().add(line);
-            }
-        }
+    Categories(CategoryGroupRepository groups, CategoryRepository categories) {
+        this.groups = groups;
+        this.categories = categories;
     }
 
+    /** Groups and their categories in the order the owner set. */
     public List<Group> groups() {
-        return groups;
+        Map<UUID, List<String>> byGroup = new LinkedHashMap<>();
+        List<CategoryGroup> all = groups.findAllByOrderByPositionAscNameAsc();
+        all.forEach(g -> byGroup.put(g.getId(), new ArrayList<>()));
+        for (Category c : categories.findAllByOrderByPositionAscNameAsc()) {
+            byGroup.get(c.getGroupId()).add(c.getName());
+        }
+        return all.stream().map(g -> new Group(g.getName(), byGroup.get(g.getId()))).toList();
     }
 
     /**
@@ -41,15 +49,16 @@ public class Categories {
         require(chosen);
         List<String> matched = new ArrayList<>(chosen);
         if (!group.isEmpty()) {
-            matched.addAll(groups.stream().filter(g -> g.name().equals(group)).findFirst()
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category"))
-                    .categories());
+            CategoryGroup found = groups.findByName(group)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category"));
+            categories.findByGroupId(found.getId()).forEach(c -> matched.add(c.getName()));
         }
         return matched;
     }
 
     void require(List<String> chosen) {
-        if (!groups.stream().flatMap(g -> g.categories().stream()).toList().containsAll(chosen)) {
+        List<String> distinct = chosen.stream().distinct().toList();
+        if (!distinct.isEmpty() && categories.countByNameIn(distinct) != distinct.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown category");
         }
     }

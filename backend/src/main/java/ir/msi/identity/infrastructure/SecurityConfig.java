@@ -42,6 +42,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/suspensions/*", "/api/admin/courses/*").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/admin/pricing").hasRole("OWNER")
                         .requestMatchers("/api/admin/finance/**", "/api/admin/video-settings").hasRole("OWNER")
+                        .requestMatchers("/api/admin/categories/**", "/api/admin/category-groups/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
                         // The API description and Swagger UI are for staff only (and off with MSI_API_DOCS=false).
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")

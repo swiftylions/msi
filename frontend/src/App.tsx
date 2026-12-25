@@ -26,6 +26,7 @@ const SharedPlaylist = lazy(() => import('./features/playlists/PlaylistPage').th
 const Purchased = lazy(() => import('./features/learn/Purchased').then((m) => ({ default: m.Purchased })))
 const AdminRatings = lazy(() => import('./features/admin/Ratings').then((m) => ({ default: m.AdminRatings })))
 const Notifications = lazy(() => import('./features/notifications/Notifications').then((m) => ({ default: m.Notifications })))
+const AdminCategories = lazy(() => import('./features/admin/Categories').then((m) => ({ default: m.AdminCategories })))
 const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
 const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })))
@@ -77,6 +78,7 @@ export function App() {
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />
             <Route path="/admin/video" element={<VideoSettings />} />
+            <Route path="/admin/categories" element={<AdminCategories />} />
             <Route path="/:username" element={<PublicProfile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
