@@ -30,6 +30,7 @@ const AdminCategories = lazy(() => import('./features/admin/Categories').then((m
 const Access = lazy(() => import('./features/admin/Access').then((m) => ({ default: m.Access })))
 const OrderPage = lazy(() => import('./features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })))
 const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })))
+const FinanceReports = lazy(() => import('./features/finance/FinanceReports').then((m) => ({ default: m.FinanceReports })))
 const FinanceDesk = lazy(() => import('./features/wallet/FinanceDesk').then((m) => ({ default: m.FinanceDesk })))
 const AdminHome = lazy(() => import('./features/admin/AdminHome').then((m) => ({ default: m.AdminHome })))
 const VideoSettings = lazy(() => import('./features/admin/VideoSettings').then((m) => ({ default: m.VideoSettings })))
@@ -77,6 +78,7 @@ export function App() {
             <Route path="/checkout/orders/:id" element={<OrderPage />} />
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />
+            <Route path="/admin/finance/reports" element={<FinanceReports />} />
             <Route path="/admin/video" element={<VideoSettings />} />
             <Route path="/admin/categories" element={<AdminCategories />} />
             <Route path="/:username" element={<PublicProfile />} />

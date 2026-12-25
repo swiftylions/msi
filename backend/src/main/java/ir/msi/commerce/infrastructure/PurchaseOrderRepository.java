@@ -18,6 +18,12 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, UU
 
     List<PurchaseOrder> findTop100ByStatusInOrderByPaidAtDesc(java.util.Collection<PurchaseOrder.Status> statuses);
 
+    /** Finance report: sales (paid or since refunded) in a time window, newest first. */
+    @Query("select o from PurchaseOrder o where o.status in :statuses and o.paidAt >= :from and o.paidAt < :to "
+            + "order by o.paidAt desc, o.id desc")
+    List<PurchaseOrder> sold(java.util.Collection<PurchaseOrder.Status> statuses, java.time.Instant from,
+            java.time.Instant to, org.springframework.data.domain.Pageable page);
+
     List<PurchaseOrder> findByCourseIdAndStatus(UUID courseId, PurchaseOrder.Status status);
 
     List<PurchaseOrder> findByBuyerAccountIdAndCourseId(UUID buyerAccountId, UUID courseId);

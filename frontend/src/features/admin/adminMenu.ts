@@ -25,6 +25,7 @@ export function adminGroups(): { title: string; entries: Entry[] }[] {
       title: tr('حسابداری و مالی', 'Accounting and finance'),
       entries: [
         { to: '/admin/accounting', label: tr('حسابداری', 'Accounting'), hint: tr('کمیسیون و تعدیل قیمت (ثبت تغییر فقط مالک)', 'Commission and price adjustment (only the owner can change)') },
+        { to: '/admin/finance/reports', label: tr('گزارش مالی', 'Finance reports'), hint: tr('نمودارها، جدول‌ها و تعهدات سایت', 'Charts, tables and what the site owes'), ownerOnly: true },
         { to: '/admin/finance', label: tr('امور مالی', 'Finance'), hint: tr('فروش‌ها، دفتر، بازپرداخت و برداشت‌ها', 'Sales, ledger, refunds and withdrawals'), ownerOnly: true },
       ],
     },

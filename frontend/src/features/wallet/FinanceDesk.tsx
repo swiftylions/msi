@@ -14,7 +14,7 @@ type Payout = { payout: { id: string; amountRial: number; iban: string; holderNa
 type Sale = { orderId: string; courseTitle: string; buyerPhone: string; amountRial: number; refunded: boolean }
 type Trail = { rows: { type: string; amountRial: number; createdAt: string }[]; consistent: boolean }
 
-const ENTRY = {
+export const ENTRY = {
   SALE_RECEIPT: 'دریافت فروش', PLATFORM_FEE: 'سهم سایت', SELLER_OBLIGATION: 'سهم عرضه‌کننده',
   RECEIPT_REVERSAL: 'برگشت دریافت', FEE_REVERSAL: 'برگشت سهم سایت', OBLIGATION_REVERSAL: 'برگشت سهم عرضه‌کننده',
   REFUND_REVERSAL: 'بازپرداخت (قدیمی)', PAYOUT: 'برداشت',

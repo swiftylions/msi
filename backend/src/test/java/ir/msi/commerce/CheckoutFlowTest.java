@@ -261,6 +261,74 @@ class CheckoutFlowTest {
         assertThat(buyer.get("/api/wallet").body()).contains("\"depositRial\":26400000");
     }
 
+    @Test
+    void theFinanceReportsAddUpFromTheLedgerAndAreForTheOwnerOnly() throws Exception {
+        Shop shop = shop();
+        TestBrowser buyer = signedIn(null);
+        String reports = "/api/admin/finance/reports/";
+        String daily = reports + "daily?days=1";
+        for (String path : java.util.List.of("daily", "liability", "orders", "refunds", "sellers", "ledger", "withdrawals")) {
+            assertThat(signedIn("ADMIN").get(reports + path).statusCode()).isEqualTo(403);
+            assertThat(buyer.get(reports + path).statusCode()).isEqualTo(403);
+            assertThat(shop.owner.get(reports + path).statusCode()).isEqualTo(200);
+        }
+        long[] before = days(shop.owner.get(daily).body());
+
+        Trip trip = buy(buyer, shop.course);
+        callback(buyer, pay(buyer, trip));
+        UUID order = UUID.fromString(trip.orderId);
+        long receipt = booked(order, "SALE_RECEIPT");
+        long fee = booked(order, "PLATFORM_FEE");
+        long obligation = booked(order, "SELLER_OBLIGATION");
+
+        long[] sold = days(shop.owner.get(daily).body());
+        assertThat(sold[0] - before[0]).isEqualTo(1);
+        assertThat(sold[1] - before[1]).isEqualTo(receipt);
+        assertThat(sold[4] - before[4]).isEqualTo(fee);
+        assertThat(sold[5] - before[5]).isEqualTo(obligation);
+        assertThat(fee + obligation).isEqualTo(receipt);
+        assertThat(shop.owner.get(reports + "orders?status=PAID").body()).contains(trip.orderId);
+        assertThat(shop.owner.get(reports + "orders?status=REFUNDED").body()).doesNotContain(trip.orderId);
+        assertThat(shop.owner.get(reports + "orders?status=NOPE").statusCode()).isEqualTo(400);
+        assertThat(shop.owner.get(reports + "ledger?type=NOPE").statusCode()).isEqualTo(400);
+        assertThat(shop.owner.get(reports + "ledger?type=SALE_RECEIPT").body()).contains(trip.orderId);
+        assertThat(shop.owner.get(reports + "sellers").body()).contains("\"availableRial\"");
+        long owed = field(shop.owner.get(reports + "liability").body(), "owedToSellersRial");
+
+        assertThat(shop.owner.post("/api/admin/finance/sales/" + trip.orderId + "/refund", "").statusCode()).isEqualTo(204);
+        long[] refunded = days(shop.owner.get(daily).body());
+        assertThat(refunded[3] - before[3]).isEqualTo(receipt);
+        assertThat(refunded[1] - before[1]).isEqualTo(receipt);
+        // The reversed sale leaves nothing for the site or the seller.
+        assertThat(refunded[4] - before[4]).isZero();
+        assertThat(refunded[5] - before[5]).isZero();
+        assertThat(shop.owner.get(reports + "refunds").body()).contains(trip.orderId);
+        assertThat(shop.owner.get(reports + "orders?status=REFUNDED").body()).contains(trip.orderId);
+        assertThat(field(shop.owner.get(reports + "liability").body(), "owedToSellersRial")).isEqualTo(owed - obligation);
+    }
+
+    private long booked(UUID order, String type) {
+        return jdbc.queryForObject("SELECT amount_rial FROM payment_finance.ledger_entry WHERE order_id = ? AND entry_type = ?",
+                Long.class, order, type);
+    }
+
+    /** Sums of orders, gross, refund count, refunds, platform and seller over every day in the report. */
+    private static long[] days(String body) {
+        String[] fields = {"orders", "grossRial", "refundCount", "refundRial", "platformRial", "sellerRial"};
+        long[] sums = new long[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            var match = Pattern.compile("\"" + fields[i] + "\":(-?\\d+)").matcher(body);
+            while (match.find()) {
+                sums[i] += Long.parseLong(match.group(1));
+            }
+        }
+        return sums;
+    }
+
+    private static long field(String body, String name) {
+        return Long.parseLong(find(body, "\"" + name + "\":(-?\\d+)"));
+    }
+
     private static final String IBAN = "IR430120000000000000000001";
 
     private void release(Trip trip) {
