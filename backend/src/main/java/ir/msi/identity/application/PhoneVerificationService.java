@@ -93,7 +93,7 @@ public class PhoneVerificationService {
                 + "VALUES (:id, :p, :h, :c, :e)")
                 .param("id", UUID.randomUUID()).param("p", phone).param("h", hash(phone, code))
                 .param("c", java.sql.Timestamp.from(now)).param("e", java.sql.Timestamp.from(now.plus(ttl))).update();
-        sender.send(phone, texts.renderVerify(code));
+        sender.sendVerification(phone, code, texts.domain(), texts.renderVerify(code));
         return cooldown;
     }
 
