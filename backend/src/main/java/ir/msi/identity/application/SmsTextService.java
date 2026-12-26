@@ -40,6 +40,10 @@ public class SmsTextService {
         return new Current(body, render(body, "12345"), AUTOFILL_LINE.matcher(body).find(), domain, MAX_LENGTH, provider, templateId);
     }
 
+    public String domain() {
+        return domain;
+    }
+
     public String renderVerify(String code) {
         return render(body(VERIFY), code);
     }
