@@ -5,6 +5,7 @@ import { locale, tr } from '../../shared/i18n'
 import { showToast } from '../../shared/toast'
 import { useLoad } from '../../shared/useLoad'
 import { BUTTON, INPUT } from '../../shared/styles'
+import { ReportButton } from '../reports/ReportButton'
 import { RatingSummary, Stars } from './Stars'
 
 type Item = { id: string; rating: number; comment: string | null; username: string | null; displayName: string | null; createdAt: string
@@ -75,7 +76,10 @@ function Rows({ data, staff, signedIn, onChanged, onMore }: { data: Listing; sta
             )}
           </div>
           {r.comment && <p className="whitespace-pre-line">{r.comment}</p>}
-          <Reaction item={r} signedIn={signedIn} />
+          <div className="flex items-center gap-3">
+            <Reaction item={r} signedIn={signedIn} />
+            {signedIn && !r.own && <ReportButton kind="RATING" target={r.id} />}
+          </div>
         </li>
       ))}
       {data.hasMore && onMore && (

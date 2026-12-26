@@ -5,6 +5,7 @@ import { send } from '../../shared/api'
 import { CourseCard } from '../catalog/CourseCard'
 import type { PublicCourse } from '../catalog/types'
 import { ProfilePlaylists } from '../playlists/ProfilePlaylists'
+import { ReportButton } from '../reports/ReportButton'
 import { imageUrl, jalaliYear, LINK_KINDS, type Profile } from './types'
 
 type TeacherPage = {
@@ -117,6 +118,7 @@ function ProfileCard({ username }: { username: string }) {
             {following ? 'دنبال نمی‌کنم' : 'دنبال کردن'}
           </button>
         )}
+        {me && <ReportButton kind="PROFILE" target={username} />}
         {isStaff && (
           <button type="button" onClick={() => void clearProfile()} className="text-brand-red underline">
             پاک‌سازی پروفایل

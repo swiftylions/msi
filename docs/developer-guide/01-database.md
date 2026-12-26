@@ -15,7 +15,7 @@ Hibernate runs with `ddl-auto: validate`: the migrations are the single source o
 | `entitlement` | `entitlement` |
 | `commerce` | `purchase_order` |
 | `payment_finance` | `payment_attempt`, `ledger_entry`, `seller_earning`, `wallet_entry`, `wallet_topup`, `bank_account`, `withdrawal`, `withdrawal_limit` |
-| `communication` | `notification` |
+| `communication` | `notification`, `report` |
 
 Columns beyond those shown below: open the migration that created the table (see the table's first CREATE).
 

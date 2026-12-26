@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -199,6 +200,16 @@ public class RatingService {
                     r.getCreatedAt(), r.getRemovedAt(), r.getRemoveReason());
         }).toList();
         return new StaffListing(items, slice.hasNext());
+    }
+
+    /** A rating that is still shown, for a report. */
+    @Transactional(readOnly = true)
+    public Optional<ReportTarget> ratingForReport(UUID ratingId) {
+        return ratings.findById(ratingId).filter(r -> !r.isRemoved()).map(r -> {
+            String text = r.getComment() == null || r.getComment().isBlank() ? "" : r.getComment().strip();
+            String shown = text.length() > 120 ? text.substring(0, 120) + "…" : text;
+            return new ReportTarget(r.getAccountId(), r.getRating() + "/5 " + shown);
+        });
     }
 
     @Transactional

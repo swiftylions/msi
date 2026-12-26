@@ -23,6 +23,7 @@ import { toman } from '../pricing/price'
 import type { LearnCourse } from '../learn/types'
 import { useProgress } from '../learn/useProgress'
 import { Curriculum } from './Curriculum'
+import { ReportButton } from '../reports/ReportButton'
 import { Ratings } from './Ratings'
 import { RatingSummary } from './Stars'
 import type { PublicCourse, PublicLesson } from './types'
@@ -139,6 +140,7 @@ function Course({ id }: { id: string }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl font-bold">{title}</h2>
+            {me && <ReportButton kind="COURSE" target={courseId} />}
             {data.instructor && (
               <p>
                 مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>

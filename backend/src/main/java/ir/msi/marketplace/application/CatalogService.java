@@ -180,6 +180,13 @@ public class CatalogService {
         return listings.existsByCourseIdAndStatus(courseId, ListingStatus.PUBLISHED);
     }
 
+    /** A course on the public shelf, for a report. */
+    public Optional<ReportTarget> courseForReport(UUID courseId) {
+        return isApproved(courseId)
+                ? visible(courseId).map(c -> new ReportTarget(c.getOwnerAccountId(), c.details().title()))
+                : Optional.empty();
+    }
+
     private CourseListing published(UUID courseId) {
         return listings.findById(courseId)
                 .filter(l -> l.getStatus() == ListingStatus.PUBLISHED)
