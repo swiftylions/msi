@@ -65,6 +65,12 @@ export function SmsText() {
           <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
         </p>
       )}
+      {data.provider === 'smsir' && (
+        <p className="rounded-2xl border border-brand-moss/30 p-3">
+          {tr('ارسال واقعی با قالب تأییدشده در پنل SMS.ir انجام می‌شود؛ متن و متغیرهای قالب را باید همان‌جا مدیریت کنید. این ویرایشگر در حالت SMS.ir روی پیام ارسالی اثری ندارد. شناسه قالب تنظیم‌شده: ', 'Live messages use the approved template in the SMS.ir panel. Manage its text and variables there. This editor does not affect SMS.ir messages. Configured template ID: ')}
+          <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
+        </p>
+      )}
       <p>
         {tr('متغیرها را دست نزن: ', 'Keep the variables as they are: ')}
         <bdi dir="ltr">{'{code}'}</bdi>{tr(' کد ۵ رقمی، ', ' the 5-digit code, ')}
