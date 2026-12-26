@@ -1,5 +1,7 @@
 package ir.msi.identity.infrastructure;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.msi.identity.application.SmsSender;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -13,12 +15,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
 
 /**
- * sms.ir, "ارسال گروهی": POST /v1/send/bulk with the key in X-API-KEY (docs: apidocs.sms.ir). Free text is the only way
- * to let the owner edit the message; the Verify API takes its text from a template kept in the sms.ir panel.
- * Success is HTTP 200 with "status": 1. Not yet tried against the live service.
+ * SMS.ir Verify API: POST /v1/send/verify. The approved template is managed in the SMS.ir panel.
+ * The template in this project uses the #OTP# placeholder; the API parameter name is therefore "OTP".
  */
 @Component
 @ConditionalOnProperty(name = "msi.sms.provider", havingValue = "smsir")
@@ -29,13 +31,15 @@ class SmsirSender implements SmsSender {
     private final RestClient client;
     private final String baseUrl;
     private final String apiKey;
-    private final String lineNumber;
+    private final int templateId;
+    private final ObjectMapper objectMapper;
 
     SmsirSender(@Value("${msi.sms.smsir.base-url}") String baseUrl, @Value("${msi.sms.smsir.api-key}") String apiKey,
-            @Value("${msi.sms.smsir.line-number}") String lineNumber) {
+            @Value("${msi.sms.smsir.template-id}") int templateId, ObjectMapper objectMapper) {
         this.baseUrl = baseUrl;
         this.apiKey = apiKey.strip();
-        this.lineNumber = lineNumber.strip();
+        this.templateId = templateId;
+        this.objectMapper = objectMapper;
         var factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
         factory.setReadTimeout(Duration.ofSeconds(20));
@@ -44,25 +48,48 @@ class SmsirSender implements SmsSender {
 
     @Override
     public void send(String phone, String text) {
-        if (apiKey.isEmpty() || !lineNumber.matches("\\d{1,20}")) {
-            throw new SmsException("SMSIR_API_KEY and SMSIR_LINE_NUMBER must be set");
+        throw new SmsException("SMS.ir Verify requires a verification code");
+    }
+
+    @Override
+    public void sendVerification(String phone, String code) {
+        if (apiKey.isEmpty()) {
+            throw new SmsException("SMSIR_API_KEY must be set");
         }
-        // +989123456789 -> 09123456789
+        if (templateId <= 0) {
+            throw new SmsException("SMSIR_TEMPLATE_ID must be set to an approved template ID");
+        }
+        if (code == null || !code.matches("[0-9]{5}")) {
+            throw new SmsException("SMS.ir Verify requires a five-digit OTP");
+        }
+
+        // SMS.ir expects the Iranian national mobile format (09xxxxxxxxx).
         String mobile = "0" + phone.substring(3);
-        var body = Map.of("lineNumber", Long.parseLong(lineNumber), "messageText", text, "mobiles", List.of(mobile));
+        var body = Map.of(
+                "mobile", mobile,
+                "templateId", templateId,
+                "parameters", List.of(Map.of("name", "OTP", "value", code)));
         try {
-            Map<?, ?> answer = client.post().uri(baseUrl + "/v1/send/bulk").header("X-API-KEY", apiKey)
-                    .accept(MediaType.APPLICATION_JSON).contentType(MediaType.APPLICATION_JSON).body(body)
-                    .retrieve().body(Map.class);
+            String response = client.post().uri(baseUrl + "/v1/send/verify").header("X-API-KEY", apiKey)
+                    .accept(MediaType.TEXT_PLAIN).contentType(MediaType.APPLICATION_JSON).body(body)
+                    .retrieve().body(String.class);
+            Map<?, ?> answer = response == null ? null : objectMapper.readValue(response, Map.class);
             if (answer == null || !Integer.valueOf(1).equals(answer.get("status"))) {
-                // The key is never logged; the message text holds a code, so it is not either.
-                log.warn("sms.ir refused a message: status={} message={}", answer == null ? null : answer.get("status"),
+                log.warn("sms.ir Verify refused a message: status={} message={}",
+                        answer == null ? null : answer.get("status"),
                         answer == null ? null : answer.get("message"));
-                throw new SmsException("sms.ir did not accept the message");
+                throw new SmsException("sms.ir did not accept the verification message");
             }
+        } catch (JsonProcessingException e) {
+            log.warn("sms.ir Verify returned an unreadable response");
+            throw new SmsException("sms.ir Verify returned an unreadable response", e);
+        } catch (HttpStatusCodeException e) {
+            log.warn("sms.ir Verify HTTP error: status={} response={}",
+                    e.getStatusCode().value(), e.getResponseBodyAsString());
+            throw new SmsException("sms.ir Verify request failed", e);
         } catch (RestClientException e) {
-            log.warn("sms.ir request failed: {}", e.getClass().getSimpleName());
-            throw new SmsException("sms.ir request failed", e);
+            log.warn("sms.ir Verify request failed: {}", e.getClass().getSimpleName());
+            throw new SmsException("sms.ir Verify request failed", e);
         }
     }
 }
