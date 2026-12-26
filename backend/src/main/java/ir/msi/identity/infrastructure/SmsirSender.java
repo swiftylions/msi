@@ -5,6 +5,8 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -30,16 +32,18 @@ class SmsirSender implements SmsSender {
     private static final Pattern WEB_OTP = Pattern.compile("(?m)^@([A-Za-z0-9.-]+) #([0-9]{5})\\s*$");
 
     private final RestClient client;
+    private final ObjectMapper mapper;
     private final String baseUrl;
     private final String apiKey;
     private final int templateId;
 
     SmsirSender(@Value("${msi.sms.smsir.base-url}") String baseUrl,
             @Value("${msi.sms.smsir.api-key}") String apiKey,
-            @Value("${msi.sms.smsir.template-id:0}") int templateId) {
+            @Value("${msi.sms.smsir.template-id:0}") int templateId, ObjectMapper mapper) {
         this.baseUrl = baseUrl;
         this.apiKey = apiKey.strip();
         this.templateId = templateId;
+        this.mapper = mapper;
         var factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
         factory.setReadTimeout(Duration.ofSeconds(20));
@@ -69,16 +73,19 @@ class SmsirSender implements SmsSender {
                         Map.of("name", "domain", "value", match.group(1))));
 
         try {
-            Map<?, ?> answer = client.post().uri(baseUrl + "/v1/send/verify").header("X-API-KEY", apiKey)
-                    .accept(MediaType.APPLICATION_JSON, MediaType.TEXT_PLAIN)
-                    .contentType(MediaType.APPLICATION_JSON).body(body)
-                    .retrieve().body(Map.class);
+            String response = client.post().uri(baseUrl + "/v1/send/verify").header("X-API-KEY", apiKey)
+                    .accept(MediaType.TEXT_PLAIN).contentType(MediaType.APPLICATION_JSON).body(body)
+                    .retrieve().body(String.class);
+            Map<?, ?> answer = response == null ? null : mapper.readValue(response, Map.class);
             if (answer == null || !Integer.valueOf(1).equals(answer.get("status"))) {
                 log.warn("sms.ir Verify refused a message: status={} message={}",
                         answer == null ? null : answer.get("status"),
                         answer == null ? null : answer.get("message"));
                 throw new SmsException("sms.ir did not accept the verification message");
             }
+        } catch (JsonProcessingException e) {
+            log.warn("sms.ir Verify returned an unreadable response");
+            throw new SmsException("sms.ir Verify returned an unreadable response", e);
         } catch (HttpStatusCodeException e) {
             log.warn("sms.ir Verify HTTP error: status={} response={}",
                     e.getStatusCode().value(), e.getResponseBodyAsString());
