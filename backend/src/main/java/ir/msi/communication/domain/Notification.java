@@ -24,7 +24,9 @@ public class Notification {
         COURSE_RATED,
         COURSE_APPROVED,
         COURSE_CHANGES_REQUESTED,
-        COURSE_REJECTED
+        COURSE_REJECTED,
+        /** To a follower: someone they follow published a course; the note is that person's name. */
+        NEW_COURSE
     }
 
     @Id

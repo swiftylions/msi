@@ -37,7 +37,7 @@ class SecurityConfig {
                         .requestMatchers("/actuator/health", "/api/auth/register", "/api/auth/login").permitAll()
                         // The bank posts the buyer back from another site, so no session cookie comes with it.
                         .requestMatchers(HttpMethod.POST, "/api/payments/saman/callback").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/profiles/*/playlists", "/api/playlists/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/ratings", "/api/catalog/*/lessons/*/preview",
+                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/profiles/*/playlists", "/api/profiles/*/avatar", "/api/profiles/*/header", "/api/profiles/*/courses", "/api/playlists/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/ratings", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories", "/api/site-mode").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/suspensions/*", "/api/admin/courses/*").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/admin/pricing").hasRole("OWNER")

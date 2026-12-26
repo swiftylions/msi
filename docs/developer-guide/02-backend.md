@@ -103,7 +103,11 @@ Ownership is always checked again in the service.
 | POST `/api/auth/register`, `/api/auth/login`; POST `/api/auth/logout` | P / U | session |
 | GET `/api/auth/me` | P | current account (also issues the CSRF cookie) |
 | GET/PUT `/api/profile` | U | my profile (username is required to upload courses) |
-| GET `/api/profiles/{username}` | P | public profile |
+| GET `/api/profiles/{username}` | P | public profile (age only if its owner chose to show it) |
+| PUT/DELETE `/api/profile/avatar`, `/api/profile/header` | U | upload (JPEG/PNG, cropped and shrunk to <600 KB) or remove a picture |
+| GET `/api/profiles/{username}/avatar`, `/header`, `/courses` | P | picture; teacher stats and published courses |
+| GET/PUT/DELETE `/api/profiles/{username}/follow` | U | follow state; follow; unfollow (a follower gets `NEW_COURSE` when a course is approved) |
+| POST `/api/admin/profiles/{username}/clear` | A | staff: empty a profile that breaks the rules |
 | GET `/api/admin/users`; POST `.../{id}/suspend`, `.../{id}/reactivate` | A | account suspension |
 
 ### education

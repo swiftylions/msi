@@ -95,6 +95,14 @@ public class CatalogService {
         return new Results(present(slice.getContent()), slice.hasNext());
     }
 
+    /** What a visitor sees on a person's page: the published, visible courses they teach, newest first. */
+    public List<PublicCourse> byOwner(UUID ownerId) {
+        var wanted = new CourseSearch("", null, null, List.of(), List.of(), null);
+        List<Course> mine = courses.searchAll(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), wanted)
+                .stream().filter(c -> c.getOwnerAccountId().equals(ownerId)).toList();
+        return present(mine);
+    }
+
     /** Popularity and rating live in other tables, so rank everything that matches here and cut the page. */
     private Results ranked(CourseSearch wanted, int page) {
         List<UUID> shelf = listings.courseIdsByStatus(ListingStatus.PUBLISHED);

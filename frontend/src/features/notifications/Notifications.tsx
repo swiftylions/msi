@@ -5,7 +5,7 @@ import { tr } from '../../shared/i18n'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
 
-type Kind = 'PURCHASE_COMPLETED' | 'SALE_MADE' | 'COURSE_RATED' | 'COURSE_APPROVED' | 'COURSE_CHANGES_REQUESTED' | 'COURSE_REJECTED'
+type Kind = 'PURCHASE_COMPLETED' | 'SALE_MADE' | 'COURSE_RATED' | 'COURSE_APPROVED' | 'COURSE_CHANGES_REQUESTED' | 'COURSE_REJECTED' | 'NEW_COURSE'
 type Item = { id: string; kind: Kind; courseId: string | null; courseTitle: string | null; note: string | null; createdAt: string; read: boolean }
 type Listing = { unread: number; items: Item[]; hasMore: boolean }
 
@@ -23,6 +23,8 @@ function describe(n: Item): { text: string; to: string } {
       return { text: tr(`دوره‌ی ${title} تأیید و منتشر شد.`, `Your course ${title} was approved and published.`), to: '/account/courses/uploaded' }
     case 'COURSE_CHANGES_REQUESTED':
       return { text: tr(`برای دوره‌ی ${title} اصلاح خواسته شده است.`, `Changes were requested for your course ${title}.`), to: '/account/courses/uploaded' }
+    case 'NEW_COURSE':
+      return { text: tr(`${n.note ?? 'مدرسی که دنبال می‌کنید'} دوره‌ی تازه‌ی ${title} را منتشر کرد.`, `${n.note ?? 'A teacher you follow'} published a new course ${title}.`), to: n.courseId ? `/courses/${n.courseId}` : '/' }
     case 'COURSE_REJECTED':
       return { text: tr(`دوره‌ی ${title} رد شد.`, `Your course ${title} was rejected.`), to: '/account/courses/uploaded' }
   }

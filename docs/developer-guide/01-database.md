@@ -9,7 +9,7 @@ Hibernate runs with `ddl-auto: validate`: the migrations are the single source o
 
 | Schema (module) | Tables |
 |---|---|
-| `identity` | `user_account`, `user_profile`, `account_event` |
+| `identity` | `user_account`, `user_profile`, `profile_link`, `profile_follow`, `account_event` |
 | `education` | `course`, `course_topic`, `course_event`, `chapter`, `lesson`, `lesson_progress`, `video_channel`, `video_setting`, `category_group`, `category` |
 | `marketplace` | `course_listing`, `course_correction`, `course_price`, `price_setting`, `playlist`, `playlist_item`, `course_rating`, `rating_vote` |
 | `entitlement` | `entitlement` |
@@ -28,7 +28,7 @@ Everything below is **generated from the real migrated database**, so it cannot 
 - [09-domain-model.md](09-domain-model.md): the Java entities, enums and value objects as class diagrams.
 
 Real foreign keys exist only inside one schema (10 in all: `chapter`, `lesson`, `course_topic` to `course`; `lesson` to
-`chapter`; `category` to `category_group`; `user_profile` and `account_event` to `user_account`; `playlist_item` to `playlist`;
+`chapter`; `category` to `category_group`; `user_profile`, `profile_follow` and `account_event` to `user_account`; `profile_link` to `user_profile`; `playlist_item` to `playlist`;
 `course_correction` to `course_listing`; `rating_vote` to `course_rating`). Every `account_id`, `course_id`, `order_id`... that crosses a schema is a **logical reference**:
 a plain UUID, never joined in SQL, checked in application code. They appear as dashed lines in the diagrams.
 

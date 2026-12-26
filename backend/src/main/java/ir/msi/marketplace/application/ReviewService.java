@@ -1,5 +1,6 @@
 package ir.msi.marketplace.application;
 
+import ir.msi.identity.application.FollowService;
 import ir.msi.identity.application.ProfileService;
 import ir.msi.communication.application.NotificationService;
 import ir.msi.communication.domain.Notification.Kind;
@@ -44,9 +45,12 @@ public class ReviewService {
     private final CourseListingRepository listings;
     private final CourseCorrectionRepository corrections;
     private final ProfileService profiles;
+    private final FollowService follows;
 
     ReviewService(CourseService courses, LessonService lessons, CourseListingRepository listings,
-            CourseCorrectionRepository corrections, ProfileService profiles, NotificationService notifications) {
+            CourseCorrectionRepository corrections, ProfileService profiles, NotificationService notifications,
+            FollowService follows) {
+        this.follows = follows;
         this.profiles = profiles;
         this.notifications = notifications;
         this.courses = courses;
@@ -151,6 +155,7 @@ public class ReviewService {
         }
         listing.approve(reviewerId, note);
         tell(courseId, Kind.COURSE_APPROVED, note);
+        tellFollowers(courseId);
     }
 
     private void record(UUID courseId, UUID reviewerId, String field, String before, String after) {
@@ -169,6 +174,17 @@ public class ReviewService {
     public void reject(Reviewer reviewer, UUID courseId, String note) {
         reviewable(reviewer, courseId).reject(reviewer.id(), note);
         tell(courseId, Kind.COURSE_REJECTED, note);
+    }
+
+    /** Tells everyone who follows the teacher that a course is out. */
+    private void tellFollowers(UUID courseId) {
+        Course course = courses.get(courseId);
+        UUID owner = course.getOwnerAccountId();
+        String name = profiles.byAccountId(owner).map(p -> p.getStageName().isBlank() ? p.getDisplayName() : p.getStageName())
+                .orElse("");
+        for (UUID follower : follows.followerIds(owner)) {
+            notifications.notify(follower, Kind.NEW_COURSE, courseId, course.details().title(), name);
+        }
     }
 
     /** Tells the course's owner how the review went. */
