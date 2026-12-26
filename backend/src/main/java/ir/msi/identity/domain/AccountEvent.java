@@ -36,9 +36,13 @@ public class AccountEvent {
     }
 
     public AccountEvent(UUID accountId, UUID actorId, AccountStatus action, String note) {
+        this(accountId, actorId, action.name(), note);
+    }
+
+    public AccountEvent(UUID accountId, UUID actorId, String action, String note) {
         this.accountId = accountId;
         this.actorId = actorId;
-        this.action = action.name();
+        this.action = action;
         this.note = note;
         this.createdAt = Instant.now();
     }

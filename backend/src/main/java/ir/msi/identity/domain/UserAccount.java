@@ -87,6 +87,11 @@ public class UserAccount {
         return status == AccountStatus.ACTIVE;
     }
 
+    /** Only UserAdministrationService calls this; null makes an ordinary user. */
+    public void assignStaffRole(StaffRole role) {
+        this.staffRole = role;
+    }
+
     public void suspend() {
         status = AccountStatus.SUSPENDED;
     }

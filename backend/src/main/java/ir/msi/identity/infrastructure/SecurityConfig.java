@@ -40,7 +40,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/profiles/*/playlists", "/api/profiles/*/avatar", "/api/profiles/*/header", "/api/profiles/*/courses", "/api/playlists/*", "/api/catalog", "/api/catalog/*", "/api/catalog/*/cover", "/api/catalog/*/ratings", "/api/catalog/*/collaborators", "/api/catalog/*/lessons/*/preview",
                                 "/api/categories", "/api/site-mode").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/suspensions/*", "/api/admin/courses/*").hasRole("OWNER")
-                        .requestMatchers(HttpMethod.PUT, "/api/admin/pricing").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/pricing", "/api/admin/users/*/role").hasRole("OWNER")
                         .requestMatchers("/api/admin/finance/**", "/api/admin/video-settings").hasRole("OWNER")
                         .requestMatchers("/api/admin/categories/**", "/api/admin/category-groups/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OWNER")
