@@ -67,7 +67,7 @@ Options: `--dry-run` (show what would happen), `--force` (rebuild even if nothin
 
 ## SMS.ir verification
 
-For production OTP, create and get approval for the verification template in the SMS.ir panel. The Verify endpoint uses that provider-managed template; its text cannot be changed through MSI's SMS text editor. The template must expose the exact parameter names `code` and `domain`. Set `SMSIR_API_KEY` and the approved numeric `SMSIR_TEMPLATE_ID` in `.env.prod`. Verify uses service lines, so `SMSIR_LINE_NUMBER` is not required. The branch sends `POST /v1/send/verify` and passes the five-digit code plus the host from `MSI_PUBLIC_URL`.
+For production OTP, create and get approval for the verification template in the SMS.ir panel. The Verify endpoint uses that provider-managed template; its text cannot be changed through MSI's SMS text editor. Use SMS.ir's system placeholders `#OTP#`, `#PHONE#` and `#DATE#`. MSI sends the `OTP` parameter; SMS.ir supplies `PHONE` and `DATE`. The website URL field in the panel is not a Verify parameter. Set `SMSIR_API_KEY` and the approved numeric `SMSIR_TEMPLATE_ID` in `.env.prod`. Verify uses service lines, so `SMSIR_LINE_NUMBER` is not required. The branch sends `POST /v1/send/verify` and passes the five-digit code plus the host from `MSI_PUBLIC_URL`.
 
 ## Before the first public visitor
 - Arvan: real upload and playback tested (open item: new 720p uploads).
