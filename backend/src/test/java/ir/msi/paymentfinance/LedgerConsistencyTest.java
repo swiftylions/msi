@@ -78,4 +78,27 @@ class LedgerConsistencyTest {
         assertThat(PaymentService.consistent(off)).isFalse();
         assertThat(PaymentService.consistent(sale().subList(0, 2))).isFalse();
     }
+
+    @Test
+    void aSaleSharedBetweenSeveralPeopleIsConsistentOnlyWhileEachPartIsTakenBackOnce() {
+        UUID other = UUID.randomUUID();
+        var shared = new ArrayList<>(List.of(row(SALE_RECEIPT, buyer, 100), row(PLATFORM_FEE, platform, 20),
+                row(SELLER_OBLIGATION, seller, 50), row(SELLER_OBLIGATION, other, 30)));
+        assertThat(PaymentService.consistent(shared)).isTrue();
+
+        var refunded = new ArrayList<>(shared);
+        refunded.addAll(List.of(row(RECEIPT_REVERSAL, buyer, -100), row(FEE_REVERSAL, platform, -20),
+                row(OBLIGATION_REVERSAL, other, -30), row(OBLIGATION_REVERSAL, seller, -50)));
+        assertThat(PaymentService.consistent(refunded)).isTrue();
+
+        var oneLeftOut = new ArrayList<>(shared);
+        oneLeftOut.addAll(List.of(row(RECEIPT_REVERSAL, buyer, -100), row(FEE_REVERSAL, platform, -20),
+                row(OBLIGATION_REVERSAL, seller, -50)));
+        assertThat(PaymentService.consistent(oneLeftOut)).isFalse();
+
+        var twiceForOne = new ArrayList<>(shared);
+        twiceForOne.addAll(List.of(row(RECEIPT_REVERSAL, buyer, -100), row(FEE_REVERSAL, platform, -20),
+                row(OBLIGATION_REVERSAL, seller, -50), row(OBLIGATION_REVERSAL, seller, -50)));
+        assertThat(PaymentService.consistent(twiceForOne)).isFalse();
+    }
 }

@@ -46,10 +46,12 @@ public class ReviewService {
     private final CourseCorrectionRepository corrections;
     private final ProfileService profiles;
     private final FollowService follows;
+    private final CollaboratorService collaborators;
 
     ReviewService(CourseService courses, LessonService lessons, CourseListingRepository listings,
             CourseCorrectionRepository corrections, ProfileService profiles, NotificationService notifications,
-            FollowService follows) {
+            FollowService follows, CollaboratorService collaborators) {
+        this.collaborators = collaborators;
         this.follows = follows;
         this.profiles = profiles;
         this.notifications = notifications;
@@ -106,6 +108,9 @@ public class ReviewService {
         // The catalog shows the publisher's full name next to every course.
         if (profiles.byAccountIds(List.of(ownerId)).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "profile required");
+        }
+        if (collaborators.pending(courseId) > 0) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "collaborators must accept first");
         }
         listings.findById(courseId).ifPresentOrElse(
                 CourseListing::resubmit,

@@ -53,6 +53,7 @@ function Course({ id }: { id: string }) {
   const [started, setStarted] = useState(false)
   const player = useRef<HTMLDivElement>(null)
 
+  const credits = useLoad<{ username: string; displayName: string }[]>(`/api/catalog/${id}/collaborators`).data ?? []
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
   const courseId = data.id
@@ -144,6 +145,14 @@ function Course({ id }: { id: string }) {
             {data.instructor && (
               <p>
                 مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
+              </p>
+            )}
+            {credits.length > 0 && (
+              <p>
+                با همکاری:{' '}
+                {credits.map((c, i) => (
+                  <span key={c.username}>{i > 0 && '، '}<Link className="link" to={`/${c.username}`}>{c.displayName}</Link></span>
+                ))}
               </p>
             )}
           </div>

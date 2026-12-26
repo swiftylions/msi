@@ -70,10 +70,12 @@ public class CatalogService {
     private final RatingService ratings;
     private final CourseStudentsPort students;
     private final PlaylistItemRepository playlistItems;
+    private final CollaboratorService collaborators;
 
     CatalogService(CourseService courses, LessonService lessons, ProfileService profiles, CourseListingRepository listings,
             CoverService covers, UserAdministrationService accounts, PricingService pricing, RatingService ratings,
-            CourseStudentsPort students, PlaylistItemRepository playlistItems) {
+            CourseStudentsPort students, PlaylistItemRepository playlistItems, CollaboratorService collaborators) {
+        this.collaborators = collaborators;
         this.playlistItems = playlistItems;
         this.pricing = pricing;
         this.ratings = ratings;
@@ -95,11 +97,12 @@ public class CatalogService {
         return new Results(present(slice.getContent()), slice.hasNext());
     }
 
-    /** What a visitor sees on a person's page: the published, visible courses they teach, newest first. */
+    /** What a visitor sees on a person's page: the published, visible courses they own or share, newest first. */
     public List<PublicCourse> byOwner(UUID ownerId) {
         var wanted = new CourseSearch("", null, null, List.of(), List.of(), null);
+        Set<UUID> shared = collaborators.courseIdsOf(ownerId);
         List<Course> mine = courses.searchAll(listings.courseIdsByStatus(ListingStatus.PUBLISHED), accounts.suspendedIds(), wanted)
-                .stream().filter(c -> c.getOwnerAccountId().equals(ownerId)).toList();
+                .stream().filter(c -> c.getOwnerAccountId().equals(ownerId) || shared.contains(c.getId())).toList();
         return present(mine);
     }
 

@@ -11,7 +11,7 @@ Hibernate runs with `ddl-auto: validate`: the migrations are the single source o
 |---|---|
 | `identity` | `user_account`, `user_profile`, `profile_link`, `profile_follow`, `account_event` |
 | `education` | `course`, `course_topic`, `course_event`, `chapter`, `lesson`, `lesson_progress`, `video_channel`, `video_setting`, `category_group`, `category` |
-| `marketplace` | `course_listing`, `course_correction`, `course_price`, `price_setting`, `playlist`, `playlist_item`, `course_rating`, `rating_vote` |
+| `marketplace` | `course_listing`, `course_correction`, `course_price`, `price_setting`, `playlist`, `playlist_item`, `course_collaborator`, `course_rating`, `rating_vote` |
 | `entitlement` | `entitlement` |
 | `commerce` | `purchase_order` |
 | `payment_finance` | `payment_attempt`, `ledger_entry`, `seller_earning`, `wallet_entry`, `wallet_topup`, `bank_account`, `withdrawal`, `withdrawal_limit` |

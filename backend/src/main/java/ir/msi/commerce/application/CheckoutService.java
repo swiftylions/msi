@@ -9,6 +9,7 @@ import ir.msi.education.domain.Course;
 import ir.msi.entitlement.application.PurchaseAccess;
 import ir.msi.identity.application.UserAdministrationService;
 import ir.msi.marketplace.application.CatalogService;
+import ir.msi.marketplace.application.CollaboratorService;
 import ir.msi.marketplace.application.PricingService;
 import ir.msi.marketplace.domain.Quote;
 import ir.msi.paymentfinance.application.PaymentGateway;
@@ -61,6 +62,7 @@ public class CheckoutService {
     private final WalletService wallets;
     private final PricingService pricing;
     private final CatalogService catalog;
+    private final CollaboratorService collaborators;
     private final CourseService courses;
     private final UserAdministrationService accounts;
     private final NotificationService notifications;
@@ -69,7 +71,7 @@ public class CheckoutService {
     private final Duration orderExpiry;
 
     CheckoutService(PurchaseOrderRepository orders, PaymentService payments, PurchaseAccess access,
-            WalletService wallets, PricingService pricing, CatalogService catalog, CourseService courses, UserAdministrationService accounts,
+            WalletService wallets, PricingService pricing, CatalogService catalog, CollaboratorService collaborators, CourseService courses, UserAdministrationService accounts,
             NotificationService notifications, PlatformTransactionManager transactions, @Value("${msi.payment.public-url}") String publicUrl,
             @Value("${msi.checkout.order-expiry}") Duration orderExpiry) {
         this.orders = orders;
@@ -78,6 +80,7 @@ public class CheckoutService {
         this.wallets = wallets;
         this.pricing = pricing;
         this.catalog = catalog;
+        this.collaborators = collaborators;
         this.courses = courses;
         this.accounts = accounts;
         this.notifications = notifications;
@@ -147,12 +150,13 @@ public class CheckoutService {
     private void complete(PurchaseOrder order) {
         order.paid();
         access.grant(order.getBuyerAccountId(), order.getCourseId(), order.getId());
-        payments.recordSale(order.getId(), order.getAmountRial(), order.getSellerAccountId(),
-                order.getSellerShareRial(), order.getPlatformShareRial());
-        wallets.recordEarning(order.getId(), order.getSellerAccountId(), order.getSellerShareRial());
+        var payees = Split.payees(order.getSellerAccountId(), order.getSellerShareRial(),
+                collaborators.shares(order.getCourseId()));
+        payments.recordSale(order.getId(), order.getAmountRial(), order.getPlatformShareRial(), payees);
+        payees.forEach(p -> wallets.recordEarning(order.getId(), p.accountId(), p.amountRial()));
         String title = courses.find(order.getCourseId()).map(c -> c.details().title()).orElse(null);
         notifications.notify(order.getBuyerAccountId(), Kind.PURCHASE_COMPLETED, order.getCourseId(), title, null);
-        notifications.notify(order.getSellerAccountId(), Kind.SALE_MADE, order.getCourseId(), title, null);
+        payees.forEach(p -> notifications.notify(p.accountId(), Kind.SALE_MADE, order.getCourseId(), title, null));
     }
 
     /**

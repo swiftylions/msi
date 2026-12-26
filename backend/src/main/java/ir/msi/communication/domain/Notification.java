@@ -26,7 +26,9 @@ public class Notification {
         COURSE_CHANGES_REQUESTED,
         COURSE_REJECTED,
         /** To a follower: someone they follow published a course; the note is that person's name. */
-        NEW_COURSE
+        NEW_COURSE,
+        /** To someone named as a collaborator: the owner of the course asks them to accept a share; the note is the owner's name. */
+        COLLAB_INVITE
     }
 
     @Id

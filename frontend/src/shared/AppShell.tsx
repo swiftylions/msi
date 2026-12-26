@@ -34,6 +34,7 @@ function menu(me: Me | null | undefined): Node[] {
       id: 'teaching', label: tr('تدریس', 'Teaching'), icon: Presentation,
       children: [
         { to: '/account/courses/uploaded', label: tr('دوره‌های من', 'My courses') },
+        { to: '/account/collaborations', label: tr('دعوت‌های همکاری', 'Collaboration invitations') },
         { to: '/account/courses/trash', label: tr('سطل زباله', 'Trash') },
       ],
     },

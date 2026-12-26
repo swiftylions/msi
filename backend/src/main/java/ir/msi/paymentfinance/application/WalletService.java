@@ -82,15 +82,19 @@ public class WalletService {
         money.addEarning(orderId, sellerId, amountRial, Instant.now().plus(hold));
     }
 
-    public void reverseEarning(UUID orderId, UUID sellerId) {
-        money.lock(sellerId);
+    /** Takes the sale back from everyone it paid. */
+    public void reverseEarnings(UUID orderId) {
+        List<UUID> sellers = money.sellersOf(orderId);
+        sellers.forEach(money::lock);
         money.reverseEarning(orderId);
-        // A request the balance no longer covers must not stay on the owner's to-pay list. Newest go first.
-        for (Withdrawal withdrawal : money.requestedWithdrawals(sellerId)) {
-            if (money.available(sellerId) >= 0) {
-                break;
+        for (UUID sellerId : sellers) {
+            // A request the balance no longer covers must not stay on the owner's to-pay list. Newest go first.
+            for (Withdrawal withdrawal : money.requestedWithdrawals(sellerId)) {
+                if (money.available(sellerId) >= 0) {
+                    break;
+                }
+                money.decide(withdrawal.id(), "REJECTED", "a sale was refunded", null);
             }
-            money.decide(withdrawal.id(), "REJECTED", "a sale was refunded", null);
         }
     }
 

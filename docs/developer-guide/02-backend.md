@@ -107,6 +107,10 @@ Ownership is always checked again in the service.
 | PUT/DELETE `/api/profile/avatar`, `/api/profile/header` | U | upload (JPEG/PNG, cropped and shrunk to <600 KB) or remove a picture |
 | GET `/api/profiles/{username}/avatar`, `/header`, `/courses` | P | picture; teacher stats and published courses |
 | GET/PUT/DELETE `/api/profiles/{username}/follow` | U | follow state; follow; unfollow (a follower gets `NEW_COURSE` when a course is approved) |
+| GET `/api/collaborators/search?q=` | U | find people by id or name (min 2 chars, 8 results) |
+| GET/PUT `/api/courses/{id}/collaborators` | U | owner: see / replace the split (max 4, locked after submit) |
+| GET `/api/collaborations`, PUT/DELETE `/api/collaborations/{courseId}` | U | my invitations; accept; decline or leave (until locked) |
+| GET `/api/catalog/{id}/collaborators` | P | names credited on a published course |
 | POST `/api/reports` | U | report a profile (username), course or rating (id); once per person per target |
 | GET/PUT `/api/admin/reports` | A | staff list (open or handled) and decide (RESOLVED/DISMISSED) |
 | POST `/api/admin/profiles/{username}/clear` | A | staff: empty a profile that breaks the rules |
