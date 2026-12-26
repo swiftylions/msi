@@ -4,6 +4,7 @@ import { send } from '../../shared/api'
 import { tr } from '../../shared/i18n'
 import { LoadState } from '../../shared/LoadState'
 import { showToast } from '../../shared/toast'
+import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 
 type Settings = { storage: string; ipLock: boolean; linkMinutes: number }
@@ -37,6 +38,24 @@ export function VideoSettings() {
     }
   }
 
+  async function renameChannels() {
+    setBusy(true)
+    setError('')
+    try {
+      const response = await send('POST', `${URL}/channel-names`, {})
+      if (response.status === 200) {
+        const { renamed } = await response.json() as { renamed: number }
+        showToast(tr(`${renamed} کانال تغییر نام یافت`, `${renamed} channels renamed`))
+      } else {
+        setError(tr('روی بعضی کانال‌ها اعمال نشد. دوباره امتحان کن.', 'Some channels were not renamed. Try again.'))
+      }
+    } catch {
+      setError(tr('ارتباط با سرور برقرار نشد.', 'Could not reach the server.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const hosted = data.storage !== 'local'
   return (
     <section className="flex w-full max-w-xl flex-col gap-4 text-start">
@@ -59,6 +78,13 @@ export function VideoSettings() {
           )}
         </span>
       </label>
+      <div className="rounded-2xl border border-brand-moss/20 p-3">
+        <p>{tr('نام هر کانال آروان باید msi-نام‌کاربری صاحبش باشد. با هر آپلود خودکار درست می‌شود؛ این دکمه کانال‌های قدیمی را یک‌جا اصلاح می‌کند.',
+          'Each Arvan channel should be named msi-username of its owner. Every upload fixes it; this button fixes old channels at once.')}</p>
+        <button type="button" className={BUTTON + ' mt-2'} disabled={busy || !hosted} onClick={() => void renameChannels()}>
+          {tr('اصلاح نام کانال‌ها', 'Fix channel names')}
+        </button>
+      </div>
       {!hosted && (
         <p>{tr('این گزینه فقط وقتی ویدیوها روی آروان‌اند اثر دارد (MSI_VIDEO_STORAGE).', 'This only matters when videos are on Arvan (MSI_VIDEO_STORAGE).')}</p>
       )}

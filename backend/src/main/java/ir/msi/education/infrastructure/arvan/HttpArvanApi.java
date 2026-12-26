@@ -77,6 +77,19 @@ public class HttpArvanApi implements ArvanApi {
     }
 
     @Override
+    public void renameChannel(String channelId, String title) {
+        Map<?, ?> channel = data(call(() -> json.get().uri(baseUrl + "/channels/{id}", channelId)
+                .retrieve().body(Map.class)));
+        var body = new LinkedHashMap<String, Object>();
+        body.put("title", title);
+        body.put("secure_link_enabled", true);
+        body.put("secure_link_key", text(channel, "secure_link_key"));
+        body.put("secure_link_with_ip", Boolean.TRUE.equals(channel.get("secure_link_with_ip")));
+        call(() -> json.patch().uri(baseUrl + "/channels/{id}", channelId)
+                .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity());
+    }
+
+    @Override
     public String upload(String channelId, Path file, String fileName, String title) {
         try {
             String fileId = tusUpload(channelId, file, fileName);

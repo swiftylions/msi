@@ -40,6 +40,11 @@ public class VideoSettings {
         return new Current(storageMode, ipLock(), linkLifetime.toMinutes());
     }
 
+    /** Renames channels whose title no longer matches their owner. Nothing to do on our own disk. */
+    public int syncChannelTitles() {
+        return host.enabled() ? host.syncChannelTitles() : 0;
+    }
+
     /**
      * Changes the existing channels first and the saved setting last, so a half-done change can simply be repeated.
      * With videos on our own disk there is no host to change.
