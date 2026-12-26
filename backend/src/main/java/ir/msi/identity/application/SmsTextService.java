@@ -17,21 +17,27 @@ public class SmsTextService {
     private static final Pattern TOKEN = Pattern.compile("\\{[^{}]*}");
     private static final Pattern AUTOFILL_LINE = Pattern.compile("(?m)^@\\{domain} #\\{code}\\s*$");
 
-    public record Current(String body, String sample, boolean autofill, String domain, int maxLength) {
+    public record Current(String body, String sample, boolean autofill, String domain, int maxLength, String provider, int templateId) {
     }
 
     private final JdbcClient jdbc;
     private final String domain;
+    private final String provider;
+    private final int templateId;
 
-    SmsTextService(JdbcClient jdbc, @Value("${msi.payment.public-url}") String publicUrl) {
+    SmsTextService(JdbcClient jdbc, @Value("${msi.payment.public-url}") String publicUrl,
+            @Value("${msi.sms.provider}") String provider,
+            @Value("${msi.sms.smsir.template-id:0}") int templateId) {
         this.jdbc = jdbc;
+        this.provider = provider;
+        this.templateId = templateId;
         String host = URI.create(publicUrl).getHost();
         this.domain = host == null ? "localhost" : host;
     }
 
     public Current current() {
         String body = body(VERIFY);
-        return new Current(body, render(body, "12345"), AUTOFILL_LINE.matcher(body).find(), domain, MAX_LENGTH);
+        return new Current(body, render(body, "12345"), AUTOFILL_LINE.matcher(body).find(), domain, MAX_LENGTH, provider, templateId);
     }
 
     public String renderVerify(String code) {
