@@ -108,6 +108,27 @@ class ArvanStorageTest {
         assertThat(arvan.linkIps.getLast()).isNull();
     }
 
+    @Test
+    void aChannelIsRenamedToItsOwnersUsernameOnTheNextUpload() throws Exception {
+        TestBrowser teacher = signedIn(null);
+        TestBrowser owner = signedIn("OWNER");
+        String course = create(teacher);
+        teacher.addLesson(course);
+        String phone = teacher.get("/api/auth/me").body().replaceAll(".*\"phone\":\"([^\"]+)\".*", "$1");
+        String id = jdbc.queryForObject("SELECT id::text FROM identity.user_account WHERE phone = ?", String.class, phone);
+        assertThat(id).isNotNull();
+        teacher.ensureProfile();
+        String username = jdbc.queryForObject("SELECT username FROM identity.user_profile WHERE account_id = ?::uuid",
+                String.class, id);
+        teacher.addLesson(course);
+        String channel = jdbc.queryForObject("SELECT channel_id FROM education.video_channel WHERE account_id = ?::uuid",
+                String.class, id);
+        assertThat(arvan.titles.get(channel)).isEqualTo("msi-" + username);
+        assertThat(jdbc.queryForObject("SELECT title FROM education.video_channel WHERE account_id = ?::uuid",
+                String.class, id)).isEqualTo("msi-" + username);
+        assertThat(owner.post("/api/admin/video-settings/channel-names", "{}").statusCode()).isEqualTo(200);
+    }
+
     private static String create(TestBrowser browser) throws Exception {
         var response = browser.post("/api/courses", "{\"title\":\"Hosted\",\"topics\":[\"مسترینگ\"],"
                 + "\"type\":\"SHORT\",\"level\":\"BEGINNER\",\"tier\":\"GOLD\",\"description\":\"text\"}");

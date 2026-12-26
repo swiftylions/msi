@@ -62,7 +62,9 @@ class ArvanVideoHost implements VideoHost {
     public String put(UUID ownerId, String title, Path file, long size, String fileName) {
         ArvanApi arvan = arvan();
         try {
-            return PREFIX + arvan.upload(channelOf(ownerId, arvan), file, fileName, title);
+            String channel = channelOf(ownerId, arvan);
+            renameIfNeeded(ownerId, channel, arvan);
+            return PREFIX + arvan.upload(channel, file, fileName, title);
         } catch (ArvanException e) {
             log.warn("could not store a video on ArvanCloud", e);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "video host failed");
@@ -137,6 +139,44 @@ class ArvanVideoHost implements VideoHost {
                 return id;
             });
         }
+    }
+
+    /** A channel made before the teacher had a profile, or before they renamed themselves, gets its right name now. */
+    private void renameIfNeeded(UUID ownerId, String channelId, ArvanApi arvan) {
+        String wanted = channelTitle(ownerId);
+        if (tables.channel(ownerId).map(c -> !c.title().equals(wanted)).orElse(false)) {
+            try {
+                arvan.renameChannel(channelId, wanted);
+                tables.saveChannelTitle(ownerId, wanted);
+            } catch (ArvanException e) {
+                log.warn("could not rename channel {}", channelId, e);
+            }
+        }
+    }
+
+    @Override
+    public int syncChannelTitles() {
+        ArvanApi arvan = arvan();
+        int renamed = 0;
+        int failed = 0;
+        for (VideoTables.Channel channel : tables.channels()) {
+            String wanted = channelTitle(channel.accountId());
+            if (wanted.equals(channel.title())) {
+                continue;
+            }
+            try {
+                arvan.renameChannel(channel.channelId(), wanted);
+                tables.saveChannelTitle(channel.accountId(), wanted);
+                renamed++;
+            } catch (ArvanException e) {
+                failed++;
+                log.warn("could not rename channel {}", channel.channelId(), e);
+            }
+        }
+        if (failed > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, failed + " channels were not renamed");
+        }
+        return renamed;
     }
 
     private String channelTitle(UUID ownerId) {

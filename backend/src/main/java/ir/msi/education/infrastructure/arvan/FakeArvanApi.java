@@ -20,6 +20,8 @@ public class FakeArvanApi implements ArvanApi {
 
     /** channel id to its IP lock */
     public final Map<String, Boolean> channels = new ConcurrentHashMap<>();
+    /** channel id to its title, as last set */
+    public final Map<String, String> titles = new ConcurrentHashMap<>();
     /** video id to the channel that holds it */
     public final Map<String, String> videos = new ConcurrentHashMap<>();
     /** The viewer IP of each links() call, in order; null when the link was not bound. */
@@ -30,12 +32,21 @@ public class FakeArvanApi implements ArvanApi {
     public String createChannel(String title, boolean ipLock) {
         String id = UUID.randomUUID().toString();
         channels.put(id, ipLock);
+        titles.put(id, title);
         return id;
     }
 
     @Override
     public void setIpLock(String channelId, boolean on) {
         channels.put(channelId, on);
+    }
+
+    @Override
+    public void renameChannel(String channelId, String title) {
+        if (!channels.containsKey(channelId)) {
+            throw new ArvanException("no such channel");
+        }
+        titles.put(channelId, title);
     }
 
     @Override

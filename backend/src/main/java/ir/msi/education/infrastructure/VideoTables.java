@@ -39,6 +39,19 @@ public class VideoTables {
                 .list();
     }
 
+    public Optional<Channel> channel(UUID accountId) {
+        return jdbc.sql("SELECT account_id, channel_id, title FROM education.video_channel WHERE account_id = :a")
+                .param("a", accountId)
+                .query((rs, n) -> new Channel(rs.getObject("account_id", UUID.class), rs.getString("channel_id"),
+                        rs.getString("title")))
+                .optional();
+    }
+
+    public void saveChannelTitle(UUID accountId, String title) {
+        jdbc.sql("UPDATE education.video_channel SET title = :t WHERE account_id = :a")
+                .param("a", accountId).param("t", title).update();
+    }
+
     public Optional<String> setting(String name) {
         return jdbc.sql("SELECT value FROM education.video_setting WHERE name = :n")
                 .param("n", name).query(String.class).optional();

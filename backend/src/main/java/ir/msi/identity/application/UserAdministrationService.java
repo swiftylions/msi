@@ -6,8 +6,10 @@ import ir.msi.identity.domain.AccountStatus;
 import ir.msi.identity.domain.AccountType;
 import ir.msi.identity.domain.PhoneNumber;
 import ir.msi.identity.domain.UserAccount;
+import ir.msi.identity.domain.UserProfile;
 import ir.msi.identity.infrastructure.AccountEventRepository;
 import ir.msi.identity.infrastructure.UserAccountRepository;
+import ir.msi.identity.infrastructure.UserProfileRepository;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -25,7 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class UserAdministrationService {
 
-    public record UserRow(UUID id, String phone, String accountType, String staffRole, String status,
+    public record UserRow(UUID id, String username, String displayName, String phone, String accountType, String staffRole, String status,
             Instant createdAt) {
     }
 
@@ -33,15 +35,24 @@ public class UserAdministrationService {
 
     private final AccountEventRepository events;
 
-    UserAdministrationService(UserAccountRepository accounts, AccountEventRepository events) {
+    private final UserProfileRepository profiles;
+
+    UserAdministrationService(UserAccountRepository accounts, AccountEventRepository events,
+            UserProfileRepository profiles) {
         this.accounts = accounts;
         this.events = events;
+        this.profiles = profiles;
     }
 
     @Transactional(readOnly = true)
     public List<UserRow> list() {
-        return accounts.findTop200ByOrderByCreatedAtDesc().stream()
-                .map(a -> new UserRow(a.getId(), a.getPhone(), a.getAccountType().name(),
+        List<UserAccount> all = accounts.findTop200ByOrderByCreatedAtDesc();
+        Map<UUID, UserProfile> byId = profiles.findAllByAccountIdIn(all.stream().map(UserAccount::getId).toList())
+                .stream().collect(Collectors.toMap(UserProfile::getAccountId, p -> p));
+        return all.stream()
+                .map(a -> new UserRow(a.getId(),
+                        byId.containsKey(a.getId()) ? byId.get(a.getId()).getUsername() : null,
+                        byId.containsKey(a.getId()) ? byId.get(a.getId()).getDisplayName() : null, a.getPhone(), a.getAccountType().name(),
                         a.getStaffRole() == null ? null : a.getStaffRole().name(), a.getStatus().name(), a.getCreatedAt()))
                 .toList();
     }
@@ -96,6 +107,19 @@ public class UserAdministrationService {
         }
         target.reactivate();
         events.save(new AccountEvent(targetId, requesterId, AccountStatus.ACTIVE, null));
+    }
+
+    /** Owner only (SecurityConfig). OWNER is never granted or taken away here; null makes an ordinary user. */
+    public void changeRole(UUID requesterId, UUID targetId, StaffRole role) {
+        if (role == StaffRole.OWNER) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "owner role cannot be granted");
+        }
+        UserAccount target = manageable(requesterId, true, targetId);
+        if (target.getStaffRole() == role) {
+            return;
+        }
+        target.assignStaffRole(role);
+        events.save(new AccountEvent(targetId, requesterId, "ROLE_" + (role == null ? "NONE" : role.name()), null));
     }
 
     private UserAccount manageable(UUID requesterId, boolean siteOwner, UUID targetId) {

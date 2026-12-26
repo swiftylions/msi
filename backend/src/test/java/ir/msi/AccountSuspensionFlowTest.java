@@ -71,6 +71,32 @@ class AccountSuspensionFlowTest {
         assertThat(support.browser().get("/api/auth/me").statusCode()).isEqualTo(401);
     }
 
+    @Test
+    void onlyTheOwnerChangesRolesAndItTakesEffectAtOnce() throws Exception {
+        User admin = signedIn("ADMIN");
+        User owner = signedIn("OWNER");
+        User other = signedIn(null);
+        String role = "/api/admin/users/" + other.id() + "/role";
+
+        assertThat(admin.browser().put(role, "{\"role\":\"ADMIN\"}").statusCode()).isEqualTo(403);
+        assertThat(owner.browser().put(role, "{\"role\":\"OWNER\"}").statusCode()).isEqualTo(422);
+        assertThat(owner.browser().put("/api/admin/users/" + owner.id() + "/role", "{\"role\":\"ADMIN\"}")
+                .statusCode()).isEqualTo(409);
+        assertThat(other.browser().get("/api/admin/users").statusCode()).isEqualTo(403);
+
+        assertThat(owner.browser().put(role, "{\"role\":\"ADMIN\"}").statusCode()).isEqualTo(204);
+        assertThat(other.browser().get("/api/admin/users").statusCode()).isEqualTo(401);
+        assertThat(other.browser().post("/api/auth/login", other.credentials()).statusCode()).isEqualTo(204);
+        assertThat(other.browser().get("/api/admin/users").statusCode()).isEqualTo(200);
+        var list = owner.browser().get("/api/admin/users").body();
+        assertThat(list).contains(other.id()).contains("\"username\"");
+
+        assertThat(owner.browser().put(role, "{\"role\":null}").statusCode()).isEqualTo(204);
+        assertThat(other.browser().get("/api/admin/users").statusCode()).isEqualTo(401);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.account_event WHERE account_id = ?::uuid",
+                Integer.class, other.id())).isEqualTo(2);
+    }
+
     private User signedIn(String role) throws Exception {
         TestBrowser browser = new TestBrowser(port);
         int digits = ThreadLocalRandom.current().nextInt(10_000_000);

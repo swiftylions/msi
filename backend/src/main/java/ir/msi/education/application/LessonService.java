@@ -9,11 +9,8 @@ import ir.msi.education.infrastructure.CourseRepository;
 import ir.msi.education.infrastructure.LessonRepository;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -192,6 +189,7 @@ public class LessonService {
     public void upload(Editor editor, UUID courseId, UUID lessonId, String fileName, InputStream body)
             throws IOException {
         // Refuse before accepting the bytes.
+        String[] lessonTitle = new String[1];
         UUID ownerId = transaction.execute(status -> {
             Course course = (editor.staff() ? courses.findByIdAndDeletedAtIsNull(courseId)
                     : courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, editor.accountId()))
@@ -199,7 +197,7 @@ public class LessonService {
             if (!editor.staff()) {
                 editable(course);
             }
-            lesson(courseId, lessonId);
+            lessonTitle[0] = lesson(courseId, lessonId).getTitle();
             return course.getOwnerAccountId();
         });
         Path received = storage.receive(body, maxVideoBytes);
@@ -208,7 +206,7 @@ public class LessonService {
             requireMp4(received);
             long size = Files.size(received);
             Integer seconds = Mp4.durationSeconds(received);
-            key = videos.store(ownerId, courseId, received, size, displayName(fileName));
+            key = videos.store(ownerId, courseId, received, size, hostTitle(lessonTitle[0], fileName));
             String saved = key;
             String oldKey = transaction.execute(status -> {
                 changeable(editor, courseId);
@@ -285,16 +283,17 @@ public class LessonService {
     }
 
     /** Checks the file itself: an MP4 has "ftyp" at byte 4. */
+    /** Not a video, or not a plain MP4/MOV: refused, and the caller's finally block deletes the received file. */
     private static void requireMp4(Path file) {
-        try (InputStream in = Files.newInputStream(file)) {
-            byte[] head = in.readNBytes(12);
-            if (head.length < 12
-                    || !Arrays.equals(head, 4, 8, "ftyp".getBytes(StandardCharsets.US_ASCII), 0, 4)) {
-                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        if (!Mp4.isPlainVideoContainer(file)) {
+            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
         }
+    }
+
+    /** What the host shows for the video: the lesson's title, which is readable; the uploaded name is a fallback. */
+    private static String hostTitle(String lessonTitle, String fileName) {
+        String title = displayName(lessonTitle == null ? "" : lessonTitle);
+        return title.isBlank() ? displayName(fileName) : title;
     }
 
     /** Kept only to show the owner; never used as a path. */

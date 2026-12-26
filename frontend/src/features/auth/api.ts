@@ -18,3 +18,13 @@ export async function post(path: 'register' | 'login' | 'logout', body?: object)
   if (status < 300) window.dispatchEvent(new Event(AUTH_CHANGED))
   return status
 }
+
+/** Step one of registration. `wait` is how many seconds until another code may be asked for. */
+export async function requestCode(phone: string): Promise<{ status: number; wait?: number; reason?: string }> {
+  const response = await send('POST', '/api/auth/register/code', { phone })
+  if (response.status === 200 || response.status === 429) {
+    const body = await response.json() as { retryAfterSeconds?: number; reason?: string }
+    return { status: response.status, wait: body.retryAfterSeconds, reason: body.reason }
+  }
+  return { status: response.status }
+}

@@ -20,6 +20,9 @@ public interface VideoHost {
     /** A failure is logged, not thrown. */
     void delete(String key);
 
+    /** Gives every channel the name of its owner (msi-username); returns how many were renamed. Throws if any failed. */
+    int syncChannelTitles();
+
     /** Applies the site-wide IP lock to every channel; throws when any channel could not be changed. */
     void applyIpLock(boolean on);
 }

@@ -35,6 +35,7 @@ const WalletPage = lazy(() => import('./features/wallet/WalletPage').then((m) =>
 const FinanceReports = lazy(() => import('./features/finance/FinanceReports').then((m) => ({ default: m.FinanceReports })))
 const FinanceDesk = lazy(() => import('./features/wallet/FinanceDesk').then((m) => ({ default: m.FinanceDesk })))
 const AdminHome = lazy(() => import('./features/admin/AdminHome').then((m) => ({ default: m.AdminHome })))
+const SmsText = lazy(() => import('./features/admin/SmsText').then((m) => ({ default: m.SmsText })))
 const VideoSettings = lazy(() => import('./features/admin/VideoSettings').then((m) => ({ default: m.VideoSettings })))
 const Suspensions = lazy(() => import('./features/admin/Suspensions').then((m) => ({ default: m.Suspensions })))
 const PersonalTrash = lazy(() => import('./features/courses/PersonalTrash').then((m) => ({ default: m.PersonalTrash })))
@@ -83,6 +84,7 @@ export function App() {
             <Route path="/account/wallet" element={<WalletPage />} />
             <Route path="/admin/finance" element={<FinanceDesk />} />
             <Route path="/admin/finance/reports" element={<FinanceReports />} />
+            <Route path="/admin/sms" element={<SmsText />} />
             <Route path="/admin/video" element={<VideoSettings />} />
             <Route path="/admin/categories" element={<AdminCategories />} />
             <Route path="/:username" element={<PublicProfile />} />

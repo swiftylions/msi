@@ -1,6 +1,7 @@
 package ir.msi.identity.web;
 
 import ir.msi.identity.AccountPrincipal;
+import ir.msi.identity.domain.StaffRole;
 import ir.msi.identity.application.UserAdministrationService;
 import ir.msi.identity.application.UserAdministrationService.UserRow;
 import jakarta.validation.Valid;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,6 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 class UserAdministrationController {
 
     record Reason(@NotBlank @Size(max = 1000) String reason) {
+    }
+
+    record RoleChange(StaffRole role) {
     }
 
     private final UserAdministrationService users;
@@ -46,6 +51,13 @@ class UserAdministrationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void reactivate(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
         users.reactivate(me.accountId(), siteOwner(me), id);
+    }
+
+    /** Body {"role": "ADMIN"|"SUPPORT"|"ACCOUNTANT"|null}. SecurityConfig lets only the owner reach it. */
+    @PutMapping("/{id}/role")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void role(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id, @RequestBody RoleChange body) {
+        users.changeRole(me.accountId(), id, body.role());
     }
 
     /** SecurityConfig lets only ADMIN and OWNER this far. */

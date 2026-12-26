@@ -45,6 +45,13 @@ public class UserAccount {
     protected UserAccount() {
     }
 
+    /** Same, for a phone number that has just been confirmed by an SMS code. */
+    public static UserAccount verifiedIndividual(String phone, String passwordHash) {
+        UserAccount account = individual(phone, passwordHash);
+        account.phoneVerifiedAt = account.createdAt;
+        return account;
+    }
+
     /** Public registration can only create an ordinary individual account. */
     public static UserAccount individual(String phone, String passwordHash) {
         UserAccount account = new UserAccount();
@@ -85,6 +92,11 @@ public class UserAccount {
 
     public boolean isActive() {
         return status == AccountStatus.ACTIVE;
+    }
+
+    /** Only UserAdministrationService calls this; null makes an ordinary user. */
+    public void assignStaffRole(StaffRole role) {
+        this.staffRole = role;
     }
 
     public void suspend() {

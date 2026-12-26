@@ -16,6 +16,9 @@ public interface ArvanApi {
 
     void setIpLock(String channelId, boolean on);
 
+    /** Changes only the channel's title; its key and IP lock stay as they are. */
+    void renameChannel(String channelId, String title);
+
     /** Uploads the file by TUS and starts the conversion. Returns the video id. */
     String upload(String channelId, Path file, String fileName, String title);
 

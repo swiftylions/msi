@@ -12,6 +12,17 @@ public final class PhoneNumber {
     private PhoneNumber() {
     }
 
+    /** Only the digits of what was typed, Persian and Arabic ones as ASCII. */
+    public static String digitsOnly(String input) {
+        StringBuilder out = new StringBuilder();
+        for (char c : input.toCharArray()) {
+            if (Character.isDigit(c)) {
+                out.append((char) ('0' + Character.digit(c, 10)));
+            }
+        }
+        return out.toString();
+    }
+
     public static Optional<String> normalize(String input) {
         if (input == null || input.length() > 32) {
             return Optional.empty();

@@ -4,7 +4,8 @@
 
 ```bash
 docker compose up -d
-cd backend && mvn spring-boot:run
+# Without an sms.ir key, registration needs a fake sender and no code:
+cd backend && MSI_SMS_PROVIDER=fake MSI_SMS_REQUIRED=false mvn spring-boot:run
 # ترمینال دوم
 cd frontend && npm ci && npm run dev
 ```
