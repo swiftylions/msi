@@ -7,7 +7,7 @@ import { showToast } from '../../shared/toast'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 
-type Current = { body: string; sample: string; autofill: boolean; domain: string; maxLength: number }
+type Current = { body: string; sample: string; autofill: boolean; domain: string; maxLength: number; provider: string; templateId: number }
 
 const URL = '/api/admin/sms-text'
 
@@ -59,6 +59,12 @@ export function SmsText() {
   return (
     <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">{tr('متن پیامک تأیید', 'Verification SMS text')}</h2>
+      {data.provider === 'smsir' && (
+        <p className="rounded-2xl border border-brand-moss/30 p-3">
+          {tr('ارسال واقعی با قالب تأییدشده در پنل SMS.ir انجام می‌شود؛ متن و متغیرهای قالب را باید همان‌جا مدیریت کنید. این ویرایشگر در حالت SMS.ir روی پیام ارسالی اثری ندارد. شناسه قالب تنظیم‌شده: ', 'Live messages use the approved template in the SMS.ir panel. Manage its text and variables there. This editor does not affect SMS.ir messages. Configured template ID: ')}
+          <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
+        </p>
+      )}
       <p>
         {tr('متغیرها را دست نزن: ', 'Keep the variables as they are: ')}
         <bdi dir="ltr">{'{code}'}</bdi>{tr(' کد ۵ رقمی، ', ' the 5-digit code, ')}
@@ -71,7 +77,7 @@ export function SmsText() {
       <label>
         {tr('متن', 'Text')}
         <textarea ref={area} className="h-40 w-full rounded-xl border border-brand-moss/30 p-2" value={text}
-          maxLength={data.maxLength} onChange={(e) => setText(e.target.value)} />
+          maxLength={data.maxLength} readOnly={data.provider === 'smsir'} onChange={(e) => setText(e.target.value)} />
         <span className="text-sm opacity-70">{text.length} / {data.maxLength}</span>
       </label>
       {!hasCode && <p role="alert" className="text-brand-red">{tr('بدون {code} ذخیره نمی‌شود.', 'It cannot be saved without {code}.')}</p>}
@@ -88,9 +94,11 @@ export function SmsText() {
         <pre className="whitespace-pre-wrap rounded-2xl border border-brand-moss/20 p-3 font-sans">{preview}</pre>
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
-      <button type="button" className={BUTTON} disabled={busy || !hasCode || unknown.length > 0} onClick={() => void save()}>
-        {tr('ذخیره', 'Save')}
-      </button>
+      {data.provider !== 'smsir' && (
+        <button type="button" className={BUTTON} disabled={busy || !hasCode || unknown.length > 0} onClick={() => void save()}>
+          {tr('ذخیره', 'Save')}
+        </button>
+      )}
       <Link className="link" to="/admin">{tr('بازگشت به پنل مدیریت', 'Back to admin panel')}</Link>
     </section>
   )
