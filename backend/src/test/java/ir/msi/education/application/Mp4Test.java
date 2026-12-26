@@ -31,6 +31,22 @@ class Mp4Test {
         assertThat(Mp4.durationSeconds(file(new byte[] { 127, 127, 127, 127, 'm', 'o', 'o', 'v' }))).isNull();
     }
 
+    @Test
+    void onlyAPlainVideoContainerPasses() throws IOException {
+        byte[] ftyp = box("ftyp", "isom\0\0\0\0isom".getBytes(StandardCharsets.ISO_8859_1));
+        assertThat(Mp4.isPlainVideoContainer(file(ftyp, box("mdat", new byte[50])))).isTrue();
+        // Bytes hidden after the last box, an unknown brand, no ftyp, a box longer than the file, an empty file.
+        var tail = new byte[ftyp.length + 8 + 3];
+        System.arraycopy(ftyp, 0, tail, 0, ftyp.length);
+        System.arraycopy(box("mdat", new byte[0]), 0, tail, ftyp.length, 8);
+        assertThat(Mp4.isPlainVideoContainer(file(tail))).isFalse();
+        assertThat(Mp4.isPlainVideoContainer(file(box("ftyp", "evil\0\0\0\0evil".getBytes(StandardCharsets.ISO_8859_1)))))
+                .isFalse();
+        assertThat(Mp4.isPlainVideoContainer(file(box("mdat", new byte[50])))).isFalse();
+        assertThat(Mp4.isPlainVideoContainer(file(new byte[] { 0, 0, 1, 0, 'f', 't', 'y', 'p' }))).isFalse();
+        assertThat(Mp4.isPlainVideoContainer(file())).isFalse();
+    }
+
     private static byte[] box(String type, byte[] content) {
         return ByteBuffer.allocate(8 + content.length).putInt(8 + content.length)
                 .put(type.getBytes(StandardCharsets.US_ASCII)).put(content).array();

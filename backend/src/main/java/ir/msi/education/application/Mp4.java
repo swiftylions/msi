@@ -11,6 +11,60 @@ final class Mp4 {
     private Mp4() {
     }
 
+    private static final java.util.Set<String> BRANDS = java.util.Set.of("isom", "iso2", "iso4", "iso5", "iso6",
+            "mp41", "mp42", "avc1", "m4v ", "mmp4", "qt  ", "dash", "msdh", "3gp4", "3gp5", "3gp6");
+
+    /**
+     * True for a plain MP4 or MOV: a known brand in ftyp, and boxes that follow one another to the very end of
+     * the file. Anything else (a renamed archive, a script, a file with bytes appended) is not a video.
+     */
+    static boolean isPlainVideoContainer(Path file) {
+        try (var in = new RandomAccessFile(file.toFile(), "r")) {
+            long length = in.length();
+            byte[] name = new byte[4];
+            long at = 0;
+            boolean first = true;
+            while (at < length) {
+                if (at + 8 > length) {
+                    return false;
+                }
+                in.seek(at);
+                long size = Integer.toUnsignedLong(in.readInt());
+                in.readFully(name);
+                long header = 8;
+                if (size == 1) {
+                    size = in.readLong();
+                    header = 16;
+                } else if (size == 0) {
+                    size = length - at;
+                }
+                if (size < header || size > length - at) {
+                    return false;
+                }
+                for (byte b : name) {
+                    if (b < 0x20 || b > 0x7e) {
+                        return false;
+                    }
+                }
+                if (first) {
+                    if (!"ftyp".equals(new String(name, StandardCharsets.US_ASCII)) || size < 16) {
+                        return false;
+                    }
+                    byte[] brand = new byte[4];
+                    in.readFully(brand);
+                    if (!BRANDS.contains(new String(brand, StandardCharsets.US_ASCII))) {
+                        return false;
+                    }
+                    first = false;
+                }
+                at += size;
+            }
+            return !first;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     /** Whole seconds, at least 1; null when the file does not say. */
     static Integer durationSeconds(Path file) {
         try (var in = new RandomAccessFile(file.toFile(), "r")) {
