@@ -61,7 +61,7 @@ export function SmsText() {
       <h2 className="text-xl font-bold">{tr('متن پیامک تأیید', 'Verification SMS text')}</h2>
       {data.provider === 'smsir' && (
         <p className="rounded-2xl border border-brand-moss/30 p-3">
-          {tr('ارسال واقعی با قالب تأییدشده در پنل SMS.ir انجام می‌شود؛ متن و متغیرهای قالب را باید همان‌جا مدیریت کنید. این ویرایشگر در حالت SMS.ir روی پیام ارسالی اثری ندارد. شناسه قالب تنظیم‌شده: ', 'Live messages use the approved template in the SMS.ir panel. Manage its text and variables there. This editor does not affect SMS.ir messages. Configured template ID: ')}
+          {tr('ارسال واقعی با قالب تأییدشده در پنل SMS.ir انجام می‌شود؛ متن و متغیرهای سیستمی #OTP#، #PHONE# و #DATE# را همان‌جا مدیریت کنید. این ویرایشگر در حالت SMS.ir روی پیام ارسالی اثری ندارد. شناسه قالب تنظیم‌شده: ', 'Live messages use the approved template in the SMS.ir panel. Manage its text and system variables (#OTP#, #PHONE#, #DATE#) there. This editor does not affect SMS.ir messages. Configured template ID: ')}
           <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
         </p>
       )}
