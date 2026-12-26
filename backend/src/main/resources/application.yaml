@@ -55,6 +55,23 @@ msi:
     base-url: ${ARVAN_BASE_URL:https://napi.arvancloud.ir/vod/2.0}
     # Never sent to the browser.
     api-key: ${ARVAN_API_KEY:}
+  sms:
+    # smsir: sms.ir (needs SMSIR_API_KEY and SMSIR_LINE_NUMBER). fake: keeps messages in memory and logs them, for tests and development.
+    provider: ${MSI_SMS_PROVIDER:smsir}
+    # false only for development and tests: registration then needs no code.
+    required: ${MSI_SMS_REQUIRED:true}
+    code-ttl: ${MSI_SMS_CODE_TTL:5m}
+    # A code is dead after this many wrong tries.
+    max-attempts: ${MSI_SMS_MAX_ATTEMPTS:5}
+    # Per phone number: at most this many codes in the window, and this long between two.
+    max-requests: ${MSI_SMS_MAX_REQUESTS:2}
+    window: ${MSI_SMS_WINDOW:12h}
+    cooldown: ${MSI_SMS_COOLDOWN:120s}
+    smsir:
+      base-url: ${SMSIR_BASE_URL:https://api.sms.ir}
+      # Never sent to the browser.
+      api-key: ${SMSIR_API_KEY:}
+      line-number: ${SMSIR_LINE_NUMBER:}
   topup:
     # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
     max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}

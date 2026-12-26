@@ -29,6 +29,9 @@ services:
       MSI_BANK_DATA_KEY: ${MSI_BANK_DATA_KEY:-}
       MSI_VIDEO_STORAGE: ${MSI_VIDEO_STORAGE:-arvan}
       ARVAN_API_KEY: ${ARVAN_API_KEY:-}
+      MSI_SMS_PROVIDER: ${MSI_SMS_PROVIDER:-smsir}
+      SMSIR_API_KEY: ${SMSIR_API_KEY:-}
+      SMSIR_LINE_NUMBER: ${SMSIR_LINE_NUMBER:-}
       MSI_API_DOCS: ${MSI_API_DOCS:-false}
     volumes:
       - storage:/data/storage

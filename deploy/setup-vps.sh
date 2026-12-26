@@ -86,7 +86,7 @@ if [ ! -f "$env_file" ]; then
       "$APP_DIR/deploy/env.prod.example" > "$env_file"
   chown "$APP_USER:$APP_USER" "$env_file"; chmod 600 "$env_file"
   echo "Created. COPY MSI_BANK_DATA_KEY somewhere safe off this server: losing it loses saved bank numbers."
-  echo "Still empty: ARVAN_API_KEY. Fill it with: nano $env_file"
+  echo "Still empty: ARVAN_API_KEY, SMSIR_API_KEY, SMSIR_LINE_NUMBER. Fill them with: nano $env_file"
 else
   echo "exists, not touched"
 fi
@@ -100,7 +100,7 @@ printf '30 3 * * * %s cd %s && ./deploy/backup.sh >> %s/msi-backup.log 2>&1\n' "
 chmod 644 /etc/cron.d/msi-backup
 
 say "READY. Next:"
-echo "  1) fill ARVAN_API_KEY in $env_file"
+echo "  1) fill ARVAN_API_KEY, SMSIR_API_KEY and SMSIR_LINE_NUMBER in $env_file"
 echo "  2) first deploy:  ssh $APP_USER@SERVER_IP '$APP_DIR/deploy/deploy.sh'"
 echo "  3) from now on, from your own computer:  scripts/deploy-remote.sh"
 echo "  4) give your phone the OWNER role once (docs/developer-guide/13-deployment.md, step 'First accounts')"
