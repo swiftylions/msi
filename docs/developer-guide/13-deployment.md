@@ -54,6 +54,9 @@ Options: `--dry-run` (show what would happen), `--force` (rebuild even if nothin
    MSI_BANK_DATA_KEY=<openssl rand -base64 32>   # keep a copy; losing it loses saved bank numbers
    MSI_VIDEO_STORAGE=arvan
    ARVAN_API_KEY=<machine-user key>
+   MSI_SMS_PROVIDER=smsir
+   SMSIR_API_KEY=<SMS.ir API key>
+   SMSIR_TEMPLATE_ID=<approved Verify template ID>
    MSI_API_DOCS=false
    ```
 5. **Start.** `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`. Flyway creates the schema on first start. Check `curl http://127.0.0.1:8080/actuator/health`.
@@ -61,6 +64,10 @@ Options: `--dry-run` (show what would happen), `--force` (rebuild even if nothin
 7. **First accounts.** Register, then give your phone the OWNER role directly in the database (there is no screen for it): `UPDATE identity.user_account SET staff_role = 'OWNER' WHERE phone = '...';`.
 8. **Backups.** Daily `docker compose exec -T postgres pg_dump -U msi msi | gzip > backup-$(date +%F).sql.gz`, copied off the server. Test a restore once. Videos live on Arvan; `storage` volume holds only local files such as covers.
 9. **Update.** From your computer: `scripts/deploy-remote.sh` (see "One-command deploy" below). A new Flyway migration runs on start; the script takes a backup first.
+
+## SMS.ir verification
+
+For production OTP, create and get approval for the verification template in the SMS.ir panel. The Verify endpoint uses that provider-managed template; its text cannot be changed through MSI's SMS text editor. The template must expose the exact parameter names `code` and `domain`. Set `SMSIR_API_KEY` and the approved numeric `SMSIR_TEMPLATE_ID` in `.env.prod`. Verify uses service lines, so `SMSIR_LINE_NUMBER` is not required. The branch sends `POST /v1/send/verify` and passes the five-digit code plus the host from `MSI_PUBLIC_URL`.
 
 ## Before the first public visitor
 - Arvan: real upload and playback tested (open item: new 720p uploads).
