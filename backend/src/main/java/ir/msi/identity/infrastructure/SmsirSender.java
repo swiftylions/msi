@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +27,6 @@ import org.springframework.web.client.RestClientException;
 class SmsirSender implements SmsSender {
 
     private static final Logger log = LoggerFactory.getLogger(SmsirSender.class);
-    private static final Pattern WEB_OTP = Pattern.compile("(?m)^@([A-Za-z0-9.-]+) #([0-9]{5})\\s*$");
-
     private final RestClient client;
     private final ObjectMapper mapper;
     private final String baseUrl;
@@ -52,25 +48,32 @@ class SmsirSender implements SmsSender {
 
     @Override
     public void send(String phone, String text) {
+        throw new SmsException("SMS.ir Verify requires code and domain values; call sendVerification");
+    }
+
+    @Override
+    public void sendVerification(String phone, String code, String domain, String fallbackText) {
         if (apiKey.isEmpty()) {
             throw new SmsException("SMSIR_API_KEY must be set");
         }
         if (templateId <= 0) {
             throw new SmsException("SMSIR_TEMPLATE_ID must be set to an approved SMS.ir template ID");
         }
-        Matcher match = WEB_OTP.matcher(text);
-        if (!match.find()) {
-            throw new SmsException("SMS.ir Verify requires the configured template variables code and domain");
+        if (code == null || !code.matches("[0-9]{5}")) {
+            throw new SmsException("SMS.ir Verify requires a five-digit code");
+        }
+        if (domain == null || !domain.matches("[A-Za-z0-9.-]{1,253}")) {
+            throw new SmsException("SMS.ir Verify requires a valid domain");
         }
 
-        // SMS.ir expects the national mobile format (09...) for this API.
+        // Phone numbers are stored as +989...; SMS.ir Verify expects the national format 09...
         String mobile = "0" + phone.substring(3);
         var body = Map.of(
                 "mobile", mobile,
                 "templateId", templateId,
                 "parameters", List.of(
-                        Map.of("name", "code", "value", match.group(2)),
-                        Map.of("name", "domain", "value", match.group(1))));
+                        Map.of("name", "code", "value", code),
+                        Map.of("name", "domain", "value", domain)));
 
         try {
             String response = client.post().uri(baseUrl + "/v1/send/verify").header("X-API-KEY", apiKey)
