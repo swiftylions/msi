@@ -14,7 +14,7 @@ function stub(calls: Array<[string, RequestInit | undefined]>, body = 'کد: {co
   vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     calls.push([String(url), init])
     if (init?.method === 'PUT') return { status: 204, ok: true } as Response
-    return { status: 200, ok: true, json: async () => ({ body, sample: '', autofill: true, domain: 'site.ir', maxLength: 300 }) } as Response
+    return { status: 200, ok: true, json: async () => ({ body, sample: '', autofill: true, domain: 'site.ir', maxLength: 300, provider: 'fake', templateId: 0 }) } as Response
   }))
 }
 
