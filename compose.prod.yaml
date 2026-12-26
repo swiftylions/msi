@@ -31,7 +31,7 @@ services:
       ARVAN_API_KEY: ${ARVAN_API_KEY:-}
       MSI_SMS_PROVIDER: ${MSI_SMS_PROVIDER:-smsir}
       SMSIR_API_KEY: ${SMSIR_API_KEY:-}
-      SMSIR_LINE_NUMBER: ${SMSIR_LINE_NUMBER:-}
+      SMSIR_TEMPLATE_ID: ${SMSIR_TEMPLATE_ID:-137648}
       MSI_API_DOCS: ${MSI_API_DOCS:-false}
     volumes:
       - storage:/data/storage
