@@ -71,7 +71,8 @@ msi:
       base-url: ${SMSIR_BASE_URL:https://api.sms.ir}
       # Never sent to the browser.
       api-key: ${SMSIR_API_KEY:}
-      # ID of an approved Verify template created in the SMS.ir panel (Developer tools / quick-send templates).\n      template-id: ${SMSIR_TEMPLATE_ID:0}
+      # ID of an approved Verify template created in the SMS.ir panel (Developer tools / quick-send templates).
+      template-id: ${SMSIR_TEMPLATE_ID:0}
   topup:
     # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
     max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}
