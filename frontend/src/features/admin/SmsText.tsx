@@ -65,21 +65,15 @@ export function SmsText() {
           <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
         </p>
       )}
-      {data.provider === 'smsir' && (
-        <p className="rounded-2xl border border-brand-moss/30 p-3">
-          {tr('ارسال واقعی با قالب تأییدشده در پنل SMS.ir انجام می‌شود؛ متن و متغیرهای قالب را باید همان‌جا مدیریت کنید. این ویرایشگر در حالت SMS.ir روی پیام ارسالی اثری ندارد. شناسه قالب تنظیم‌شده: ', 'Live messages use the approved template in the SMS.ir panel. Manage its text and variables there. This editor does not affect SMS.ir messages. Configured template ID: ')}
-          <bdi dir="ltr">{data.templateId || tr('تنظیم نشده', 'not configured')}</bdi>
-        </p>
-      )}
       <p>
         {tr('متغیرها را دست نزن: ', 'Keep the variables as they are: ')}
         <bdi dir="ltr">{'{code}'}</bdi>{tr(' کد ۵ رقمی، ', ' the 5-digit code, ')}
         <bdi dir="ltr">{'{domain}'}</bdi>{tr(' نشانی سایت. ', ' the site address. ')}
       </p>
-      <div className="flex gap-2">
+      {data.provider !== 'smsir' && <div className="flex gap-2">
         <button type="button" className={BUTTON} onClick={() => insert('{code}')}>{'{code}'}</button>
         <button type="button" className={BUTTON} onClick={() => insert('{domain}')}>{'{domain}'}</button>
-      </div>
+      </div>}
       <label>
         {tr('متن', 'Text')}
         <textarea ref={area} className="h-40 w-full rounded-xl border border-brand-moss/30 p-2" value={text}
@@ -96,7 +90,7 @@ export function SmsText() {
         </p>
       )}
       <div>
-        <strong>{tr('پیش‌نمایش', 'Preview')}</strong>
+        <strong>{data.provider === 'smsir' ? tr('پیش‌نمایش متن محلی (ارسال نمی‌شود)', 'Local text preview (not sent)') : tr('پیش‌نمایش', 'Preview')}</strong>
         <pre className="whitespace-pre-wrap rounded-2xl border border-brand-moss/20 p-3 font-sans">{preview}</pre>
       </div>
       {error && <p role="alert" className="text-brand-red">{error}</p>}
