@@ -1,12 +1,12 @@
 package ir.msi.identity.infrastructure;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.msi.identity.application.SmsSender;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +20,7 @@ import org.springframework.web.client.RestClientException;
 
 /**
  * SMS.ir Verify API. The approved template is managed by SMS.ir; MSI supplies its dynamic values.
- * Expected rendered source text ends with the WebOTP line: @{domain} #{code}.
+ * The provider-managed template must define the exact parameters: code and domain.
  */
 @Component
 @ConditionalOnProperty(name = "msi.sms.provider", havingValue = "smsir")
