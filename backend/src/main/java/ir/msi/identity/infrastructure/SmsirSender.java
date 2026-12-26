@@ -20,7 +20,8 @@ import org.springframework.web.client.RestClientException;
 
 /**
  * SMS.ir Verify API. The approved template is managed by SMS.ir; MSI supplies its dynamic values.
- * The provider-managed template must define the exact parameters: code and domain.
+ * The provider-managed template uses SMS.ir system placeholders #OTP#, #PHONE# and #DATE#.
+ * MSI supplies OTP; SMS.ir supplies PHONE and DATE.
  */
 @Component
 @ConditionalOnProperty(name = "msi.sms.provider", havingValue = "smsir")
@@ -60,10 +61,7 @@ class SmsirSender implements SmsSender {
             throw new SmsException("SMSIR_TEMPLATE_ID must be set to an approved SMS.ir template ID");
         }
         if (code == null || !code.matches("[0-9]{5}")) {
-            throw new SmsException("SMS.ir Verify requires a five-digit code");
-        }
-        if (domain == null || !domain.matches("[A-Za-z0-9.-]{1,253}")) {
-            throw new SmsException("SMS.ir Verify requires a valid domain");
+            throw new SmsException("SMS.ir Verify requires a five-digit OTP");
         }
 
         // Phone numbers are stored as +989...; SMS.ir Verify expects the national format 09...
@@ -72,8 +70,7 @@ class SmsirSender implements SmsSender {
                 "mobile", mobile,
                 "templateId", templateId,
                 "parameters", List.of(
-                        Map.of("name", "code", "value", code),
-                        Map.of("name", "domain", "value", domain)));
+                        Map.of("name", "OTP", "value", code)));
 
         try {
             String response = client.post().uri(baseUrl + "/v1/send/verify").header("X-API-KEY", apiKey)
