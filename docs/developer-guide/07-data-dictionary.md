@@ -62,6 +62,34 @@ Constraints and indexes:
 
 ## Schema `education`
 
+### `education.category`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | uuid | no |  | PK |
+| `group_id` | uuid | no |  | FK to `education.category_group` |
+| `name` | character varying(60) | no |  |  |
+| `position` | integer | no |  |  |
+
+Constraints and indexes:
+
+- UNIQUE (name)
+- INDEX category_group_idx ON education.category USING btree (group_id, "position")
+- UNIQUE INDEX category_name_key ON education.category USING btree (name)
+
+### `education.category_group`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | uuid | no |  | PK |
+| `name` | character varying(100) | no |  |  |
+| `position` | integer | no |  |  |
+
+Constraints and indexes:
+
+- UNIQUE (name)
+- UNIQUE INDEX category_group_name_key ON education.category_group USING btree (name)
+
 ### `education.chapter`
 
 | Column | Type | Null | Default | Key / reference |
@@ -239,6 +267,30 @@ Constraints and indexes:
 
 - CHECK (((base_price_rial >= 1) AND (base_price_rial <= '1000000000000'::bigint)))
 
+### `marketplace.course_rating`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | uuid | no |  | PK |
+| `course_id` | uuid | no |  | ref `education.course` |
+| `account_id` | uuid | no |  | ref `identity.user_account` |
+| `rating` | smallint | no |  |  |
+| `comment` | character varying(2000) | yes |  |  |
+| `created_at` | timestamp with time zone | no |  |  |
+| `updated_at` | timestamp with time zone | no |  |  |
+| `removed_at` | timestamp with time zone | yes |  |  |
+| `removed_by` | uuid | yes |  |  |
+| `remove_reason` | character varying(500) | yes |  |  |
+
+Constraints and indexes:
+
+- UNIQUE (course_id,account_id)
+- CHECK (((removed_at IS NULL) = (removed_by IS NULL)))
+- CHECK (((rating >= 1) AND (rating <= 5)))
+- INDEX course_rating_course_idx ON marketplace.course_rating USING btree (course_id, created_at DESC)
+- INDEX course_rating_recent_idx ON marketplace.course_rating USING btree (created_at DESC)
+- UNIQUE INDEX course_rating_course_id_account_id_key ON marketplace.course_rating USING btree (course_id, account_id)
+
 ### `marketplace.playlist`
 
 | Column | Type | Null | Default | Key / reference |
@@ -287,6 +339,22 @@ Constraints and indexes:
 
 - CHECK (((adjustment_bps >= '-9999'::integer) AND (adjustment_bps <= 100000)))
 - CHECK (((commission_bps >= 0) AND (commission_bps <= 10000)))
+
+### `marketplace.rating_vote`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | uuid | no |  | PK |
+| `rating_id` | uuid | no |  | FK to `marketplace.course_rating` |
+| `account_id` | uuid | no |  | ref `identity.user_account` |
+| `vote` | smallint | no |  |  |
+| `created_at` | timestamp with time zone | no |  |  |
+
+Constraints and indexes:
+
+- UNIQUE (rating_id,account_id)
+- CHECK ((vote = ANY (ARRAY['-1'::integer, 1])))
+- UNIQUE INDEX rating_vote_rating_id_account_id_key ON marketplace.rating_vote USING btree (rating_id, account_id)
 
 ## Schema `entitlement`
 
@@ -494,3 +562,23 @@ Constraints and indexes:
 - CHECK (((min_rial IS NULL) OR (max_rial IS NULL) OR (min_rial <= max_rial)))
 - CHECK ((max_rial > 0))
 - CHECK ((min_rial > 0))
+
+## Schema `communication`
+
+### `communication.notification`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | uuid | no |  | PK |
+| `account_id` | uuid | no |  | ref `identity.user_account` |
+| `kind` | character varying(40) | no |  |  |
+| `course_id` | uuid | yes |  | ref `education.course` |
+| `course_title` | character varying(200) | yes |  |  |
+| `note` | character varying(1000) | yes |  |  |
+| `created_at` | timestamp with time zone | no |  |  |
+| `read_at` | timestamp with time zone | yes |  |  |
+
+Constraints and indexes:
+
+- INDEX notification_account_idx ON communication.notification USING btree (account_id, created_at DESC)
+- INDEX notification_unread_idx ON communication.notification USING btree (account_id) WHERE (read_at IS NULL)

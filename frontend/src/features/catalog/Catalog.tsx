@@ -85,6 +85,19 @@ export function Catalog() {
             </select>
           </label>
         ))}
+        <label>
+          {tr('مرتب‌سازی', 'Sort by')}
+          <select className={INPUT} name="sort" defaultValue={params.get('sort') ?? ''}>
+            <option value="">{tr('جدیدترین', 'Newest')}</option>
+            <option value="POPULAR">{tr('محبوب‌ترین', 'Most popular')}</option>
+            <option value="MOST_LOVED">{tr('بیشترین علاقه‌مندی', 'Most loved')}</option>
+            <option value="PRICE_ASC">{tr('ارزان‌ترین', 'Cheapest')}</option>
+            <option value="PRICE_DESC">{tr('گران‌ترین', 'Most expensive')}</option>
+            <option value="TOP_RATED">{tr('بالاترین امتیاز', 'Top rated')}</option>
+            <option value="OLDEST">{tr('قدیمی‌ترین', 'Oldest')}</option>
+            <option value="TITLE">{tr('نام دوره (الفبا)', 'Title (A–Z)')}</option>
+          </select>
+        </label>
         <label className="max-w-full">
           {tr('دسته', 'Category')}
           <select className={INPUT} name="topic" defaultValue={categoryValue(params)}>

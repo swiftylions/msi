@@ -24,11 +24,17 @@ import {
 
 const STEPS = ['اطلاعات پایه', 'توضیحات', 'درس‌ها', 'قیمت', 'بازبینی و ارسال']
 
-export function CourseEditor() {
+export function CourseEditor({ staff = false }: { staff?: boolean }) {
   const { id = '' } = useParams()
-  const { data, status, reload } = useLoad<CourseState>(`/api/my-courses/${encodeURIComponent(id)}`)
+  const { data, status, reload } = useLoad<CourseState>(
+    staff ? `/api/admin/courses/${encodeURIComponent(id)}/state` : `/api/my-courses/${encodeURIComponent(id)}`)
   if (!data) return <LoadState status={status} />
-  return <Wizard key={data.id} course={data} reload={reload} />
+  return <Wizard key={data.id} course={data} reload={reload} staff={staff} />
+}
+
+/** ADMIN and OWNER open any course here, also after it is published. */
+export function StaffCourseEditor() {
+  return <CourseEditor staff />
 }
 
 function Corrections({ changes }: { changes: CourseState['corrections'] }) {
@@ -47,7 +53,7 @@ function Corrections({ changes }: { changes: CourseState['corrections'] }) {
 }
 
 /** One step per screen. Leaving a step saves what was typed. */
-function Wizard({ course, reload }: { course: CourseState; reload: () => void }) {
+function Wizard({ course, reload, staff }: { course: CourseState; reload: () => void; staff: boolean }) {
   const [details, setDetails] = useState<CourseDetails>(course.details)
   const [saved, setSaved] = useState(() => JSON.stringify(course.details))
   const [message, setMessage] = useState('')
@@ -55,7 +61,8 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
   const [params, setParams] = useSearchParams()
   const step = Math.min(Math.max(Number(params.get('step')) || 1, 1), STEPS.length)
   const suspended = course.suspensionMessage !== null
-  const editable = !suspended && (course.status === 'DRAFT' || course.status === 'NEEDS_CHANGES')
+  // Staff change a course in any state; the owner only while it is a draft or sent back.
+  const editable = staff || (!suspended && (course.status === 'DRAFT' || course.status === 'NEEDS_CHANGES'))
 
   async function save() {
     const current = JSON.stringify(details)
@@ -152,7 +159,9 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
         <LessonManager courseId={course.id} chapters={course.chapters} editable={editable} reload={reload} />
       </section>
       <section {...panel(4)}>
-        <PriceStep courseId={course.id} locked={suspended} />
+        {staff
+          ? <p className="rounded-2xl border border-brand-moss/20 p-3">قیمت را فقط صاحب دوره تغییر می‌دهد.</p>
+          : <PriceStep courseId={course.id} locked={suspended} />}
       </section>
       <section {...panel(5)}>
         <dl className="flex flex-col gap-2 rounded-2xl border border-brand-moss/20 p-4 break-words">
@@ -177,9 +186,10 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
             {lessons.filter((l) => l.preview).length.toLocaleString('fa')} پیش‌نمایش رایگان
           </dd>
         </dl>
-        {editable && (
+        {editable && !staff && (
           <button type="button" className={BUTTON} disabled={busy} onClick={submit}>ارسال برای بررسی</button>
         )}
+        {staff && <p className="text-sm opacity-80">تغییرها با «ذخیره و بعدی» همان لحظه روی دوره اعمال می‌شود.</p>}
       </section>
 
       {message && <p role="alert" className="text-brand-red">{message}</p>}
@@ -191,7 +201,9 @@ function Wizard({ course, reload }: { course: CourseState; reload: () => void })
           {editable ? 'ذخیره و بعدی' : 'بعدی'}
         </button>
       </div>
-      <Link className="link" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>
+      {staff
+        ? <Link className="link" to="/admin/courses">بازگشت به مدیریت دوره‌ها</Link>
+        : <Link className="link" to="/account/courses/uploaded">بازگشت به دوره‌های من</Link>}
     </div>
   )
 }

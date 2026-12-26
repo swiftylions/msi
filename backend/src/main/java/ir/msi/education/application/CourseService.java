@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.SliceImpl;
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class CourseService {
 
-    static final int PAGE_SIZE = 24;
+    public static final int PAGE_SIZE = 24;
 
     private final CourseRepository courses;
     private final Categories categories;
@@ -40,9 +41,9 @@ public class CourseService {
         return courses.save(new Course(ownerId, details)).getId();
     }
 
-    public void update(UUID ownerId, UUID courseId, CourseDetails details) {
-        Course course = owned(ownerId, courseId);
-        if (!course.isEditable()) {
+    public void update(Editor editor, UUID courseId, CourseDetails details) {
+        Course course = editor.staff() ? get(courseId) : owned(editor.accountId(), courseId);
+        if (!editor.staff() && !course.isEditable()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "course is locked");
         }
         categories.require(details.topics());
@@ -80,6 +81,16 @@ public class CourseService {
      * @param hiddenOwners accounts whose courses must not show
      */
     public Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, CourseSearch wanted, int page) {
+        return run(ids, hiddenOwners, wanted, PageRequest.of(page, PAGE_SIZE, wanted.order().sort));
+    }
+
+    /** Every match, newest first: for orders the database cannot do, which the caller sorts and pages. */
+    public List<Course> searchAll(Collection<UUID> ids, Collection<UUID> hiddenOwners, CourseSearch wanted) {
+        return run(ids, hiddenOwners, wanted, Pageable.unpaged(wanted.order().sort)).getContent();
+    }
+
+    private Slice<Course> run(Collection<UUID> ids, Collection<UUID> hiddenOwners, CourseSearch wanted,
+            Pageable page) {
         if (ids.isEmpty()) {
             return new SliceImpl<>(List.of());
         }
@@ -95,7 +106,7 @@ public class CourseService {
                 wanted.tiers().isEmpty(), wanted.tiers().isEmpty() ? List.of(CourseTier.values()) : wanted.tiers(),
                 wanted.topics().isEmpty(), wanted.topics().isEmpty() ? List.of("") : wanted.topics(),
                 length == null ? 0 : length.minSeconds, length == null ? Long.MAX_VALUE : length.maxSeconds,
-                "%" + literal + "%", PageRequest.of(page, PAGE_SIZE));
+                "%" + literal + "%", page);
     }
 
     public Course get(UUID courseId) {

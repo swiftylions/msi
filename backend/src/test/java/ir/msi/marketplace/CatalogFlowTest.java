@@ -59,6 +59,10 @@ class CatalogFlowTest {
                 .body()).doesNotContain(id);
         assertThat(visitor.get(base + "&category=nothing").statusCode()).isEqualTo(400);
         assertThat(visitor.get(base + "&duration=nothing").statusCode()).isEqualTo(400);
+        for (String order : new String[] {"NEWEST", "OLDEST", "TITLE"}) {
+            assertThat(visitor.get(base + "&sort=" + order).body()).contains(id);
+        }
+        assertThat(visitor.get(base + "&sort=nothing").statusCode()).isEqualTo(400);
         // Wildcards are searched literally.
         assertThat(visitor.get("/api/catalog?q=%25" + marker).body()).doesNotContain(id);
         assertThat(visitor.get("/api/catalog/" + id).statusCode()).isEqualTo(200);

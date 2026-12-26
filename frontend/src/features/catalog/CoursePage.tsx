@@ -23,6 +23,9 @@ import { toman } from '../pricing/price'
 import type { LearnCourse } from '../learn/types'
 import { useProgress } from '../learn/useProgress'
 import { Curriculum } from './Curriculum'
+import { ReportButton } from '../reports/ReportButton'
+import { Ratings } from './Ratings'
+import { RatingSummary } from './Stars'
 import type { PublicCourse, PublicLesson } from './types'
 
 export function CoursePage() {
@@ -50,6 +53,7 @@ function Course({ id }: { id: string }) {
   const [started, setStarted] = useState(false)
   const player = useRef<HTMLDivElement>(null)
 
+  const credits = useLoad<{ username: string; displayName: string }[]>(`/api/catalog/${id}/collaborators`).data ?? []
   if (!data) return <LoadState status={status} />
   const { title, topics, type, level, tier, description } = data.details
   const courseId = data.id
@@ -137,9 +141,18 @@ function Course({ id }: { id: string }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl font-bold">{title}</h2>
+            {me && <ReportButton kind="COURSE" target={courseId} />}
             {data.instructor && (
               <p>
                 مدرس: <Link className="link" to={`/${data.instructor.username}`}>{data.instructor.displayName}</Link>
+              </p>
+            )}
+            {credits.length > 0 && (
+              <p>
+                با همکاری:{' '}
+                {credits.map((c, i) => (
+                  <span key={c.username}>{i > 0 && '، '}<Link className="link" to={`/${c.username}`}>{c.displayName}</Link></span>
+                ))}
               </p>
             )}
           </div>
@@ -180,10 +193,12 @@ function Course({ id }: { id: string }) {
         <GoalList details={data.details} name="requirements" />
         <p className="whitespace-pre-line">{description}</p>
         <GoalList details={data.details} name="audience" />
+        <Ratings courseId={courseId} signedIn={!!me} staff={staff} />
       </div>
 
       <aside className="flex h-fit flex-col gap-3 rounded-3xl border border-brand-moss/20 p-4 shadow-s lg:sticky lg:top-4">
         <p className="text-brand-violet">{TYPE_LABEL[type]}{tierSuffix(tier)}</p>
+        <RatingSummary average={data.ratingAverage} count={data.ratingCount} students={data.students} favorites={data.favorites} />
         {!!data.priceRial && <p className="text-2xl font-bold">{toman(data.priceRial)}</p>}
         {error && <p role="alert" className="text-brand-red">{error}</p>}
         {owned && (playing ?? lessons[0]) && (
@@ -203,6 +218,7 @@ function Course({ id }: { id: string }) {
         </dl>
         {(isCourseOwner || canSuspend || me?.role === 'OWNER') && (
           <div className="flex flex-wrap gap-2 border-t border-brand-moss/20 pt-3">
+            {(me?.role === 'ADMIN' || me?.role === 'OWNER') && <Link className="link self-center" to={`/admin/courses/${courseId}/edit`}>ویرایش دوره</Link>}
             {isCourseOwner && <button type="button" className={danger} disabled={busy} onClick={archive}>بایگانی دوره</button>}
             {canSuspend && <button type="button" className={danger} disabled={busy} onClick={() => setSuspending(true)}>توقیف دوره</button>}
             {me?.role === 'OWNER' && <button type="button" className={danger} disabled={busy} onClick={() => setPurging(true)}>حذف کامل</button>}
@@ -212,7 +228,7 @@ function Course({ id }: { id: string }) {
       {purging && (
         <Modal title="حذف کامل دوره" onClose={() => setPurging(false)}>
           <p>دوره‌ی «{title}» با همه‌ی درس‌ها و ویدیوهایش از سایت و از آروان پاک می‌شود و برگشت ندارد.</p>
-          <p className="text-sm opacity-80">اگر کسی این دوره را خریده، پول او را جداگانه از بخش مالی برگردانید؛ حذف کامل به پول دست نمی‌زند.</p>
+          <p className="text-sm opacity-80">اگر کسی این دوره را خریده، پول کامل او از درآمد استاد کسر و به کیف پولش برمی‌گردد و دسترسی‌اش قطع می‌شود.</p>
           <div className="flex justify-end gap-2">
             <button type="button" className="rounded-full border border-brand-moss/30 px-4 py-2" onClick={() => setPurging(false)}>انصراف</button>
             <button type="button" className={danger} disabled={busy} onClick={deleteForGood}>حذف کامل</button>

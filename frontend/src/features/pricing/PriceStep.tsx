@@ -3,6 +3,7 @@ import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { INPUT } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
+import { Collaborators } from './Collaborators'
 import { type CoursePricing, parseDigits, type Quote, toman } from './price'
 
 /** The publisher's price. The server works out what the buyer pays; nothing is calculated here. */
@@ -68,6 +69,7 @@ function Price({ courseId, locked, initial }: { courseId: string; locked: boolea
         </dl>
       )}
       {message && <p role="status">{message}</p>}
+      <Collaborators courseId={courseId} sellerShareRial={quote && quote !== 'unset' ? quote.sellerShareRial : null} />
     </div>
   )
 }

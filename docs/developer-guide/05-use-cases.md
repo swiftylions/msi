@@ -10,6 +10,9 @@ flowchart LR
   U --> c1(Create a course) & c2(Upload lesson videos) & c3(Submit for review) & c4(Archive / trash a course)
   A([Admin]) --> d1(Review queue) & d2(Suspend a course or account) & d3(Grant access by hand)
   O([Owner]) --> e1(Finance desk: refunds, payouts) & e2(Pricing and commission) & e3(Video settings) & e4(Delete any course for good)
+  O --> e5(Finance reports) & e6(Edit course categories)
+  U --> b5(Rate and review a bought course) & b6(See notifications)
+  A --> d4(Remove a rating)
 ```
 
 | Use case | Who | Screen | Endpoint(s) | Main rules |
@@ -33,7 +36,12 @@ flowchart LR
 | Grant access | Admin | `/admin/access` | `/api/admin/access` | entitlement `ADMIN_GRANT` |
 | Refund, payouts, limits | Owner | `/admin/finance` | `/api/admin/finance/**` | refund = whole order, in one transaction |
 | Pricing | Owner | `/admin/accounting` | `/api/admin/pricing` | percentages in basis points |
-| Delete any course for good | Owner | course page | `DELETE /api/admin/courses/{id}` | removes the videos from Arvan too |
+| Delete any course for good | Owner | `/admin/courses` (one or many) | `DELETE /api/admin/courses/{id}` | buyers are paid back from the seller, access ends, videos removed from Arvan |
+| Rate and review | User with access | `/courses/:id` | `PUT /api/my-ratings/{id}`, `PUT /api/rating-votes/{id}` | one rating per course; helpful thumbs on reviews |
+| Remove a rating | Admin | `/admin/ratings` | `DELETE /api/admin/ratings/{id}` | hidden, not erased; a reason is kept |
+| Notifications | User | `/account/notifications` | `/api/notifications/**` | purchase, sale, rating, review result |
+| Finance reports | Owner | `/admin/finance/reports` | `/api/admin/finance/reports/**` | read-only, from the ledger; CSV per table |
+| Edit categories | Owner | `/admin/categories` | `/api/admin/categories/**`, `/api/admin/category-groups/**` | delete only removes the tag from courses |
 | Arvan settings | Owner | `/admin/video` | `/api/admin/video-settings` | IP lock option |
 
 Staff roles are set by hand in the database for now (`identity.user_account`, see `StaffRole`).

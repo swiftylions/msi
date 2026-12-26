@@ -1,6 +1,9 @@
 package ir.msi.marketplace.application;
 
+import ir.msi.identity.application.FollowService;
 import ir.msi.identity.application.ProfileService;
+import ir.msi.communication.application.NotificationService;
+import ir.msi.communication.domain.Notification.Kind;
 import ir.msi.education.application.CourseService;
 import ir.msi.education.application.LessonService;
 import ir.msi.education.application.LessonService.ChapterInfo;
@@ -37,14 +40,21 @@ public class ReviewService {
     }
 
     private final CourseService courses;
+    private final NotificationService notifications;
     private final LessonService lessons;
     private final CourseListingRepository listings;
     private final CourseCorrectionRepository corrections;
     private final ProfileService profiles;
+    private final FollowService follows;
+    private final CollaboratorService collaborators;
 
     ReviewService(CourseService courses, LessonService lessons, CourseListingRepository listings,
-            CourseCorrectionRepository corrections, ProfileService profiles) {
+            CourseCorrectionRepository corrections, ProfileService profiles, NotificationService notifications,
+            FollowService follows, CollaboratorService collaborators) {
+        this.collaborators = collaborators;
+        this.follows = follows;
         this.profiles = profiles;
+        this.notifications = notifications;
         this.courses = courses;
         this.lessons = lessons;
         this.listings = listings;
@@ -58,7 +68,16 @@ public class ReviewService {
     }
 
     public CourseState courseOf(UUID ownerId, UUID courseId) {
-        Course course = courses.owned(ownerId, courseId);
+        return stateOf(courses.owned(ownerId, courseId));
+    }
+
+    /** For staff, who may open any course that is not in a trash. */
+    public CourseState courseForStaff(UUID courseId) {
+        return stateOf(courses.get(courseId));
+    }
+
+    private CourseState stateOf(Course course) {
+        UUID courseId = course.getId();
         List<Change> changes = corrections.findByCourseIdOrderById(courseId).stream()
                 .map(c -> new Change(c.getField(), c.getOldValue(), c.getNewValue()))
                 .toList();
@@ -89,6 +108,9 @@ public class ReviewService {
         // The catalog shows the publisher's full name next to every course.
         if (profiles.byAccountIds(List.of(ownerId)).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "profile required");
+        }
+        if (collaborators.pending(courseId) > 0) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "collaborators must accept first");
         }
         listings.findById(courseId).ifPresentOrElse(
                 CourseListing::resubmit,
@@ -137,6 +159,8 @@ public class ReviewService {
             courses.correct(courseId, corrected);
         }
         listing.approve(reviewerId, note);
+        tell(courseId, Kind.COURSE_APPROVED, note);
+        tellFollowers(courseId);
     }
 
     private void record(UUID courseId, UUID reviewerId, String field, String before, String after) {
@@ -148,11 +172,30 @@ public class ReviewService {
     public void requestChanges(Reviewer reviewer, UUID courseId, String note) {
         reviewable(reviewer, courseId).requestChanges(reviewer.id(), note);
         courses.get(courseId).unlock();
+        tell(courseId, Kind.COURSE_CHANGES_REQUESTED, note);
     }
 
     /** Final. The course stays locked. */
     public void reject(Reviewer reviewer, UUID courseId, String note) {
         reviewable(reviewer, courseId).reject(reviewer.id(), note);
+        tell(courseId, Kind.COURSE_REJECTED, note);
+    }
+
+    /** Tells everyone who follows the teacher that a course is out. */
+    private void tellFollowers(UUID courseId) {
+        Course course = courses.get(courseId);
+        UUID owner = course.getOwnerAccountId();
+        String name = profiles.byAccountId(owner).map(p -> p.getStageName().isBlank() ? p.getDisplayName() : p.getStageName())
+                .orElse("");
+        for (UUID follower : follows.followerIds(owner)) {
+            notifications.notify(follower, Kind.NEW_COURSE, courseId, course.details().title(), name);
+        }
+    }
+
+    /** Tells the course's owner how the review went. */
+    private void tell(UUID courseId, Kind kind, String note) {
+        Course course = courses.get(courseId);
+        notifications.notify(course.getOwnerAccountId(), kind, courseId, course.details().title(), note);
     }
 
     /** A pending listing. An admin needs someone else to review their own course. */

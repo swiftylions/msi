@@ -42,19 +42,29 @@ public class CoverService {
         this.transaction = transaction;
     }
 
-    public void upload(UUID ownerId, UUID courseId, InputStream body) throws IOException {
+    public void upload(Editor editor, UUID courseId, InputStream body) throws IOException {
         // Refuse before accepting the bytes.
-        transaction.executeWithoutResult(status -> editable(courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
-                .orElseThrow(CoverService::notFound)));
+        UUID ownerId = transaction.execute(status -> {
+            Course course = (editor.staff() ? courses.findByIdAndDeletedAtIsNull(courseId)
+                    : courses.findByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, editor.accountId()))
+                    .orElseThrow(CoverService::notFound);
+            if (!editor.staff()) {
+                editable(course);
+            }
+            return course.getOwnerAccountId();
+        });
         Path received = storage.receive(body, MAX_BYTES);
         String key = "users/%s/courses/%s/covers/%s.jpg".formatted(ownerId, courseId, UUID.randomUUID());
         try {
             writeJpeg(read(received), received);
             storage.store(received, key);
             String oldKey = transaction.execute(status -> {
-                Course course = courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, ownerId)
+                Course course = (editor.staff() ? courses.findForChangeByIdAndDeletedAtIsNull(courseId)
+                        : courses.findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(courseId, editor.accountId()))
                         .orElseThrow(CoverService::notFound);
-                editable(course);
+                if (!editor.staff()) {
+                    editable(course);
+                }
                 String previous = course.getCoverKey();
                 course.attachCover(key);
                 return previous;

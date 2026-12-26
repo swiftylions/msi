@@ -6,6 +6,7 @@ import ir.msi.education.domain.CourseEvent;
 import ir.msi.education.infrastructure.ChapterRepository;
 import ir.msi.education.infrastructure.CourseEventRepository;
 import ir.msi.education.infrastructure.CourseRepository;
+import ir.msi.education.infrastructure.LessonProgressRepository;
 import ir.msi.education.infrastructure.LessonRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -50,11 +51,13 @@ public class CourseLifecycleService {
     private final FileStorage storage;
     private final VideoFiles videos;
     private final CourseListingLifecyclePort listings;
+    private final LessonProgressRepository progress;
+    private final CourseSettlementPort settlement;
     private final TransactionTemplate transaction;
 
     CourseLifecycleService(CourseRepository courses, LessonRepository lessons, ChapterRepository chapters,
             CourseEventRepository events, FileStorage storage, VideoFiles videos, CourseListingLifecyclePort listings,
-            TransactionTemplate transaction) {
+            LessonProgressRepository progress, CourseSettlementPort settlement, TransactionTemplate transaction) {
         this.courses = courses;
         this.lessons = lessons;
         this.chapters = chapters;
@@ -62,6 +65,8 @@ public class CourseLifecycleService {
         this.storage = storage;
         this.videos = videos;
         this.listings = listings;
+        this.progress = progress;
+        this.settlement = settlement;
         this.transaction = transaction;
     }
 
@@ -195,28 +200,27 @@ public class CourseLifecycleService {
         });
     }
 
-    /** For content that must not be kept. Only the site owner gets here, and never for a published course. */
+    /**
+     * For content that must not be kept, published and sold or not. Only the site owner gets here. Every buyer is
+     * paid back first (the sale is taken from the seller), then all access ends and the rows and files go.
+     */
     public void deleteSuspended(UUID staffId, UUID courseId) {
-        discard(transaction.execute(status -> {
-            Course course = suspended(staffId, true, courseId);
-            if (listings.wasPublished(courseId)) {
-                throw conflict("a published course cannot be deleted");
-            }
-            return purge(course, staffId);
-        }));
+        transaction.executeWithoutResult(status -> suspended(staffId, true, courseId));
+        settlement.refundBuyersAndEndAccess(staffId, courseId);
+        discard(transaction.execute(status -> purge(suspended(staffId, true, courseId), staffId)));
     }
 
     /**
-     * For content that must never have been on the site, or test content, whatever its state: suspended or not,
-     * published or not, sold or not. Only the site owner gets here. It removes course content and media (the
-     * database rows and the files on the video host); money records belong to another module and stay, so refund
-     * first if buyers must be paid back.
+     * Same as {@link #deleteSuspended} for a course that is not suspended: whatever its state, the buyers are paid
+     * back from the seller's earnings, all access ends, and course content and media are removed. Only the site
+     * owner gets here.
      */
     public void deleteForGood(UUID staffId, UUID courseId) {
-        discard(transaction.execute(status -> {
-            Course course = courses.findById(courseId).orElseThrow(CourseLifecycleService::notFound);
-            return purge(course, staffId);
-        }));
+        transaction.executeWithoutResult(status ->
+                courses.findById(courseId).orElseThrow(CourseLifecycleService::notFound));
+        settlement.refundBuyersAndEndAccess(staffId, courseId);
+        discard(transaction.execute(status ->
+                purge(courses.findById(courseId).orElseThrow(CourseLifecycleService::notFound), staffId)));
     }
 
     private Course ownedAndNotSuspended(UUID ownerId, UUID courseId) {
@@ -248,6 +252,7 @@ public class CourseLifecycleService {
         Assets assets = new Assets(course.getCoverKey(), lessons.findVideoKeysByCourseId(courseId));
         // The marketplace module owns listing and review history; education owns course content.
         listings.permanentlyDelete(courseId);
+        progress.deleteByCourseId(courseId);
         lessons.deleteAllByCourseId(courseId);
         chapters.deleteAllByCourseId(courseId);
         courses.delete(course);

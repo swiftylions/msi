@@ -33,4 +33,10 @@ public class PurchaseAccess {
     public void grant(UUID accountId, UUID courseId, UUID orderId) {
         entitlements.saveAndFlush(Entitlement.purchase(accountId, courseId, orderId));
     }
+
+    /** For a course that is removed for good: every access to it goes, whatever gave it. */
+    public void removeAll(UUID courseId) {
+        entitlements.deleteByCourseId(courseId);
+        entitlements.flush();
+    }
 }

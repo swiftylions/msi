@@ -28,6 +28,9 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     @Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
     Optional<Course> findForChangeByIdAndOwnerAccountIdAndDeletedAtIsNull(UUID id, UUID ownerAccountId);
 
+    @Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+    Optional<Course> findForChangeByIdAndDeletedAtIsNull(UUID id);
+
     List<Course> findTop100ByOwnerAccountIdAndDeletedAtIsNullOrderByCreatedAtDesc(UUID ownerAccountId);
 
     List<Course> findTop200ByDeletedAtIsNullAndSuspendedAtIsNullOrderByCreatedAtDesc();
@@ -43,7 +46,10 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     @Query("select c.id from Course c where c.deletedAt <= :cutoff order by c.deletedAt")
     List<UUID> findExpiredTrashIds(@Param("cutoff") Instant cutoff);
 
-    /** @param pattern a lower-case LIKE pattern with '!' as the escape character */
+    /**
+     * @param pattern a lower-case LIKE pattern with '!' as the escape character
+     * @param page carries the order
+     */
     @Query("""
             select c from Course c
             where c.id in :ids and c.type in :types and c.level in :levels
@@ -58,8 +64,7 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
                   < :maxSeconds
               and (lower(c.title) like :pattern escape '!'
                    or exists (select 1 from Course x join x.topics t
-                              where x = c and lower(t) like :pattern escape '!'))
-            order by c.createdAt desc, c.id desc""")
+                              where x = c and lower(t) like :pattern escape '!'))""")
     Slice<Course> search(Collection<UUID> ids, Collection<UUID> hiddenOwners, Collection<CourseType> types,
             Collection<CourseLevel> levels, boolean anyTier, Collection<CourseTier> tiers, boolean anyTopic,
             Collection<String> topics, long minSeconds, long maxSeconds, String pattern, Pageable page);

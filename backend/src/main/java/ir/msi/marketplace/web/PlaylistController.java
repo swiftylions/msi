@@ -73,6 +73,11 @@ class PlaylistController {
         return playlists.favorites(me.accountId());
     }
 
+    @GetMapping("/api/my-playlists/favorites/ids")
+    List<UUID> favoriteIds(@AuthenticationPrincipal AccountPrincipal me) {
+        return playlists.favoriteIds(me.accountId());
+    }
+
     @PutMapping("/api/my-playlists/favorites/courses/{courseId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void addFavorite(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID courseId) {

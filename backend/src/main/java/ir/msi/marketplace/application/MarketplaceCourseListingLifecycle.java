@@ -4,6 +4,7 @@ import ir.msi.education.application.CourseListingLifecyclePort;
 import ir.msi.marketplace.domain.CourseListing;
 import ir.msi.marketplace.infrastructure.CourseCorrectionRepository;
 import ir.msi.marketplace.infrastructure.CourseListingRepository;
+import ir.msi.marketplace.infrastructure.CoursePriceRepository;
 import ir.msi.marketplace.infrastructure.PlaylistItemRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,9 +18,12 @@ public class MarketplaceCourseListingLifecycle implements CourseListingLifecycle
     private final CourseListingRepository listings;
     private final CourseCorrectionRepository corrections;
     private final PlaylistItemRepository playlistItems;
+    private final CoursePriceRepository prices;
 
     public MarketplaceCourseListingLifecycle(CourseListingRepository listings,
-            CourseCorrectionRepository corrections, PlaylistItemRepository playlistItems) {
+            CourseCorrectionRepository corrections, PlaylistItemRepository playlistItems,
+            CoursePriceRepository prices) {
+        this.prices = prices;
         this.playlistItems = playlistItems;
         this.listings = listings;
         this.corrections = corrections;
@@ -42,6 +46,7 @@ public class MarketplaceCourseListingLifecycle implements CourseListingLifecycle
     public void permanentlyDelete(UUID courseId) {
         corrections.deleteAllByCourseId(courseId);
         playlistItems.deleteAllByCourseId(courseId);
+        prices.deleteById(courseId);
         listings.deleteById(courseId);
     }
 }

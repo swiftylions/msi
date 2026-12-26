@@ -38,6 +38,9 @@ erDiagram
   commerce__purchase_order {
     uuid id PK
   }
+  communication__notification {
+    uuid id PK
+  }
   education__course {
     uuid id PK
   }
@@ -65,11 +68,21 @@ erDiagram
   marketplace__course_listing {
     uuid course_id PK
   }
+  marketplace__course_rating {
+    uuid id PK
+    uuid course_id UK
+    uuid account_id UK
+  }
   marketplace__playlist {
     uuid id PK
   }
   marketplace__price_setting {
     uuid id PK
+  }
+  marketplace__rating_vote {
+    uuid id PK
+    uuid rating_id FK
+    uuid account_id UK
   }
   payment_finance__bank_account {
     uuid account_id PK
@@ -97,6 +110,7 @@ erDiagram
     uuid id PK
   }
   identity__user_account ||..o{ commerce__purchase_order : "buyer_account_id"
+  identity__user_account ||..o{ communication__notification : "account_id"
   identity__user_account ||..o{ education__course : "owner_account_id"
   identity__user_account ||..o{ education__course_event : "actor_account_id"
   identity__user_account ||..o{ education__lesson_progress : "account_id"
@@ -104,8 +118,10 @@ erDiagram
   identity__user_account ||..o{ entitlement__entitlement : "account_id"
   identity__user_account ||..o{ marketplace__course_correction : "reviewer_id"
   identity__user_account ||..o{ marketplace__course_listing : "reviewer_id"
+  identity__user_account ||..o{ marketplace__course_rating : "account_id"
   identity__user_account ||..o{ marketplace__playlist : "account_id"
   identity__user_account ||..o{ marketplace__price_setting : "changed_by"
+  identity__user_account ||..o{ marketplace__rating_vote : "account_id"
   identity__user_account ||..o{ payment_finance__bank_account : "account_id"
   identity__user_account ||..o{ payment_finance__ledger_entry : "account_id"
   identity__user_account ||..o{ payment_finance__seller_earning : "seller_account_id"
@@ -119,6 +135,17 @@ erDiagram
 
 ```mermaid
 erDiagram
+  education__category {
+    uuid id PK
+    uuid group_id FK
+    varchar name UK
+    int position
+  }
+  education__category_group {
+    uuid id PK
+    varchar name UK
+    int position
+  }
   education__chapter {
     uuid id PK
     uuid course_id FK
@@ -191,11 +218,15 @@ erDiagram
     varchar value
     timestamptz changed_at
   }
+  education__category_group ||--o{ education__category : "group_id"
   education__course ||--o{ education__chapter : "course_id"
   education__course ||--o{ education__course_topic : "course_id"
   education__chapter ||--o{ education__lesson : "chapter_id"
   education__course ||--o{ education__lesson : "course_id"
   commerce__purchase_order {
+    uuid id PK
+  }
+  communication__notification {
     uuid id PK
   }
   entitlement__entitlement {
@@ -213,12 +244,18 @@ erDiagram
   marketplace__course_price {
     uuid course_id PK
   }
+  marketplace__course_rating {
+    uuid id PK
+    uuid course_id UK
+    uuid account_id UK
+  }
   marketplace__playlist_item {
     uuid id PK
     uuid playlist_id FK
     uuid course_id UK
   }
   education__course ||..o{ commerce__purchase_order : "course_id"
+  education__course ||..o{ communication__notification : "course_id"
   identity__user_account ||..o{ education__course : "owner_account_id"
   identity__user_account ||..o{ education__course_event : "actor_account_id"
   identity__user_account ||..o{ education__lesson_progress : "account_id"
@@ -226,6 +263,7 @@ erDiagram
   education__course ||..o{ entitlement__entitlement : "course_id"
   education__course ||..o{ marketplace__course_listing : "course_id"
   education__course ||..o{ marketplace__course_price : "course_id"
+  education__course ||..o{ marketplace__course_rating : "course_id"
   education__course ||..o{ marketplace__playlist_item : "course_id"
 ```
 
@@ -257,6 +295,18 @@ erDiagram
     bigint base_price_rial
     timestamptz updated_at
   }
+  marketplace__course_rating {
+    uuid id PK
+    uuid course_id UK
+    uuid account_id UK
+    smallint rating
+    varchar comment
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz removed_at
+    uuid removed_by
+    varchar remove_reason
+  }
   marketplace__playlist {
     uuid id PK
     uuid account_id
@@ -279,8 +329,16 @@ erDiagram
     uuid changed_by
     timestamptz changed_at
   }
+  marketplace__rating_vote {
+    uuid id PK
+    uuid rating_id FK
+    uuid account_id UK
+    smallint vote
+    timestamptz created_at
+  }
   marketplace__course_listing ||--o{ marketplace__course_correction : "course_id"
   marketplace__playlist ||--o{ marketplace__playlist_item : "playlist_id"
+  marketplace__course_rating ||--o{ marketplace__rating_vote : "rating_id"
   education__course {
     uuid id PK
   }
@@ -292,9 +350,12 @@ erDiagram
   education__course ||..o{ marketplace__course_listing : "course_id"
   identity__user_account ||..o{ marketplace__course_listing : "reviewer_id"
   education__course ||..o{ marketplace__course_price : "course_id"
+  education__course ||..o{ marketplace__course_rating : "course_id"
+  identity__user_account ||..o{ marketplace__course_rating : "account_id"
   identity__user_account ||..o{ marketplace__playlist : "account_id"
   education__course ||..o{ marketplace__playlist_item : "course_id"
   identity__user_account ||..o{ marketplace__price_setting : "changed_by"
+  identity__user_account ||..o{ marketplace__rating_vote : "account_id"
 ```
 
 ## `entitlement`
@@ -471,12 +532,49 @@ erDiagram
   identity__user_account ||..o{ payment_finance__withdrawal_limit : "created_by"
 ```
 
+## `communication`
+
+```mermaid
+erDiagram
+  communication__notification {
+    uuid id PK
+    uuid account_id
+    varchar kind
+    uuid course_id
+    varchar course_title
+    varchar note
+    timestamptz created_at
+    timestamptz read_at
+  }
+  education__course {
+    uuid id PK
+  }
+  identity__user_account {
+    uuid id PK
+    varchar phone UK
+  }
+  identity__user_account ||..o{ communication__notification : "account_id"
+  education__course ||..o{ communication__notification : "course_id"
+```
+
 ## Overview (keys only)
 
 ```mermaid
 erDiagram
   commerce__purchase_order {
     uuid id PK
+  }
+  communication__notification {
+    uuid id PK
+  }
+  education__category {
+    uuid id PK
+    uuid group_id FK
+    varchar name UK
+  }
+  education__category_group {
+    uuid id PK
+    varchar name UK
   }
   education__chapter {
     uuid id PK
@@ -536,6 +634,11 @@ erDiagram
   marketplace__course_price {
     uuid course_id PK
   }
+  marketplace__course_rating {
+    uuid id PK
+    uuid course_id UK
+    uuid account_id UK
+  }
   marketplace__playlist {
     uuid id PK
   }
@@ -546,6 +649,11 @@ erDiagram
   }
   marketplace__price_setting {
     uuid id PK
+  }
+  marketplace__rating_vote {
+    uuid id PK
+    uuid rating_id FK
+    uuid account_id UK
   }
   payment_finance__bank_account {
     uuid account_id PK
@@ -575,6 +683,7 @@ erDiagram
   payment_finance__withdrawal_limit {
     uuid id PK
   }
+  education__category_group ||--o{ education__category : "group_id"
   education__course ||--o{ education__chapter : "course_id"
   education__course ||--o{ education__course_topic : "course_id"
   education__chapter ||--o{ education__lesson : "chapter_id"
@@ -583,8 +692,11 @@ erDiagram
   identity__user_account ||--o{ identity__user_profile : "account_id"
   marketplace__course_listing ||--o{ marketplace__course_correction : "course_id"
   marketplace__playlist ||--o{ marketplace__playlist_item : "playlist_id"
+  marketplace__course_rating ||--o{ marketplace__rating_vote : "rating_id"
   identity__user_account ||..o{ commerce__purchase_order : "buyer_account_id"
   education__course ||..o{ commerce__purchase_order : "course_id"
+  identity__user_account ||..o{ communication__notification : "account_id"
+  education__course ||..o{ communication__notification : "course_id"
   identity__user_account ||..o{ education__course : "owner_account_id"
   identity__user_account ||..o{ education__course_event : "actor_account_id"
   identity__user_account ||..o{ education__lesson_progress : "account_id"
@@ -595,9 +707,12 @@ erDiagram
   education__course ||..o{ marketplace__course_listing : "course_id"
   identity__user_account ||..o{ marketplace__course_listing : "reviewer_id"
   education__course ||..o{ marketplace__course_price : "course_id"
+  education__course ||..o{ marketplace__course_rating : "course_id"
+  identity__user_account ||..o{ marketplace__course_rating : "account_id"
   identity__user_account ||..o{ marketplace__playlist : "account_id"
   education__course ||..o{ marketplace__playlist_item : "course_id"
   identity__user_account ||..o{ marketplace__price_setting : "changed_by"
+  identity__user_account ||..o{ marketplace__rating_vote : "account_id"
   identity__user_account ||..o{ payment_finance__bank_account : "account_id"
   commerce__purchase_order ||..o{ payment_finance__ledger_entry : "order_id"
   identity__user_account ||..o{ payment_finance__ledger_entry : "account_id"

@@ -54,6 +54,12 @@ public class MoneyStore {
                 + "WHERE order_id = ? AND reversed_at IS NULL").param(orderId).update();
     }
 
+    /** Everyone a sale still owes, in a fixed order so that two refunds never lock accounts the other way round. */
+    public List<UUID> sellersOf(UUID orderId) {
+        return jdbc.sql("SELECT seller_account_id FROM payment_finance.seller_earning WHERE order_id = ? "
+                + "AND reversed_at IS NULL ORDER BY seller_account_id").param(orderId).query(UUID.class).list();
+    }
+
     public List<Earning> earnings(UUID sellerId) {
         return jdbc.sql(EARNING + "WHERE seller_account_id = ? ORDER BY created_at DESC LIMIT 100")
                 .param(sellerId).query(MoneyStore::earning).list();

@@ -97,3 +97,9 @@ stateDiagram-v2
 `payment_finance.ledger_entry.type`: `SALE_RECEIPT, PLATFORM_FEE, SELLER_OBLIGATION, REFUND_REVERSAL, PAYOUT,
 RECEIPT_REVERSAL, FEE_REVERSAL, OBLIGATION_REVERSAL`. Rows are only ever **added** (a database trigger rejects
 `UPDATE` and `DELETE`); a refund adds reversal rows, it never edits the sale. Same for `wallet_entry`.
+
+## Rating and notification (no status column)
+
+- `marketplace.course_rating`: active while `removed_at IS NULL`; staff set `removed_at`, `removed_by`, `remove_reason`
+  (the row stays). The owner of the rating may delete or change it while it is active.
+- `communication.notification`: unread while `read_at IS NULL`; reading sets `read_at`. Nothing deletes a notification.

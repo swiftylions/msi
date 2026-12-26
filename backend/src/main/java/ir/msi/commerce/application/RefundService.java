@@ -78,7 +78,7 @@ public class RefundService {
             }
             orders.lockPurchase(order.getBuyerAccountId() + ":" + order.getCourseId());
             access.revoke(order.getId(), staffId);
-            wallets.reverseEarning(order.getId(), order.getSellerAccountId());
+            wallets.reverseEarnings(order.getId());
             wallets.refund(order.getBuyerAccountId(), order.getId(), order.getAmountRial());
             payments.recordRefund(order.getId());
             order.refunded();
@@ -112,11 +112,13 @@ public class RefundService {
     public void refundSuspendedSellers() {
         wallets.heldEarnings().stream()
                 .filter(e -> !accounts.isActive(e.sellerId()))
-                .forEach(e -> {
+                .map(e -> e.orderId())
+                .distinct()
+                .forEach(orderId -> {
                     try {
-                        refund(null, e.orderId());
+                        refund(null, orderId);
                     } catch (RuntimeException failure) {
-                        log.warn("could not refund order {} of a suspended seller", e.orderId(), failure);
+                        log.warn("could not refund order {} of a suspended seller", orderId, failure);
                     }
                 });
     }

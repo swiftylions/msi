@@ -35,7 +35,7 @@ public class CourseListing {
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
 
-    /** Set once; a course that has it is never physically deleted. */
+    /** Set once; it records that the course has been public at some time. */
     @Column(name = "first_published_at")
     private Instant firstPublishedAt;
 

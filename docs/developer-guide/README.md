@@ -20,6 +20,7 @@ is put together and how to change it**.
 | 10 | [10-architecture.md](10-architecture.md) | C4 views: context, containers, components, deployment |
 | 11 | [11-state-machines.md](11-state-machines.md) | every status field and its legal transitions |
 | 12 | [12-security-and-operations.md](12-security-and-operations.md) | security rules, all configuration, operations, testing, doc upkeep |
+| 13 | [13-deployment.md](13-deployment.md) | Docker images, production compose, domain, HTTPS, backups |
 
 Diagrams are Mermaid; GitHub renders them. Product background: `docs/05-PRODUCT.md`, `GLOSSARY.md`.
 Current state of each branch: `docs/01-STATUS.md`. Closed decisions: `docs/04-DECISIONS.md`, `docs/adr/`.
