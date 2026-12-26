@@ -52,7 +52,7 @@ class SmsirSender implements SmsSender {
     }
 
     @Override
-    public void sendVerification(String phone, String code) {
+    public void sendVerification(String phone, String code, String renderedText) {
         if (apiKey.isEmpty()) {
             throw new SmsException("SMSIR_API_KEY must be set");
         }
