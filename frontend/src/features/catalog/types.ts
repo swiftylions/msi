@@ -6,6 +6,8 @@ export type PublicChapter = { title: string; lessons: PublicLesson[] }
 
 export type PublicCourse = {
   id: string
+  /** The course's place among its owner's courses: /username/courses/number. */
+  number: number
   details: CourseDetails
   cover: string | null
   /** Empty in search results. */

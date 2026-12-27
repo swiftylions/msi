@@ -30,6 +30,7 @@ function server(role: string | null, isCourseOwner = false) {
         json: async () => ({ phone: '+989123456789', role }),
       } as Response
     }
+    if (url === '/api/catalog/by/sara/2') return { status: 200, ok: true, json: async () => ({ id: 'course-1' }) } as Response
     if (url === '/api/catalog/course-1') {
       return { status: 200, ok: true, json: async () => course } as Response
     }
@@ -47,9 +48,9 @@ function server(role: string | null, isCourseOwner = false) {
 
 function renderCourse() {
   return render(
-    <MemoryRouter initialEntries={['/courses/course-1']}>
+    <MemoryRouter initialEntries={['/sara/courses/2']}>
       <Routes>
-        <Route path="/courses/:id" element={<CoursePage />} />
+        <Route path="/:username/courses/:number" element={<CoursePage />} />
         <Route path="/" element={<p>فهرست دوره‌ها</p>} />
       </Routes>
     </MemoryRouter>,
@@ -121,6 +122,7 @@ test('an owner plays the whole course on this page, resumes where they stopped a
     const json = (status: number, body: unknown) => ({ status, ok: status < 300, json: async () => body }) as Response
     if (init?.method === 'PUT') return { status: 204, ok: true } as Response
     if (url === '/api/auth/me') return json(200, { phone: '+989123456789', role: 'USER' })
+    if (url === '/api/catalog/by/sara/2') return json(200, { id: 'course-1' })
     if (url === '/api/catalog/course-1') return json(200, owned)
     if (url === '/api/learn/course-1') return json(200, learn)
     if (url.includes('as=json')) return json(200, { mp4: null, qualities: [] })
