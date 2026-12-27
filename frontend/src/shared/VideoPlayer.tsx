@@ -54,22 +54,35 @@ export function VideoPlayer({ src, className, ...video }: { src: string } & Omit
       if (alive) ask('mp4').then(mp4).catch(plain)
     }
     const hls = async (playlist: string) => {
-      if (element.canPlayType('application/vnd.apple.mpegurl')) {
-        element.addEventListener('error', fallBack, { once: true }) // Safari and iOS play HLS themselves
-        element.src = playlist
-        return
-      }
+      // hls.js first, even where the browser plays HLS itself (new Chrome does): it feeds the player through a blob,
+      // so the page never shows a file address, and it retries a bad segment instead of giving up.
       const { default: Hls } = await import('hls.js')
       if (!alive) return
-      if (!Hls.isSupported()) return fallBack()
+      if (!Hls.isSupported()) {
+        if (element.canPlayType('application/vnd.apple.mpegurl')) { // iPhone: no MediaSource, but the system player does HLS
+          element.addEventListener('error', fallBack, { once: true })
+          element.src = playlist
+          return
+        }
+        return fallBack()
+      }
       const player = new Hls()
       hlsRef.current = player
+      let tries = 0
       player.on(Hls.Events.MANIFEST_PARSED, () => {
         setLevels(player.levels.map((l, level) => ({ height: l.height, level }))
           .filter((l) => l.height > 0).sort((a, b) => b.height - a.height))
         setLevel(-1)
       })
-      player.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) fallBack() })
+      player.on(Hls.Events.ERROR, (_event, data) => {
+        if (!data.fatal) return
+        // A fatal network or media error is tried again a few times before the MP4 files are asked for.
+        if (tries++ < 3) {
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) return player.recoverMediaError()
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) return player.startLoad()
+        }
+        fallBack()
+      })
       player.loadSource(playlist)
       player.attachMedia(element)
     }
