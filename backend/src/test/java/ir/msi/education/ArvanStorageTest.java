@@ -55,9 +55,16 @@ class ArvanStorageTest {
         assertThat(minutes).isBetween(88L, 90L);
 
         // The player can ask for the links instead of being redirected, to offer every quality.
+        // With an HLS playlist the first answer holds only that: no ready-made MP4 link to sniff.
         var info = teacher.get(video + "?as=json");
         assertThat(info.statusCode()).isEqualTo(200);
-        assertThat(info.body()).contains("\"mp4\":\"https://fake.arvanvod.invalid/", "\"height\":240", "\"height\":720");
+        assertThat(info.body()).contains("\"hls\":\"https://fake.arvanvod.invalid/", "master.m3u8", "\"mp4\":null")
+                .doesNotContain(".mp4");
+        // The MP4 files come only when the player asks for them (HLS did not play in this browser).
+        var mp4 = teacher.get(video + "?as=mp4");
+        assertThat(mp4.statusCode()).isEqualTo(200);
+        assertThat(mp4.body()).contains("\"mp4\":\"https://fake.arvanvod.invalid/", "\"height\":240", "\"height\":720");
+        assertThat(stranger.get(video + "?as=mp4").statusCode()).isEqualTo(404);
         assertThat(info.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
         assertThat(stranger.get(video + "?as=json").statusCode()).isEqualTo(404);
 

@@ -48,3 +48,45 @@ test('a quality that cannot play makes the next lower one start', async () => {
   fireEvent.error(video)
   expect(video.getAttribute('src')).toBe('https://host/360.mp4')
 })
+
+const hlsHandlers: Record<string, (...args: unknown[]) => void> = {}
+const hlsFake = {
+  loadSource: vi.fn(), attachMedia: vi.fn(), destroy: vi.fn(), currentLevel: -1,
+  levels: [{ height: 360 }, { height: 720 }],
+  on: (name: string, fn: (...args: unknown[]) => void) => { hlsHandlers[name] = fn },
+}
+vi.mock('hls.js', () => ({
+  default: class { static isSupported = () => true; static Events = { MANIFEST_PARSED: 'parsed', ERROR: 'error' }
+    constructor() { return hlsFake as unknown as object } },
+}))
+
+test('plays the HLS stream first and never asks for the MP4 files', async () => {
+  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ hls: 'https://host/master.m3u8', mp4: null, qualities: [] }) }) as Response)
+  vi.stubGlobal('fetch', fetchMock)
+  const { container } = render(<VideoPlayer src="/api/lessons/h1/video" controls />)
+  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalledWith('https://host/master.m3u8'))
+  expect(hlsFake.attachMedia).toHaveBeenCalledWith(container.querySelector('video'))
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(container.querySelector('video')!.getAttribute('src')).toBeNull()
+  // Quality: automatic by default, or a fixed one.
+  hlsHandlers.parsed()
+  fireEvent.click(await screen.findByRole('button', { name: 'کیفیت' }))
+  fireEvent.click(screen.getByRole('menuitemradio', { name: '360p' }))
+  expect(hlsFake.currentLevel).toBe(0)
+})
+
+test('when HLS fails for good the player asks for the MP4 files and plays the best one', async () => {
+  const fetchMock = vi.fn(async (url: string) => ({
+    ok: true,
+    json: async () => (url.endsWith('as=json')
+      ? { hls: 'https://host/master.m3u8', mp4: null, qualities: [] }
+      : { mp4: 'https://host/720.mp4', qualities: [{ height: 360, url: 'https://host/360.mp4' }, { height: 720, url: 'https://host/720.mp4' }] }),
+  }) as Response)
+  vi.stubGlobal('fetch', fetchMock)
+  const { container } = render(<VideoPlayer src="/api/lessons/h2/video" controls />)
+  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalled())
+  hlsHandlers.error({}, { fatal: true })
+  await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('https://host/720.mp4'))
+  expect(fetchMock).toHaveBeenLastCalledWith('/api/lessons/h2/video?as=mp4')
+  expect(hlsFake.destroy).toHaveBeenCalled()
+})
