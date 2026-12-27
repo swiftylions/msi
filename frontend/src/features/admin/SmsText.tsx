@@ -7,7 +7,11 @@ import { showToast } from '../../shared/toast'
 import { BUTTON } from '../../shared/styles'
 import { useLoad } from '../../shared/useLoad'
 
-type Current = { body: string; sample: string; autofill: boolean; domain: string; maxLength: number }
+type Current = {
+  body: string; sample: string; autofill: boolean; domain: string; maxLength: number
+  /** sms.ir sends a template kept in its own panel, so this text is not what people receive. */
+  templateBased: boolean
+}
 
 const URL = '/api/admin/sms-text'
 
@@ -18,6 +22,28 @@ export function SmsText() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
+  const [testPhone, setTestPhone] = useState('')
+  const [testResult, setTestResult] = useState('')
+
+  async function sendTest() {
+    setBusy(true)
+    setTestResult('')
+    try {
+      const response = await send('POST', `${URL}/test`, { phone: testPhone })
+      if (response.status === 200) {
+        const answer = await response.json() as { sent: boolean; detail?: string }
+        setTestResult(answer.sent
+          ? tr('ارسال شد. پیامک را در گوشی ببینید.', 'Sent. Check the phone.')
+          : tr('sms.ir نپذیرفت: ', 'sms.ir refused: ') + (answer.detail ?? ''))
+      } else {
+        setTestResult(tr('شماره درست نیست یا سرور جواب نداد.', 'The number is wrong or the server did not answer.'))
+      }
+    } catch {
+      setTestResult(tr('ارتباط با سرور برقرار نشد.', 'Could not reach the server.'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   useEffect(() => { if (data && text === undefined) setText(data.body) }, [data, text])
 
@@ -59,6 +85,12 @@ export function SmsText() {
   return (
     <section className="flex w-full max-w-xl flex-col gap-4 text-start">
       <h2 className="text-xl font-bold">{tr('متن پیامک تأیید', 'Verification SMS text')}</h2>
+      {data.templateBased && (
+        <p role="note" className="rounded-2xl border border-brand-moss/30 p-3">
+          {tr('درگاه sms.ir با قالبِ تأییدشده در پنل خودش پیامک می‌فرستد، پس متنی که اینجا می‌نویسید فعلاً برای کاربر ارسال نمی‌شود. متن واقعی را در پنل sms.ir عوض کنید و فقط کد در آن جایگزین می‌شود.',
+            'sms.ir sends the template approved in its own panel, so the text edited here is not what people get for now. Change the real text in the sms.ir panel; only the code is filled in.')}
+        </p>
+      )}
       <p>
         {tr('متغیرها را دست نزن: ', 'Keep the variables as they are: ')}
         <bdi dir="ltr">{'{code}'}</bdi>{tr(' کد ۵ رقمی، ', ' the 5-digit code, ')}
@@ -91,6 +123,16 @@ export function SmsText() {
       <button type="button" className={BUTTON} disabled={busy || !hasCode || unknown.length > 0} onClick={() => void save()}>
         {tr('ذخیره', 'Save')}
       </button>
+      <div className="flex flex-col gap-2 rounded-2xl border border-brand-moss/30 p-3">
+        <strong>{tr('پیامک آزمایشی', 'Test SMS')}</strong>
+        <p className="text-sm opacity-70">{tr('یک کد واقعی به این شماره می‌فرستد و اگر sms.ir نپذیرد دلیلش را نشان می‌دهد.', 'Sends a real code to this number and shows sms.ir\'s reason if it refuses.')}</p>
+        <input className="rounded-xl border border-brand-moss/30 p-2" dir="ltr" type="tel" aria-label={tr('شماره آزمایش', 'Test number')}
+          value={testPhone} onChange={(e) => setTestPhone(e.target.value)} />
+        <button type="button" className={BUTTON} disabled={busy || testPhone.trim() === ''} onClick={() => void sendTest()}>
+          {tr('ارسال پیامک آزمایشی', 'Send test SMS')}
+        </button>
+        {testResult && <p role="status" dir="auto">{testResult}</p>}
+      </div>
       <Link className="link" to="/admin">{tr('بازگشت به پنل مدیریت', 'Back to admin panel')}</Link>
     </section>
   )

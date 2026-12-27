@@ -77,7 +77,7 @@ class SmsRegistrationFlowTest {
     }
 
     @Test
-    void twoCodesInTwelveHoursAndTwoMinutesApart() throws Exception {
+    void twoCodesInTenMinutesAndTwoMinutesApart() throws Exception {
         TestBrowser browser = new TestBrowser(port);
         String phone = local();
         String ask = "{\"phone\":\"" + phone + "\"}";

@@ -6,10 +6,7 @@ public interface SmsSender {
     /** @param phone in the form we store, +989123456789 */
     void send(String phone, String text);
 
-    /**
-     * Sends a verification code. Providers with template-based verification may override this method;
-     * other providers keep the existing editable-text behavior.
-     */
+    /** Sends a verification code; template-based providers can use the code as a named parameter. */
     default void sendVerification(String phone, String code, String renderedText) {
         send(phone, renderedText);
     }
