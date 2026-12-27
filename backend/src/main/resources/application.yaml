@@ -65,7 +65,7 @@ msi:
     max-attempts: ${MSI_SMS_MAX_ATTEMPTS:5}
     # Per phone number: at most this many codes in the window, and this long between two.
     max-requests: ${MSI_SMS_MAX_REQUESTS:2}
-    window: ${MSI_SMS_WINDOW:12h}
+    window: ${MSI_SMS_WINDOW:10m}
     cooldown: ${MSI_SMS_COOLDOWN:120s}
     smsir:
       base-url: ${SMSIR_BASE_URL:https://api.sms.ir}
