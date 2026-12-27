@@ -72,6 +72,8 @@ msi:
       # Never sent to the browser.
       api-key: ${SMSIR_API_KEY:}
       template-id: ${SMSIR_TEMPLATE_ID:137648}
+      # The name of the code variable in the template, written without the # signs (#Code# -> Code).
+      otp-param: ${SMSIR_OTP_PARAM:OTP}
   topup:
     # Largest single charge of the deposit wallet, in Rial (100 000 000 = 10 million Toman).
     max-rial: ${MSI_TOPUP_MAX_RIAL:100000000}
