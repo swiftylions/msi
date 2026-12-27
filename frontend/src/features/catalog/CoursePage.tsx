@@ -3,7 +3,7 @@ import { Modal } from '../../shared/Modal'
 import { VideoPlayer } from '../../shared/VideoPlayer'
 import { BUTTON } from '../../shared/styles'
 import { useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { send } from '../../shared/api'
 import { LoadState } from '../../shared/LoadState'
 import { useLoad } from '../../shared/useLoad'
@@ -13,6 +13,7 @@ import type { Me } from '../auth/api'
 import { BuyButton } from '../checkout/BuyButton'
 import { SuspendCourseDialog, type SuspendDetails } from '../admin/SuspendCourseDialog'
 import { coverUrl } from '../courses/cover'
+import { courseUrl } from './courseUrl'
 import { total } from '../courses/duration'
 import { GoalList } from '../courses/GoalList'
 import { changeVisibility } from '../courses/removal'
@@ -28,8 +29,21 @@ import { Ratings } from './Ratings'
 import { RatingSummary } from './Stars'
 import type { PublicCourse, PublicLesson } from './types'
 
+/** /username/courses/number: finds the course, then shows it. */
 export function CoursePage() {
+  const { username = '', number = '' } = useParams()
+  const { data, status } = useLoad<{ id: string }>(
+    `/api/catalog/by/${encodeURIComponent(username)}/${encodeURIComponent(number)}`)
+  if (!data) return <LoadState status={status} />
+  return <Course key={data.id} id={data.id} />
+}
+
+/** Old address /courses/:id (bookmarks, notifications): goes on to the course's own address. */
+export function LegacyCoursePage() {
   const { id = '' } = useParams()
+  const { data, status } = useLoad<PublicCourse>(`/api/catalog/${encodeURIComponent(id)}`)
+  if (!data) return <LoadState status={status} />
+  if (data.instructor && data.number) return <Navigate to={courseUrl(data)} replace />
   return <Course key={id} id={id} />
 }
 

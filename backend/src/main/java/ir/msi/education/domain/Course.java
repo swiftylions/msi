@@ -31,6 +31,10 @@ public class Course {
     @Column(name = "owner_account_id", nullable = false, updatable = false)
     private UUID ownerAccountId;
 
+    /** 1, 2, 3 ... among the owner's courses; never reused, it is the course's place in its public address. */
+    @Column(nullable = false, updatable = false)
+    private int number;
+
     @Column(nullable = false, length = 120)
     private String title;
 
@@ -101,8 +105,9 @@ public class Course {
     protected Course() {
     }
 
-    public Course(UUID ownerAccountId, CourseDetails details) {
+    public Course(UUID ownerAccountId, int number, CourseDetails details) {
         this.ownerAccountId = ownerAccountId;
+        this.number = number;
         this.editable = true;
         this.createdAt = Instant.now();
         apply(details);
@@ -185,6 +190,10 @@ public class Course {
 
     public UUID getId() {
         return id;
+    }
+
+    public int getNumber() {
+        return number;
     }
 
     public UUID getOwnerAccountId() {

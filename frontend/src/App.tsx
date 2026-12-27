@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router'
 import { Catalog } from './features/catalog/Catalog'
-import { CoursePage } from './features/catalog/CoursePage'
+import { CoursePage, LegacyCoursePage } from './features/catalog/CoursePage'
 import { PublicProfile } from './features/profile/PublicProfile'
 import { tr, useLang } from './shared/i18n'
 import { PageErrors, ScrollToTop } from './shared/RouteEffects'
@@ -57,7 +57,8 @@ export function App() {
         <PageErrors><Suspense fallback={<p>…</p>}>
           <Routes>
             <Route path="/" element={<Catalog />} />
-            <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/courses/:id" element={<LegacyCoursePage />} />
+            <Route path="/:username/courses/:number" element={<CoursePage />} />
             <Route path="/account" element={<AccountHome />} />
             <Route path="/account/notifications" element={<Notifications />} />
             <Route path="/account/profile" element={<ProfileForm />} />

@@ -1,3 +1,4 @@
+import { courseUrl } from '../catalog/courseUrl'
 import { type FormEvent } from 'react'
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -69,7 +70,7 @@ export function Owned({ id, onChanged, onDeleted }: { id: string; onChanged?: ()
         {data.courses.map((course, i) => (
           <li key={course.id} className="flex items-center gap-2 rounded-2xl border border-brand-moss/20 px-3 py-2">
             <div className="flex min-w-0 flex-1 flex-col">
-              <Link className="truncate font-bold hover:text-brand-violet" to={`/courses/${course.id}`}>{course.details.title}</Link>
+              <Link className="truncate font-bold hover:text-brand-violet" to={courseUrl(course)}>{course.details.title}</Link>
               <p className="truncate text-sm opacity-70">
                 {[course.instructor?.displayName, course.details.description].filter(Boolean).join(' · ')}
               </p>
