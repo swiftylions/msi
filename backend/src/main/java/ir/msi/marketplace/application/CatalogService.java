@@ -53,7 +53,7 @@ public class CatalogService {
      * @param students people who bought the course and still have access
      * @param favorites favorites lists the course is in
      */
-    public record PublicCourse(UUID id, CourseDetails details, Instructor instructor, List<PublicChapter> chapters,
+    public record PublicCourse(UUID id, int number, CourseDetails details, Instructor instructor, List<PublicChapter> chapters,
             String cover, Instant publishedAt, Long priceRial, Double ratingAverage, long ratingCount, long students, long favorites) {
     }
 
@@ -157,6 +157,15 @@ public class CatalogService {
         return present(ids.stream().filter(published::contains).flatMap(id -> visible(id).stream()).toList());
     }
 
+    /** The id behind /username/courses/number, for a course on the public shelf only; anything else is "not found". */
+    public UUID idOf(String username, int number) {
+        UserProfile owner = profiles.byUsername(username).orElseThrow(CatalogService::notFound);
+        Course course = courses.findByNumber(owner.getAccountId(), number).orElseThrow(CatalogService::notFound);
+        published(course.getId());
+        visible(course.getId()).orElseThrow(CatalogService::notFound);
+        return course.getId();
+    }
+
     public PublicCourse course(UUID id) {
         CourseListing listing = published(id);
         PublicCourse found = present(List.of(visible(id).orElseThrow(CatalogService::notFound))).getFirst();
@@ -167,7 +176,7 @@ public class CatalogService {
                         .map(l -> new PublicLesson(l.id(), l.title(), l.durationSeconds(), l.preview()))
                         .toList()))
                 .toList();
-        return new PublicCourse(found.id(), found.details(), found.instructor(), chapters, found.cover(),
+        return new PublicCourse(found.id(), found.number(), found.details(), found.instructor(), chapters, found.cover(),
                 listing.getReviewedAt(), found.priceRial(), found.ratingAverage(), found.ratingCount(),
                 found.students(), found.favorites());
     }
@@ -225,7 +234,7 @@ public class CatalogService {
         return found.stream().map(course -> {
             UserProfile owner = owners.get(course.getOwnerAccountId());
             RatingService.Summary sum = sums.get(course.getId());
-            return new PublicCourse(course.getId(), course.details(),
+            return new PublicCourse(course.getId(), course.getNumber(), course.details(),
                     owner == null ? null : new Instructor(owner.getUsername(), owner.getDisplayName()), List.of(),
                     course.coverVersion(), null, prices.get(course.getId()), sum == null ? null : sum.average(),
                     sum == null ? 0 : sum.count(), bought.getOrDefault(course.getId(), 0L),

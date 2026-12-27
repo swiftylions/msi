@@ -11,6 +11,7 @@ import ir.msi.marketplace.application.CatalogService;
 import ir.msi.marketplace.application.CatalogService.PublicCourse;
 import ir.msi.marketplace.application.CatalogService.Results;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,12 @@ class CatalogController {
         var topics = categories.matching(group, category == null ? List.of() : category);
         return catalog.search(new CourseSearch(q, type, level, tier == null ? List.of() : tier, topics, duration,
                 sort == null ? CourseSearch.Order.NEWEST : sort), page);
+    }
+
+    /** Where /username/courses/number leads: the course id, which the page then uses for everything else. */
+    @GetMapping("/by/{username}/{number}")
+    Map<String, UUID> idOf(@PathVariable String username, @PathVariable int number) {
+        return Map.of("id", catalog.idOf(username.toLowerCase(java.util.Locale.ROOT), number));
     }
 
     @GetMapping("/{id}")

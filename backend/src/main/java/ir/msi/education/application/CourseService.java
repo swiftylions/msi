@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.SliceImpl;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,14 +32,28 @@ public class CourseService {
     private final CourseRepository courses;
     private final Categories categories;
 
-    CourseService(CourseRepository courses, Categories categories) {
+    private final JdbcClient jdbc;
+
+    CourseService(CourseRepository courses, Categories categories, JdbcClient jdbc) {
+        this.jdbc = jdbc;
         this.courses = courses;
         this.categories = categories;
     }
 
     public UUID create(UUID ownerId, CourseDetails details) {
         categories.require(details.topics());
-        return courses.save(new Course(ownerId, details)).getId();
+        return courses.save(new Course(ownerId, nextNumber(ownerId), details)).getId();
+    }
+
+    /** Counts up for ever: a deleted course keeps its number, so an address is never handed to a different course. */
+    private int nextNumber(UUID ownerId) {
+        return jdbc.sql("INSERT INTO education.course_counter AS c (owner_account_id, last_number) VALUES (:o, 1) "
+                + "ON CONFLICT (owner_account_id) DO UPDATE SET last_number = c.last_number + 1 RETURNING last_number")
+                .param("o", ownerId).query(Integer.class).single();
+    }
+
+    public Optional<Course> findByNumber(UUID ownerId, int number) {
+        return courses.findByOwnerAccountIdAndNumberAndDeletedAtIsNull(ownerId, number);
     }
 
     public void update(Editor editor, UUID courseId, CourseDetails details) {

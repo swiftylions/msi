@@ -22,6 +22,8 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     // Trashed courses are hidden by naming it in the query, not by a global filter.
     Optional<Course> findByIdAndDeletedAtIsNull(UUID id);
 
+    Optional<Course> findByOwnerAccountIdAndNumberAndDeletedAtIsNull(UUID ownerAccountId, int number);
+
     Optional<Course> findByIdAndOwnerAccountIdAndDeletedAtIsNull(UUID id, UUID ownerAccountId);
 
     /** Bumps the course version, so editing lessons conflicts with a concurrent submit. */

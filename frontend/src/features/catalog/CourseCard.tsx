@@ -4,6 +4,7 @@ import { coverUrl } from '../courses/cover'
 import { LEVEL_LABEL, TYPE_LABEL } from '../courses/types'
 import { hashtag } from '../courses/TopicPicker'
 import { toman } from '../pricing/price'
+import { courseUrl } from './courseUrl'
 import type { PublicCourse } from './types'
 import { tr } from '../../shared/i18n'
 import { HeartButton } from '../playlists/HeartButton'
@@ -23,7 +24,7 @@ export function CourseCard({ course: c, children }: { course: PublicCourse; chil
       <div className="flex flex-1 flex-col gap-1 px-1">
         {/* The whole card opens the course: the title's link is stretched over it. */}
         <h3 className="text-lg leading-snug font-bold">
-          <Link className="after:absolute after:inset-0 after:rounded-3xl hover:text-brand-violet" to={`/courses/${c.id}`}>{c.details.title}</Link>
+          <Link className="after:absolute after:inset-0 after:rounded-3xl hover:text-brand-violet" to={courseUrl(c)}>{c.details.title}</Link>
         </h3>
         {c.instructor && (
           <p className="relative z-10 w-fit text-sm opacity-80">
