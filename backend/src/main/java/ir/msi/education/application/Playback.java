@@ -34,6 +34,9 @@ public record Playback(Resource file, URI link, java.util.List<Quality> qualitie
      *           only when HLS does not play in this browser
      */
     public ResponseEntity<?> respond(String as) {
+        if ("mp4".equals(as) && hls != null) {
+            return ResponseEntity.notFound().build(); // the player never needs the MP4 files when HLS exists
+        }
         if (!"json".equals(as) && !"mp4".equals(as)) {
             return response();
         }

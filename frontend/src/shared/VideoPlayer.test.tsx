@@ -75,32 +75,34 @@ test('plays the HLS stream first and never asks for the MP4 files', async () => 
   expect(hlsFake.currentLevel).toBe(0)
 })
 
-test('when HLS fails for good the player asks for the MP4 files and plays the best one', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
-    ok: true,
-    json: async () => (url.endsWith('as=json')
-      ? { hls: 'https://host/master.m3u8', mp4: null, qualities: [] }
-      : { mp4: 'https://host/720.mp4', qualities: [{ height: 360, url: 'https://host/360.mp4' }, { height: 720, url: 'https://host/720.mp4' }] }),
-  }) as Response)
+test('when HLS fails for good the viewer can try again and no MP4 file is ever asked for', async () => {
+  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ hls: 'https://host/master.m3u8', mp4: null, qualities: [] }) }) as Response)
   vi.stubGlobal('fetch', fetchMock)
+  hlsFake.loadSource.mockClear()
   const { container } = render(<VideoPlayer src="/api/lessons/h2/video" controls />)
-  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalled())
+  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalledTimes(1))
   hlsHandlers.error({}, { fatal: true, type: 'other' })
-  await waitFor(() => expect(container.querySelector('video')!.getAttribute('src')).toBe('https://host/720.mp4'))
-  expect(fetchMock).toHaveBeenLastCalledWith('/api/lessons/h2/video?as=mp4')
+  fireEvent.click(await screen.findByRole('button', { name: 'تلاش دوباره' }))
+  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalledTimes(2))
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('as=mp4'))
+  expect(container.querySelector('video')!.getAttribute('src')).toBeNull()
   expect(hlsFake.destroy).toHaveBeenCalled()
 })
 
-test('a fatal network error is retried before the MP4 files are asked for, and the browser HLS player is not used first', async () => {
-  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ hls: 'https://host/master.m3u8', mp4: null, qualities: [] }) }) as Response)
+test('a fatal network error asks for a fresh link and goes on, before the MP4 files are asked for', async () => {
+  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ hls: 'https://host/fresh.m3u8', mp4: null, qualities: [] }) }) as Response)
   vi.stubGlobal('fetch', fetchMock)
   hlsFake.startLoad.mockClear()
+  hlsFake.loadSource.mockClear()
   const { container } = render(<VideoPlayer src="/api/lessons/h3/video" controls />)
   const video = container.querySelector('video')!
   video.canPlayType = () => 'maybe' // new Chrome says so; hls.js is still used
-  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalled())
+  await waitFor(() => expect(hlsFake.loadSource).toHaveBeenCalledTimes(1))
   hlsHandlers.error({}, { fatal: true, type: 'network' })
-  expect(hlsFake.startLoad).toHaveBeenCalledTimes(1)
-  expect(fetchMock).toHaveBeenCalledTimes(1) // no MP4 request yet
+  await waitFor(() => expect(hlsFake.startLoad).toHaveBeenCalledTimes(1))
+  expect(hlsFake.loadSource).toHaveBeenLastCalledWith('https://host/fresh.m3u8')
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('as=mp4'))
   expect(video.getAttribute('src')).toBeNull()
 })

@@ -76,8 +76,9 @@ All rules in `identity/infrastructure/SecurityConfig.java`:
 Upload: the editor PUTs an MP4 to `/api/courses/{id}/lessons/{lessonId}/video`; the backend stores it in the
 teacher's Arvan channel. Playback: `Playback(file, link, qualities[])`; the player asks `?as=json` and gets
 `{hls, mp4:null, qualities:[]}` when the host has an HLS playlist (the normal case), so the page holds no ready-made
-MP4 link. The player plays the playlist with hls.js (Safari/iOS natively); only if that fails it asks `?as=mp4` for
-`{mp4, qualities:[{height,url}]}` and plays those. Without `?as` the endpoint still redirects to the best MP4.
+MP4 link. The player plays the playlist with hls.js (iPhone natively). On a network error it asks for a fresh signed link and
+goes on from the same second; if that fails it shows «try again». `?as=mp4` answers `{mp4, qualities:[{height,url}]}`
+only for a host without HLS (404 otherwise). Without `?as` the endpoint still redirects to the best MP4.
 The link is signed and short-lived. This stops the one-click button of download managers such as IDM, **not** a
 determined viewer (they can read the playlist, or use yt-dlp/ffmpeg, or record the screen); other mitigations are short
 lifetimes and the IP lock (admin option on `/admin/video`). Real DRM would be the next step (not built).
