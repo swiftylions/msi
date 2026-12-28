@@ -45,11 +45,11 @@ class ArvanStorageTest {
         teacher.addLesson(course);
         assertThat(arvan.channels).hasSize(channelsBefore);
 
-        var link = teacher.download(video, null);
-        assertThat(link.statusCode()).isEqualTo(302);
-        // The best of the three renditions, and never cached.
-        assertThat(link.headers().firstValue("Location").orElse("")).startsWith("https://fake.arvanvod.invalid/")
-                .contains("h_720");
+        // No MP4 is handed out: the plain address is closed, and the answer holds only the (never cached) HLS link.
+        assertThat(teacher.download(video, null).statusCode()).isEqualTo(404);
+        var link = teacher.get(video + "?as=json");
+        assertThat(link.statusCode()).isEqualTo(200);
+        assertThat(link.body()).contains("https://fake.arvanvod.invalid/", "master.m3u8");
         assertThat(link.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
         long minutes = java.time.Duration.between(java.time.Instant.now(), arvan.lastExpiry).toMinutes();
         assertThat(minutes).isBetween(88L, 90L);
@@ -98,7 +98,7 @@ class ArvanStorageTest {
             assertThat(owner.put("/api/admin/video-settings", "{\"ipLock\":true}").statusCode()).isEqualTo(204);
             assertThat(owner.get("/api/admin/video-settings").body()).contains("\"ipLock\":true");
             assertThat(arvan.channels.values()).isNotEmpty().allMatch(on -> on);
-            assertThat(teacher.download(video, null).statusCode()).isEqualTo(302);
+            assertThat(teacher.get(video + "?as=json").statusCode()).isEqualTo(200);
             assertThat(arvan.linkIps.getLast()).isNotBlank();
 
             // A teacher who starts after the switch gets a locked channel from the start.
@@ -109,7 +109,7 @@ class ArvanStorageTest {
             assertThat(owner.put("/api/admin/video-settings", "{\"ipLock\":false}").statusCode()).isEqualTo(204);
         }
         assertThat(arvan.channels.values()).allMatch(on -> !on);
-        assertThat(teacher.download(video, null).statusCode()).isEqualTo(302);
+        assertThat(teacher.get(video + "?as=json").statusCode()).isEqualTo(200);
         assertThat(arvan.linkIps.getLast()).isNull();
     }
 

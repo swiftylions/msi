@@ -54,6 +54,9 @@ public record Playback(Resource file, URI link, java.util.List<Quality> qualitie
 
     /** The link is private to this viewer and expires, so it must never be cached or shared. */
     public ResponseEntity<Resource> response() {
+        if (hls != null) {
+            return ResponseEntity.notFound().build(); // with HLS the MP4 files are not handed out at all
+        }
         if (link != null) {
             return ResponseEntity.status(HttpStatus.FOUND).location(link).cacheControl(CacheControl.noStore()).build();
         }
