@@ -1,4 +1,9 @@
 <title>سیستم طراحی MSI</title>
+<script>
+(function(){var d=document.documentElement,c=navigator.connection||{},q=/[?&]lite\b/.test(location.search);
+ var weak=c.saveData||/(^|slow-)2g|3g/.test(c.effectiveType||'')||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+ if(q||weak)d.className+=' lite'})();
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Persian right-to-left dark design system sheet for an online music-course marketplace. Shows color tokens, Vazirmatn type scale, slanted parallelogram buttons, badges, inputs, course and instructor cards, accordion, tabs, waveform video player skin, toasts, progress, icons and hero graphics, all built from CSS and SVG with no photos. Light and dark themes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,7 +262,10 @@ svg.i.f{fill:currentColor;stroke:none}
    Corner cuts use the same 15deg: the cut rises --cy and runs --cy*tan(15deg) sideways.
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
 /* neon: the animated marker lines are the light source; they glow, the object itself does not */
-.ln,.cw::before,.cw::after{background:color-mix(in srgb,var(--nc) var(--nm),#fff);box-shadow:0 0 2px var(--nc),0 0 7px color-mix(in srgb,var(--nc) var(--na),transparent),0 0 16px color-mix(in srgb,var(--nc) calc(var(--na)*.7),transparent)}
+.ln,.cw::before,.cw::after{background:var(--nc);box-shadow:0 0 7px var(--nc)}
+@supports (color:color-mix(in srgb,red,red)){
+.ln,.cw::before,.cw::after,.nx{background:color-mix(in srgb,var(--nc) var(--nm),#fff);box-shadow:0 0 2px var(--nc),0 0 7px color-mix(in srgb,var(--nc) var(--na),transparent),0 0 16px color-mix(in srgb,var(--nc) calc(var(--na)*.7),transparent)}
+}
 .cw{--nc:var(--signal);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .cw:hover{transform:translateY(-3px)}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
@@ -348,6 +356,32 @@ svg.i.f{fill:currentColor;stroke:none}
 .acc summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .acc summary .n{margin-inline-start:auto;font-size:.75rem;color:var(--ink-2);font-weight:500}
 .acc summary .i{transition:transform .2s;color:var(--ink-2)}
+/* ---- more neon: only things that show a STATE (open, selected, hover, progress) ---- */
+@keyframes nin{from{opacity:0}to{opacity:1}}
+.acc details[open]::before{--nc:var(--signal);background:color-mix(in srgb,var(--nc) var(--nm),#fff);box-shadow:0 0 3px var(--nc),0 0 10px color-mix(in srgb,var(--nc) var(--na),transparent);animation:nin .4s ease both}
+.list li[aria-selected="true"]::before{--nc:var(--signal);background:color-mix(in srgb,var(--nc) var(--nm),#fff);box-shadow:0 0 3px var(--nc),0 0 9px color-mix(in srgb,var(--nc) var(--na),transparent);animation:nin .35s ease both}
+/* hover: the small marks of a card light up one after another (only a tiny box-shadow changes) */
+.deco i,.c-body h3::before,.inst h3::before{--z:0 0 0 0 transparent;box-shadow:var(--z),var(--z);transition:box-shadow .45s ease,background .45s ease,opacity .45s ease}
+.deco i:nth-child(2){transition-delay:.08s}.deco i:nth-child(3){transition-delay:.16s}
+.cw:hover .deco i{opacity:1;background:color-mix(in srgb,var(--violet-ink) var(--nm),#fff);box-shadow:0 0 3px var(--violet-ink),0 0 9px color-mix(in srgb,var(--violet-ink) var(--na),transparent)}
+.cw:hover .c-body h3::before{box-shadow:0 0 3px var(--signal),0 0 10px color-mix(in srgb,var(--signal) var(--na),transparent)}
+.cw:hover .inst h3::before{box-shadow:0 0 3px var(--violet),0 0 10px color-mix(in srgb,var(--violet) var(--na),transparent)}
+/* video seek: only the playhead bar glows (one bar, not all of them) */
+.seek i.hd{background:color-mix(in srgb,var(--signal) var(--nm),#fff);box-shadow:0 0 3px var(--signal),0 0 10px color-mix(in srgb,var(--signal) var(--na),transparent)}
+/* toast: light spills from the coloured stripe into the toast (a gradient, so nothing is clipped) */
+.toast::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,color-mix(in srgb,var(--tc) 30%,transparent),transparent 120px)}
+.toast::after{background:color-mix(in srgb,var(--tc) var(--nm),#fff)}
+/* verified tick: a small steady glow */
+.inst h3 .i,.si.ok .i{filter:drop-shadow(0 0 3px currentColor)}
+/* LITE mode (set by JS on weak phones / slow network / Android TV): one cheap layer, no blur, no blend */
+.lite .ln,.lite .cw::before,.lite .cw::after{box-shadow:0 0 5px var(--nc)}
+.lite .deco i,.lite .c-body h3::before,.lite .inst h3::before,.lite .seek i.hd{box-shadow:none!important}
+.lite .inst h3 .i,.lite .si.ok .i{filter:none}
+.lite .nav,.lite .heart,.lite .bigplay{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite #toasts .toast{filter:none}
+.lite *{animation-duration:.01s!important}
+.lite [filter]{display:none}
+
 .acc details[open] summary .i{transform:rotate(180deg);color:var(--signal-ink)}
 .acc .lessons{margin:0;padding:0 18px 14px;list-style:none;display:grid;gap:2px;font-size:.88rem;color:var(--ink-2)}
 .acc .lessons li{display:flex;align-items:center;gap:10px;padding:8px 0}
@@ -955,7 +989,7 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
   for(var i=0;i<72;i++){var b=document.createElement('i'),env=.35+.65*Math.abs(Math.sin(i/9)*Math.cos(i/23));b.style.setProperty('--h',Math.round(6+(r()*.5+.5)*env*24)+'px');seek.appendChild(b);bars.push(b)}
   function draw(){
     var p=pos/TOTAL,k=Math.round(p*bars.length);
-    bars.forEach(function(b,i){b.className=i<k?'on':''});
+    bars.forEach(function(b,i){b.className=i<k?(i===k-1?'on hd':'on'):''});
     seek.setAttribute('aria-valuenow',Math.round(p*100));
     var m=function(s){return fa(('0'+Math.floor(s/60)).slice(-2)+':'+('0'+Math.floor(s%60)).slice(-2))};
     $('#time').textContent=m(pos)+' / '+m(TOTAL);
