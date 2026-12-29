@@ -290,34 +290,29 @@ svg.i.f{fill:currentColor;stroke:none}
 .meta .i{width:16px;height:16px}
 .meta .star{color:var(--signal-ink)}
 
-/* ---------- C-08 instructor ---------- */
-.inst{position:relative;display:flex;align-items:center;gap:20px;max-width:600px;background:var(--card);padding:24px calc(26px + var(--s)) 24px calc(96px + var(--s))}
-.inst::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(56px + var(--s)*1.5);background:var(--violet-deep);transform:skewX(-15deg)}
-.deco{position:absolute;top:12px;left:calc(var(--s) + 22px);display:flex;gap:5px}
+/* ---------- C-08 instructor ----------
+   A tall element is not slanted as a whole (its offset would grow with its height). Like the course card it only
+   gets two 15deg corner cuts of a fixed height, so the shape never depends on the content. The card is a vertical
+   column with a fixed maximum width; the photo is never clipped or stretched. */
+.inst-w{max-width:300px;width:100%}
+.inst{--cy:44px;--cx:calc(var(--cy)*var(--tan));position:relative;display:flex;flex-direction:column;gap:0;background:var(--card);padding:22px 22px 0;overflow:hidden;
+  clip-path:polygon(var(--cx) 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%,0 var(--cy))}
+.deco{position:absolute;top:14px;right:22px;display:flex;gap:5px}
 .deco i{width:26px;height:5px;background:var(--lt);opacity:.55;transform:skewX(-15deg)}
 .deco i:first-child{opacity:1}
-.av{--s:30px;flex:none;width:112px;height:112px;overflow:hidden;background:var(--violet-deep)}
+.av{margin-top:14px;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--violet-deep)}
 .av svg{display:block;width:100%;height:100%}
-.inst h3{display:flex;align-items:center;gap:8px;font:800 1.2rem/1.5 var(--font)}
-.inst h3 .i{color:var(--signal-ink);width:22px;height:22px}
+.inst .body{display:flex;flex-direction:column;gap:4px;margin-top:14px;min-width:0}
+.inst h3{display:block;font:800 1.2rem/1.6 var(--font)}
+.inst h3::before{content:"";display:inline-block;vertical-align:-3px;width:10px;height:20px;margin-inline-end:10px;background:var(--violet);transform:skewX(-15deg)}
+.inst h3 .i{display:inline-block;vertical-align:-4px;margin-inline-start:6px;color:var(--signal-ink);width:22px;height:22px}
 .inst p{font-size:.88rem;color:var(--ink-2)}
-.tl{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--violet-ink);font-weight:700;font-size:.88rem;text-decoration:none}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px -22px 0;padding:14px 22px;background:var(--violet-deep);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;transition:background .35s,color .35s}
 .tl .i{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.tl:hover,.tl:focus-visible{background:var(--signal);color:var(--on-signal)}
 .tl:hover .i{transform:translateX(-4px)}
-.tl:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.acc summary .n{white-space:nowrap;flex:none}
-.acc summary>span:not(.n){flex:1;min-width:0}
-@media (max-width:560px){.hero-in{padding-block:36px}}
-.inst>div:not(.av){flex:1;min-width:0}
-@media (max-width:520px){
-  .inst{flex-direction:column;align-items:flex-start;gap:6px;padding:24px calc(var(--s)*.8 + 30px) 24px calc(var(--s)*.4 + 14px)}
-  .inst::after{width:calc(22px + var(--s)*1.5)}
-  .av{clip-path:none;width:104px;height:104px;margin-bottom:8px}
-  .av svg{width:100%;height:100%}
-  .inst>div:not(.av){display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-  .inst .tl{margin-top:6px}
-  .deco{display:none}
-}
+.tl:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),300px));gap:22px;justify-content:start}
 
 /* ---------- C-09 accordion ---------- */
 .acc details{background:var(--raised);margin-bottom:8px;overflow:hidden;position:relative}
@@ -697,13 +692,21 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
 
 <!-- C-08 -->
 <section class="spec" id="c08">
-  <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>طرح فیگمای تو: کارت و عکس هر دو مایل، نوار بنفش لبه‌ی راست، سه خط کوچک بالا. عکس موقتاً SVG است.</p></div>
+  <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>کارت عمودی با عرض ثابت: دو گوشه‌ی بریده با همان ۱۵ درجه، سه خط کوچک بالا، عکس کامل و بدون برش. ردیف دوم متن بلند را آزمایش می‌کند. عکس موقتاً SVG است.</p></div>
   <div class="stage">
-    <div class="inst sk">
-      <span class="deco"><i></i><i></i><i></i></span>
-      <div class="av sk"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
-      <div><h3>نام مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>آهنگساز و مدرس موسیقی الکترونیک</p>
-        <a class="tl" href="#c08">مشاهده پروفایل <svg class="i go"><use href="#i-arrow"/></svg></a></div>
+    <div class="inst-grid">
+      <div class="cw inst-w"><div class="inst">
+        <span class="deco"><i></i><i></i><i></i></span>
+        <div class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
+        <div class="body"><h3>نام مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>آهنگساز و مدرس موسیقی الکترونیک</p></div>
+        <a class="tl" href="#c08">مشاهده پروفایل <svg class="i go"><use href="#i-arrow"/></svg></a>
+      </div></div>
+      <div class="cw inst-w"><div class="inst">
+        <span class="deco"><i></i><i></i><i></i></span>
+        <div class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg2)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
+        <div class="body"><h3>نام بسیار بلند و طولانی برای آزمایش مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>تهیه‌کننده، مهندس صدا و مدرس میکس و مسترینگ در سبک‌های الکترونیک و سینمایی</p></div>
+        <a class="tl" href="#c08">مشاهده پروفایل <svg class="i go"><use href="#i-arrow"/></svg></a>
+      </div></div>
     </div>
   </div>
 </section>
