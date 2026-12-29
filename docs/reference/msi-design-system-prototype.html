@@ -158,8 +158,8 @@ svg.i.f{fill:currentColor;stroke:none}
 .btn-d{--gl:color-mix(in srgb,var(--danger) 65%,transparent);--c:var(--danger);--ct:#fff;--face:#F3DADC;--ft:#B3202F}
 .btn-g{--gl:color-mix(in srgb,var(--violet) 60%,transparent);--c:var(--ghost);--ct:var(--ink);--face:var(--ghost);--ft:var(--ink);--cl:var(--violet);--w0:0px}
 .btn-g:hover:not(:disabled),.btn-g.is-hover,.btn-g:focus-visible{--c:var(--violet)}
-.btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7;filter:none}
-.btn{transition:color .35s,transform .2s,filter .45s,padding .6s cubic-bezier(.22,1,.36,1)}
+.btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7;filter:drop-shadow(0 0 0 transparent)}
+.btn{filter:drop-shadow(0 0 0 transparent);will-change:filter;transition:color .35s,transform .2s,filter .6s cubic-bezier(.22,1,.36,1),padding .6s cubic-bezier(.22,1,.36,1)}
 .btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{padding-left:calc(var(--px) + var(--s));padding-right:calc(var(--px) + var(--s) + var(--ex))}
 .btn.sm{min-height:36px;font-size:.82rem;--px:1rem;--ex:18px;--w1:28px}
 .btn.lg{min-height:54px;font-size:1.05rem;--px:2rem;--ex:26px;--w1:40px}
@@ -256,7 +256,7 @@ svg.i.f{fill:currentColor;stroke:none}
 /* ---------- C-07 course card ----------
    Corner cuts use the same 15deg: the cut rises --cy and runs --cy*tan(15deg) sideways.
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
-.cw{position:relative;min-width:0;transition:filter .45s,transform .35s}
+.cw{position:relative;min-width:0;filter:drop-shadow(0 0 0 transparent);will-change:filter,transform;transition:filter .6s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
 .cw:hover{transform:translateY(-3px);filter:drop-shadow(0 12px 24px color-mix(in srgb,var(--signal) 16%,transparent))}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
 .cw::before{top:-4px;right:0;width:34%;height:3px;transform:scaleX(0);transform-origin:right}
@@ -291,28 +291,47 @@ svg.i.f{fill:currentColor;stroke:none}
 .meta .star{color:var(--signal-ink)}
 
 /* ---------- C-08 instructor ----------
-   A tall element is not slanted as a whole (its offset would grow with its height). Like the course card it only
-   gets two 15deg corner cuts of a fixed height, so the shape never depends on the content. The card is a vertical
-   column with a fixed maximum width; the photo is never clipped or stretched. */
-.inst-w{max-width:300px;width:100%}
-.inst{--cy:44px;--cx:calc(var(--cy)*var(--tan));position:relative;display:flex;flex-direction:column;gap:0;background:var(--card);padding:22px 22px 0;overflow:hidden;
+   Two shapes, same 15deg. Small screens: a compact vertical card with two fixed corner cuts (a tall element is
+   never slanted as a whole). Wide screens (>=700px): the horizontal fully slanted card with a fixed --s, so its
+   shape never depends on the text. The photo is always shown complete; only its corners are cut. */
+.inst-w{max-width:232px;width:100%}
+.inst{--cy:34px;--cx:calc(var(--cy)*var(--tan));position:relative;display:flex;flex-direction:column;background:var(--card);padding:16px 16px 0;overflow:hidden;
   clip-path:polygon(var(--cx) 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%,0 var(--cy))}
-.deco{position:absolute;top:14px;right:22px;display:flex;gap:5px}
-.deco i{width:26px;height:5px;background:var(--lt);opacity:.55;transform:skewX(-15deg)}
+.deco{position:absolute;top:11px;right:16px;display:flex;gap:4px}
+.deco i{width:20px;height:4px;background:var(--lt);opacity:.55;transform:skewX(-15deg)}
 .deco i:first-child{opacity:1}
-.av{margin-top:14px;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--violet-deep)}
+.av{--ay:22px;--ax:calc(var(--ay)*var(--tan));margin-top:12px;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--violet-deep);
+  clip-path:polygon(var(--ax) 0,100% 0,100% calc(100% - var(--ay)),calc(100% - var(--ax)) 100%,0 100%,0 var(--ay))}
 .av svg{display:block;width:100%;height:100%}
-.inst .body{display:flex;flex-direction:column;gap:4px;margin-top:14px;min-width:0}
-.inst h3{display:block;font:800 1.2rem/1.6 var(--font)}
-.inst h3::before{content:"";display:inline-block;vertical-align:-3px;width:10px;height:20px;margin-inline-end:10px;background:var(--violet);transform:skewX(-15deg)}
-.inst h3 .i{display:inline-block;vertical-align:-4px;margin-inline-start:6px;color:var(--signal-ink);width:22px;height:22px}
-.inst p{font-size:.88rem;color:var(--ink-2)}
-.tl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px -22px 0;padding:14px 22px;background:var(--violet-deep);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;transition:background .35s,color .35s}
+.inst .body{display:flex;flex-direction:column;gap:3px;margin-top:12px;min-width:0}
+.inst h3{display:block;font:800 1.05rem/1.6 var(--font)}
+.inst h3::before{content:"";display:inline-block;vertical-align:-3px;width:9px;height:18px;margin-inline-end:8px;background:var(--violet);transform:skewX(-15deg)}
+.inst h3 .i{display:inline-block;vertical-align:-4px;margin-inline-start:6px;color:var(--signal-ink);width:20px;height:20px}
+.inst p{font-size:.8rem;color:var(--ink-2)}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px -16px 0;padding:11px 16px;background:var(--violet-deep);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;transition:background .35s,color .35s}
 .tl .i{transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .tl:hover,.tl:focus-visible{background:var(--signal);color:var(--on-signal)}
 .tl:hover .i{transform:translateX(-4px)}
 .tl:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
-.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),300px));gap:22px;justify-content:start}
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),232px));gap:20px;justify-content:start}
+@media (min-width:700px){
+  .inst-w{max-width:600px}
+  .inst-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),600px));gap:22px}
+  .inst{--s:43px;display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:20px;align-items:center;padding:24px calc(26px + var(--s)) 24px calc(96px + var(--s));
+    clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+  .inst::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(56px + var(--s)*1.5);background:var(--violet-deep);transform:skewX(-15deg)}
+  .deco{top:12px;right:auto;left:calc(var(--s) + 22px);gap:5px}
+  .deco i{width:26px;height:5px}
+  .av{--s:30px;grid-row:1/3;width:112px;height:112px;aspect-ratio:auto;margin:0;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+  .inst .body{grid-column:2;align-self:end;margin-top:0;gap:4px}
+  .inst h3{font-size:1.2rem}
+  .inst h3::before{display:none}
+  .inst h3 .i{width:22px;height:22px;margin-inline-start:8px}
+  .inst p{font-size:.88rem}
+  .tl{grid-column:2;align-self:start;justify-self:start;display:inline-flex;justify-content:flex-start;margin:10px 0 0;padding:0;background:none;color:var(--violet-ink);font-size:.88rem}
+  .tl:hover,.tl:focus-visible{background:none;color:var(--violet-ink)}
+  .tl:focus-visible{outline-offset:3px}
+}
 
 /* ---------- C-09 accordion ---------- */
 .acc details{background:var(--raised);margin-bottom:8px;overflow:hidden;position:relative}
@@ -692,7 +711,7 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
 
 <!-- C-08 -->
 <section class="spec" id="c08">
-  <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>کارت عمودی با عرض ثابت: دو گوشه‌ی بریده با همان ۱۵ درجه، سه خط کوچک بالا، عکس کامل و بدون برش. ردیف دوم متن بلند را آزمایش می‌کند. عکس موقتاً SVG است.</p></div>
+  <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>موبایل: کارت عمودی کوچک با دو گوشه‌ی بریده ۱۵ درجه. از ۷۰۰px به بالا: کارت افقی کاملاً مایل. عکس همیشه کامل است و فقط گوشه‌هایش بریده می‌شود. عکس موقتاً SVG است.</p></div>
   <div class="stage">
     <div class="inst-grid">
       <div class="cw inst-w"><div class="inst">
