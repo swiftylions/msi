@@ -260,7 +260,7 @@ svg.i.f{fill:currentColor;stroke:none}
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
 /* glow: a soft radial light behind the element; it only fades by opacity (no filter, no layout) */
 .glw{position:absolute;inset:-26px -22px;z-index:-3;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(closest-side,var(--gl) 55%,transparent 100%)}
-.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;will-change:transform;backface-visibility:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .cw:hover{transform:translateY(-3px)}
 .cw:hover>.glw{opacity:1}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
@@ -322,7 +322,8 @@ svg.i.f{fill:currentColor;stroke:none}
 @media (min-width:700px){
   .inst-w{max-width:600px}
   .inst-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),600px));gap:22px}
-  .inst{--s:43px;display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:20px;align-items:center;padding:24px calc(26px + var(--s)) 24px calc(96px + var(--s));
+  /* --s is set by fit() = height x tan15, so the angle is exactly 15deg at any height. Padding is fixed, so the text never feeds back into the shape. */
+  .inst{--s:43px;display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:20px;align-items:center;padding:24px 70px 24px 140px;
     clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
   .inst::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(56px + var(--s)*1.5);background:var(--violet-deep);transform:skewX(-15deg)}
   /* the yellow hover line on the left follows the slanted edge (15deg) instead of staying vertical */
@@ -722,13 +723,13 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
   <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>موبایل: کارت عمودی کوچک با دو گوشه‌ی بریده ۱۵ درجه. از ۷۰۰px به بالا: کارت افقی کاملاً مایل. عکس همیشه کامل است و فقط گوشه‌هایش بریده می‌شود. عکس موقتاً SVG است.</p></div>
   <div class="stage">
     <div class="inst-grid">
-      <div class="cw inst-w"><div class="inst">
+      <div class="cw inst-w"><div class="inst sk">
         <span class="deco"><i></i><i></i><i></i></span>
         <div class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
         <div class="body"><h3>نام مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>آهنگساز و مدرس موسیقی الکترونیک</p></div>
         <a class="tl" href="#c08">مشاهده پروفایل <svg class="i go"><use href="#i-arrow"/></svg></a>
       </div></div>
-      <div class="cw inst-w"><div class="inst">
+      <div class="cw inst-w"><div class="inst sk">
         <span class="deco"><i></i><i></i><i></i></span>
         <div class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg2)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
         <div class="body"><h3>نام بسیار بلند و طولانی برای آزمایش مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>تهیه‌کننده، مهندس صدا و مدرس میکس و مسترینگ در سبک‌های الکترونیک و سینمایی</p></div>
