@@ -260,7 +260,7 @@ svg.i.f{fill:currentColor;stroke:none}
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
 /* glow: a soft radial light behind the element; it only fades by opacity (no filter, no layout) */
 .glw{position:absolute;inset:-26px -22px;z-index:-3;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(closest-side,var(--gl) 55%,transparent 100%)}
-.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;will-change:transform;backface-visibility:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .cw:hover{transform:translateY(-3px)}
 .cw:hover>.glw{opacity:1}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
@@ -300,8 +300,9 @@ svg.i.f{fill:currentColor;stroke:none}
    never slanted as a whole). Wide screens (>=700px): the horizontal fully slanted card with a fixed --s, so its
    shape never depends on the text. The photo is always shown complete; only its corners are cut. */
 .inst-w{max-width:232px;width:100%}
-.inst{--cy:34px;--cx:calc(var(--cy)*var(--tan));position:relative;display:flex;flex-direction:column;background:var(--card);padding:16px 16px 0;overflow:hidden;
-  clip-path:polygon(var(--cx) 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%,0 var(--cy))}
+.inst{--cy:34px;--cx:calc(var(--cy)*var(--tan));clip-path:none;position:relative;isolation:isolate;display:flex;flex-direction:column;padding:16px 16px 0}
+/* the shape lives on ::before (its own clip-path), never on the box that holds the content: nothing can overflow the silhouette, so there is no unclipped flash */
+.inst::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--card);clip-path:polygon(var(--cx) 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%,0 var(--cy))}
 .deco{position:absolute;top:11px;right:16px;display:flex;gap:4px}
 .deco i{width:20px;height:4px;background:var(--lt);opacity:.55;transform:skewX(-15deg)}
 .deco i:first-child{opacity:1}
@@ -313,7 +314,7 @@ svg.i.f{fill:currentColor;stroke:none}
 .inst h3::before{content:"";display:inline-block;vertical-align:-3px;width:9px;height:18px;margin-inline-end:8px;background:var(--violet);transform:skewX(-15deg)}
 .inst h3 .i{display:inline-block;vertical-align:-4px;margin-inline-start:6px;color:var(--signal-ink);width:20px;height:20px}
 .inst p{font-size:.8rem;color:var(--ink-2)}
-.tl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px -16px 0;padding:11px 16px;background:var(--violet-deep);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;transition:background .35s,color .35s}
+.tl{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px -16px 0;padding:11px 16px;background:var(--violet-deep);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;transition:background .35s,color .35s}
 .tl .i{transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .tl:hover,.tl:focus-visible{background:var(--signal);color:var(--on-signal)}
 .tl:hover .i{transform:translateX(-4px)}
@@ -323,9 +324,9 @@ svg.i.f{fill:currentColor;stroke:none}
   .inst-w{max-width:600px}
   .inst-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),600px));gap:22px}
   /* --s is set by fit() = height x tan15, so the angle is exactly 15deg at any height. Padding is fixed, so the text never feeds back into the shape. */
-  .inst{--s:43px;display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:20px;align-items:center;padding:24px 70px 24px 140px;
-    clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
-  .inst::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(56px + var(--s)*1.5);background:var(--violet-deep);transform:skewX(-15deg)}
+  .inst{--s:43px;display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:20px;align-items:center;padding:24px 104px 24px 120px}
+  .inst::before{clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+  .inst::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:0;width:calc(var(--s) + 48px);background:var(--violet-deep);clip-path:polygon(calc(100% - 48px) 0,100% 0,calc(100% - var(--s)) 100%,calc(100% - var(--s) - 48px) 100%)}
   /* the yellow hover line on the left follows the slanted edge (15deg) instead of staying vertical */
   .inst-w::after{transform:skewX(-15deg) scaleY(0);transform-origin:bottom left}
   .inst-w:hover::after{transform:skewX(-15deg)}
@@ -337,7 +338,7 @@ svg.i.f{fill:currentColor;stroke:none}
   .inst h3::before{display:none}
   .inst h3 .i{width:22px;height:22px;margin-inline-start:8px}
   .inst p{font-size:.88rem}
-  .tl{grid-column:2;align-self:start;justify-self:start;display:inline-flex;justify-content:flex-start;margin:10px 0 0;padding:0;background:none;color:var(--violet-ink);font-size:.88rem}
+  .tl{clip-path:none;grid-column:2;align-self:start;justify-self:start;display:inline-flex;justify-content:flex-start;margin:10px 0 0;padding:0;background:none;color:var(--violet-ink);font-size:.88rem}
   .tl:hover,.tl:focus-visible{background:none;color:var(--violet-ink)}
   .tl:focus-visible{outline-offset:3px}
 }
