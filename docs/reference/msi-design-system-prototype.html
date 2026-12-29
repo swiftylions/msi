@@ -1,0 +1,1076 @@
+<title>سیستم طراحی MSI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Persian right-to-left dark design system sheet for an online music-course marketplace. Shows color tokens, Vazirmatn type scale, slanted parallelogram buttons, badges, inputs, course and instructor cards, accordion, tabs, waveform video player skin, toasts, progress, icons and hero graphics, all built from CSS and SVG with no photos. Light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: sticky index bar, then one numbered spec section per component (C-01…C-16) so feedback can cite a code. */
+:root{
+  color-scheme:dark;
+  --tan:.2679; /* one angle for every slanted shape: 15deg from vertical */
+  --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#080B19; --surface:#11182A; --raised:#1B2540; --overlay:#243055; --line:#2B3659;
+  --ink:#EEF1FB; --ink-2:#A3ACCB;
+  --violet:#9E77AC; --violet-deep:#302A78; --violet-ink:#B9A4FF;
+  --signal:#F4EB00; --on-signal:#0B0D1C; --signal-ink:#F4EB00;
+  --danger:#DA1030; --danger-ink:#FF6B7F;
+  --ok:#3DDC84; --ok-bg:#0E3B28;
+  --ghost:#1B2540; --focus:#F4EB00; --card:#1C1E45;
+  --glow:rgba(244,235,0,.5);--lt:#DADDF5;
+  --nav-bg:rgba(8,11,25,.88);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#F2F3FA; --surface:#FFFFFF; --raised:#E8EAF6; --overlay:#DADDF0; --line:#C9CEE6;
+    --ink:#0E1230; --ink-2:#4A5274;
+    --violet:#6F4A8E; --violet-deep:#302A78; --violet-ink:#302A78;
+    --signal:#F4EB00; --on-signal:#0B0D1C; --signal-ink:#6B5E00;
+    --danger:#C4112B; --danger-ink:#C4112B;
+    --ok:#167A45; --ok-bg:#D5F2E2;
+    --ghost:#DADDF0; --focus:#302A78; --card:#E1E3F5;
+    --glow:rgba(120,105,0,.4);--lt:#8A90B8;
+    --nav-bg:rgba(242,243,250,.9);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F2F3FA; --surface:#FFFFFF; --raised:#E8EAF6; --overlay:#DADDF0; --line:#C9CEE6;
+  --ink:#0E1230; --ink-2:#4A5274;
+  --violet:#6F4A8E; --violet-deep:#302A78; --violet-ink:#302A78;
+  --signal:#F4EB00; --on-signal:#0B0D1C; --signal-ink:#6B5E00;
+  --danger:#C4112B; --danger-ink:#C4112B;
+  --ok:#167A45; --ok-bg:#D5F2E2;
+  --ghost:#DADDF0; --focus:#302A78; --card:#E1E3F5;
+  --glow:rgba(120,105,0,.4);--lt:#8A90B8;
+  --nav-bg:rgba(242,243,250,.9);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 15px/1.8 var(--font);letter-spacing:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+.lat{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+svg.i.f{fill:currentColor;stroke:none}
+
+/* ---------- shared shape: slanted parallelogram ---------- */
+.sk{--s:12px;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);backdrop-filter:blur(10px);}
+.nav-in{display:flex;align-items:center;gap:16px;min-height:56px}
+.logo{display:inline-flex;align-items:center;gap:4px;direction:ltr;flex:none}
+.logo b{font:900 1.35rem/1 var(--font);letter-spacing:-.02em;transform:skewX(-15deg)}
+.logo i{display:block;width:7px;height:20px;background:var(--violet);transform:skewX(-15deg)}
+.logo i:last-child{background:var(--signal)}
+.idx{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:6px 0}
+.idx::-webkit-scrollbar{display:none}
+.idx a{flex:none;font:600 .72rem/1 var(--mono);direction:ltr;color:var(--ink-2);text-decoration:none;padding:.5rem .7rem;background:var(--raised);--s:6px}
+.idx a:hover{background:var(--violet-deep);color:#fff}
+.theme{flex:none;min-height:40px;min-width:40px;border:0;background:var(--raised);display:grid;place-items:center;cursor:pointer}
+.theme:hover{background:var(--violet-deep);color:#fff}
+
+/* ---------- page head ---------- */
+.head{position:relative;overflow:hidden;padding-block:48px 40px;background:
+  radial-gradient(620px 260px at 15% 0%,color-mix(in srgb,var(--violet-deep) 55%,transparent),transparent 70%),var(--bg)}
+.head::after{content:"";position:absolute;inset-block:0;inset-inline-start:-40px;width:150px;background:var(--signal);opacity:.92;clip-path:polygon(60% 0,100% 0,40% 100%,0 100%);pointer-events:none;display:none}
+.head .wrap{position:relative}
+.head h1{font:900 clamp(2rem,6vw,3.4rem)/1.25 var(--font);text-wrap:balance}
+.head h1 em{font-style:normal;color:var(--signal-ink)}
+.head p{max-width:62ch;color:var(--ink-2);margin-top:12px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:28px}
+.rules div{background:var(--surface);padding:14px 16px;font-size:.88rem;color:var(--ink-2)}
+.rules b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:2px}
+
+/* ---------- spec section ---------- */
+.spec{overflow-x:clip;padding-block:44px 8px}
+.spec-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:16px}
+.code{--s:8px;display:inline-block;background:var(--signal);color:var(--on-signal);font:700 .75rem/1 var(--mono);direction:ltr;padding:.4rem calc(.8rem + var(--s))}
+.spec-h h2{font:800 1.5rem/1.4 var(--font)}
+.spec-h p{flex-basis:100%;color:var(--ink-2);font-size:.92rem}
+.stage{background:var(--surface);padding:24px;overflow-x:clip}
+@media (max-width:520px){.stage{padding:18px 14px}}
+.stage+.stage{margin-top:12px}
+.stage-t{font:600 .78rem/1 var(--font);color:var(--ink-2);margin-bottom:16px;display:flex;gap:8px;align-items:center}
+.stage-t::before{content:"";width:10px;height:14px;background:var(--violet);clip-path:polygon(calc(14px*var(--tan)) 0,100% 0,calc(100% - 14px*var(--tan)) 100%,0 100%)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;align-items:start}
+@media (max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cap{display:block;font-size:.72rem;color:var(--ink-2);margin-top:6px;text-align:center}
+.cell{display:flex;flex-direction:column;align-items:center}
+.note{margin-top:12px;background:var(--surface);padding:12px 16px;font-size:.85rem;color:var(--ink-2);display:grid;gap:4px}
+.note b{color:var(--signal-ink);font-weight:700}
+.note .dq b{color:var(--violet-ink)}
+
+/* ---------- C-01 palette ---------- */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.sw button{all:unset;cursor:pointer;display:block;text-align:center}
+.sw .chip{display:block;height:64px;--s:14px;background:var(--c);border:0;margin-inline:auto;width:100%}
+.sw button:focus-visible .chip{outline:2px solid var(--focus)}
+.sw strong{display:block;font-size:.85rem;margin-top:8px}
+.sw small{display:block;font:500 .72rem/1.5 var(--mono);color:var(--ink-2);direction:ltr}
+.sw em{display:block;font-style:normal;font-size:.72rem;color:var(--ink-2)}
+
+/* ---------- C-02 type ---------- */
+.ty{display:grid;grid-template-columns:150px 1fr;gap:6px 24px;align-items:baseline;padding-block:14px}
+.ty small{font:500 .72rem/1.5 var(--mono);color:var(--ink-2);direction:ltr;text-align:right}
+@media (max-width:560px){.ty{grid-template-columns:1fr}.ty small{text-align:start}}
+.t-display{font:900 3.2rem/1.2 var(--font)}
+.t-bold{font:800 2rem/2.5rem var(--font)}
+.t-semi{font:700 1.5rem/2rem var(--font)}
+.t-med{font:500 1.125rem/1.625rem var(--font)}
+.t-reg{font:400 .875rem/1.375rem var(--font)}
+.t-cap{font:400 .75rem/1.125rem var(--font);color:var(--ink-2)}
+
+/* ---------- C-03 layers / spacing ---------- */
+.layer{padding:16px;display:grid;gap:14px}
+.layer>.lh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.layer b{font-size:.9rem}.layer small{font:500 .72rem/1.5 var(--mono);color:var(--ink-2);direction:ltr}
+.space{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.space div{display:flex;flex-direction:column;align-items:center;gap:8px;font:500 .7rem/1 var(--mono);color:var(--ink-2)}
+.space i{display:block;width:var(--w);height:28px;background:var(--violet);--s:6px;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);min-width:12px}
+
+/* ---------- C-04 buttons ----------
+   .bx is the button's body, clipped to the slanted silhouette. The pale face and the strong stripe both live
+   inside it, so nothing can leave the button; the stripe is a skewed rectangle that the silhouette crops.
+   The two thin marker lines sit outside on purpose. */
+.btn{--s:12px;--w0:calc(100% + 6px);--w1:34px;--vis:var(--w0);--cl:var(--c);--gl:var(--glow);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;background:none;cursor:pointer;min-height:44px;padding-block:.55rem;--px:1.4rem;--ex:22px;padding-left:calc(var(--px) + var(--s) + var(--ex)/2);padding-right:calc(var(--px) + var(--s) + var(--ex)/2);font-weight:700;font-size:.95rem;line-height:1.3;white-space:nowrap;color:var(--ct);transition:color .35s,transform .2s,filter .45s}
+.btn.sk{clip-path:none}
+.btn .bx{position:absolute;inset:0;z-index:-1;overflow:hidden;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);pointer-events:none}
+.btn .bx::before{content:"";position:absolute;inset:0;background:var(--face);transition:background .35s}
+.btn .bx::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(var(--vis) + var(--s)*1.5 + 2px);background:var(--c);transform:skewX(-15deg);transition:width .6s cubic-bezier(.22,1,.36,1),background .35s}
+.btn .ln{position:absolute;height:2px;width:46px;opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1) .05s,opacity .35s}
+.btn .ln.t{top:-7px;right:0;background:var(--lt);transform:translateX(22px)}
+.btn .ln.b{bottom:-7px;left:0;background:var(--cl);transform:translateX(-22px)}
+.btn .i{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{color:var(--ft);--vis:var(--w1);filter:drop-shadow(0 0 12px var(--gl))}
+.btn:hover:not(:disabled) .ln,.btn.is-hover .ln,.btn:focus-visible .ln{opacity:1;transform:none}
+.btn:hover:not(:disabled) .i.go,.btn.is-hover .i.go{transform:translateX(-4px)}
+.btn:active:not(:disabled),.btn.is-active{transform:scale(.97);--vis:calc(var(--w1) + 10px)}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:9px}
+.btn-p{--c:var(--signal);--ct:var(--on-signal);--face:#F6F7E3;--ft:#5A4E12}
+.btn-s{--gl:color-mix(in srgb,var(--violet) 70%,transparent);--c:var(--violet-deep);--ct:#1B1A6E;--face:#D9DAF5;--ft:#1B1A6E;--w0:0px}
+.btn-d{--gl:color-mix(in srgb,var(--danger) 65%,transparent);--c:var(--danger);--ct:#fff;--face:#F3DADC;--ft:#B3202F}
+.btn-g{--gl:color-mix(in srgb,var(--violet) 60%,transparent);--c:var(--ghost);--ct:var(--ink);--face:var(--ghost);--ft:var(--ink);--cl:var(--violet);--w0:0px}
+.btn-g:hover:not(:disabled),.btn-g.is-hover,.btn-g:focus-visible{--c:var(--violet)}
+.btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7;filter:none}
+.btn{transition:color .35s,transform .2s,filter .45s,padding .6s cubic-bezier(.22,1,.36,1)}
+.btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{padding-left:calc(var(--px) + var(--s));padding-right:calc(var(--px) + var(--s) + var(--ex))}
+.btn.sm{min-height:36px;font-size:.82rem;--px:1rem;--ex:18px;--w1:28px}
+.btn.lg{min-height:54px;font-size:1.05rem;--px:2rem;--ex:26px;--w1:40px}
+.btn.ico{--px:.9rem;--ex:16px}
+.btn.enter{animation:rise .6s cubic-bezier(.22,1,.36,1) var(--d,0s) backwards}
+.btn.enter .bx::after{animation:sweep .9s cubic-bezier(.22,1,.36,1) var(--d,0s) backwards}
+.btn-s.enter .bx::after,.btn-g.enter .bx::after{animation-name:flash}
+.btn.enter .bx::before{animation:fade .5s ease-out var(--d,0s) backwards}
+@keyframes rise{from{opacity:0;transform:translateX(18px)}}
+@keyframes sweep{from{width:calc(var(--s)*1.5 + 2px)}}
+@keyframes flash{0%{width:calc(var(--s)*1.5 + 2px)}45%{width:calc(var(--w1) + var(--s)*1.5 + 2px)}}
+@keyframes fade{from{opacity:0}}
+.fx{display:inline-flex}
+.mx{display:grid;grid-template-columns:auto repeat(3,max-content);gap:22px 30px;align-items:center;justify-content:start}
+.mx>span{font-size:.78rem;color:var(--ink-2)}
+@media (max-width:560px){.mx{grid-template-columns:repeat(2,max-content);gap:18px 14px;justify-content:center}.mx>span{grid-column:1/-1}}
+
+/* ---------- C-05 inputs ----------
+   Fields use the same lock-in stripe as buttons: focus = violet, selected = yellow, valid = green, invalid = red. */
+.field{--s:10px;--st:transparent;--sw:0px;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding-block:0;padding-left:calc(1rem + var(--s));padding-right:calc(1.6rem + var(--s));border:0;font:inherit;text-align:start;color:var(--ink-2);background:var(--raised);transition:background .3s}
+.field::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(var(--sw) + var(--s)*1.5 + 2px);background:var(--st);transform:skewX(-15deg);transition:width .55s cubic-bezier(.22,1,.36,1),background .3s;pointer-events:none}
+.field:focus-within,.field.is-focus{--st:var(--violet);--sw:14px;background:color-mix(in srgb,var(--violet) 12%,var(--raised));color:var(--ink)}
+.field.has-si{padding-left:calc(2.9rem + var(--s))}
+.field input{appearance:none;-webkit-appearance:none;border:0;outline:0;background:none;padding:0;margin:0;flex:1;min-width:0;height:46px;font:inherit;font-size:.92rem;color:var(--ink);text-align:start}
+.field input::placeholder{color:var(--ink-2);opacity:.85}
+.field .si{position:absolute;left:calc(var(--s) + .8rem);top:50%;transform:translateY(-50%) scale(.3);opacity:0;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s;pointer-events:none;display:grid}
+.field .si.ok{color:var(--ok)}.field .si.bad{color:var(--danger-ink)}
+.fw{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.fw label,.fw .lb{font-size:.82rem;font-weight:600}
+.fw .help{font-size:.75rem;color:var(--ink-2);min-height:1.2em;transition:color .3s}
+.fw[data-state="sel"] .field{--st:var(--signal);--sw:14px}
+.fw[data-state="ok"] .field{--st:var(--ok);--sw:14px}
+.fw[data-state="ok"] .si.ok{opacity:1;transform:translateY(-50%) scale(1)}
+.fw[data-state="ok"] .help{color:var(--ok)}
+.fw[data-state="bad"] .field{--st:var(--danger);--sw:14px;background:color-mix(in srgb,var(--danger) 12%,var(--raised));animation:shake .42s}
+.fw[data-state="bad"] .si.bad{opacity:1;transform:translateY(-50%) scale(1)}
+.fw[data-state="bad"] .help{color:var(--danger-ink)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.combo{position:relative}
+.sel-b{cursor:pointer;color:var(--ink)}
+.sel-v{flex:1;min-width:0;text-align:start;font-size:.92rem}
+.sel-v.ph{color:var(--ink-2)}
+.sel-b .chev{transition:transform .3s;flex:none}
+.sel-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.list{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;margin:0;padding:8px;margin-right:12px;list-style:none;background:var(--overlay);max-height:280px;overflow:auto;box-shadow:0 16px 34px rgba(0,0,0,.38);animation:drop .22s cubic-bezier(.22,1,.36,1)}
+.list[hidden]{display:none}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.list li{position:relative;display:flex;align-items:center;gap:10px;padding:.62rem 1rem;cursor:pointer;font-size:.9rem;color:var(--ink)}
+.list li .t{flex:1;min-width:0}
+.list li .k{font-size:.7rem;color:var(--ink-2)}
+.list li.act{background:var(--raised)}
+.list li[aria-selected="true"]{font-weight:700}
+.list li[aria-selected="true"]::before{content:"";position:absolute;inset-block:0;right:0;width:5px;background:var(--signal)}
+.list li .ck{width:16px;height:16px;color:var(--signal-ink);opacity:0}
+.list li[aria-selected="true"] .ck{opacity:1}
+.list mark{background:none;color:var(--signal-ink);font-weight:800}
+.list .cnt{padding:.4rem 1rem;font-size:.72rem;color:var(--ink-2)}
+.list .none{padding:.9rem 1rem;color:var(--ink-2);font-size:.88rem}
+.shim{height:12px;margin:14px 1rem;background:linear-gradient(90deg,var(--raised),var(--card),var(--raised));background-size:200% 100%;animation:shim 1s linear infinite}
+.shim:nth-child(2){width:70%}.shim:nth-child(3){width:50%}
+@keyframes shim{to{background-position:-200% 0}}
+.sb{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--ink-2);margin-inline-start:-6px;transition:color .2s,transform .2s}
+.sb:hover{color:var(--signal-ink);transform:scale(1.1)}
+.sb:focus-visible{outline:2px solid var(--focus)}
+.sb .i{width:22px;height:22px}
+.sb .sp{display:none;animation:spin .8s linear infinite}
+.sb.busy .ic-s{display:none}.sb.busy .sp{display:block;color:var(--violet-ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cl{appearance:none;border:0;background:none;color:var(--ink-2);cursor:pointer;width:28px;height:28px;flex:none;display:grid;place-items:center}
+.cl[hidden]{display:none}
+.cl:hover{color:var(--ink)}
+.sw-t{--s:8px;position:relative;width:52px;height:28px;border:0;padding:0;background:var(--overlay);cursor:pointer;transition:background .2s}
+.sw-t::after{content:"";position:absolute;top:4px;inset-inline-start:5px;width:20px;height:20px;background:var(--ink);clip-path:polygon(calc(20px*var(--tan)) 0,100% 0,calc(100% - 20px*var(--tan)) 100%,0 100%);transition:inset-inline-start .2s,background .2s}
+.sw-t[aria-checked="true"]{background:var(--violet-deep)}
+.sw-t[aria-checked="true"]::after{inset-inline-start:calc(100% - 25px);background:#fff}
+.sw-t:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--focus)}
+.chk{appearance:none;width:22px;height:22px;margin:0;border:0;background:var(--overlay);cursor:pointer;transform:skewX(-15deg);display:grid;place-items:center}
+.chk:checked{background:var(--violet-deep)}
+.chk:checked::after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.chk:focus-visible,.rad:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rad{appearance:none;width:22px;height:22px;margin:0;border:0;border-radius:50%;background:var(--overlay);cursor:pointer;display:grid;place-items:center}
+.rad:checked{background:var(--violet-deep)}
+.rad:checked::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff}
+.opt{display:inline-flex;align-items:center;gap:10px;font-size:.9rem;cursor:pointer}
+
+/* ---------- C-06 badges ---------- */
+.badge{--s:8px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem;line-height:1;padding:.5rem calc(.9rem + var(--s));background:var(--raised);color:var(--ink-2)}
+.badge .i{width:14px;height:14px}
+.b-v{background:var(--violet-deep);color:#fff}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-sig{background:var(--signal);color:var(--on-signal)}
+.b-d{background:color-mix(in srgb,var(--danger) 20%,var(--surface));color:var(--danger-ink)}
+
+/* ---------- C-07 course card ----------
+   Corner cuts use the same 15deg: the cut rises --cy and runs --cy*tan(15deg) sideways.
+   Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
+.cw{position:relative;min-width:0;transition:filter .45s,transform .35s}
+.cw:hover{transform:translateY(-3px);filter:drop-shadow(0 12px 24px color-mix(in srgb,var(--signal) 16%,transparent))}
+.cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
+.cw::before{top:-4px;right:0;width:34%;height:3px;transform:scaleX(0);transform-origin:right}
+.cw::after{left:-4px;bottom:0;width:3px;height:34%;transform:scaleY(0);transform-origin:bottom}
+.cw:hover::before{transform:none}.cw:hover::after{transform:none}
+.course{--cy:44px;--cx:calc(var(--cy)*var(--tan));position:relative;background:var(--card);overflow:hidden;clip-path:polygon(var(--cx) 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%,0 var(--cy))}
+.cb{position:absolute;z-index:3;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.cb.a{top:0;left:0;height:var(--cy);width:calc(var(--cx) + 12px);clip-path:polygon(var(--cx) 0,calc(var(--cx) + 12px) 0,12px 100%,0 100%);transform:translateX(calc(-1*var(--cx) - 16px))}
+.cb.b{bottom:0;right:0;height:var(--cy);width:calc(var(--cx) + 12px);clip-path:polygon(100% 0,calc(100% - 12px) 0,0 100%,12px 100%);transform:translateX(calc(var(--cx) + 16px))}
+.cw:hover .cb{transform:none}
+.cover{position:relative;aspect-ratio:16/9;background:var(--violet-deep)}
+.cover>svg{position:absolute;inset:0;width:100%;height:100%}
+.cover::after{content:"";position:absolute;inset-inline:0;bottom:0;height:55%;background:linear-gradient(to top,var(--card),transparent);pointer-events:none}
+.cover .badge{position:absolute;bottom:12px;right:14px;z-index:2}
+.heart{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(8,11,25,.6);color:#fff;backdrop-filter:blur(6px);cursor:pointer;transition:transform .2s}
+.heart:hover{transform:scale(1.1)}
+.heart[aria-pressed="true"]{color:var(--danger-ink)}
+.heart[aria-pressed="true"] svg{fill:currentColor}
+.heart:focus-visible{outline:2px solid var(--focus)}
+.c-body{padding:8px 11% 5.5%;display:grid;gap:10px}
+.c-body h3{display:flex;align-items:center;gap:12px;font:800 1.15rem/1.5 var(--font)}
+.c-body h3::before{content:"";flex:none;width:12px;height:22px;background:var(--signal);transform:skewX(-15deg)}
+.c-mid{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.c-mid .by{font-size:.85rem;color:var(--ink-2)}
+.price{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--ink-2);white-space:nowrap}
+.price::before{content:"";width:2px;height:22px;background:var(--lt);opacity:.6;transform:skewX(-15deg)}
+.price b{font:800 1rem/1 var(--font);color:var(--ink)}
+.price.free b{color:var(--ok)}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:.8rem;color:var(--ink-2)}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta .i{width:16px;height:16px}
+.meta .star{color:var(--signal-ink)}
+
+/* ---------- C-08 instructor ---------- */
+.inst{position:relative;display:flex;align-items:center;gap:20px;max-width:600px;background:var(--card);padding:24px calc(26px + var(--s)) 24px calc(96px + var(--s))}
+.inst::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(56px + var(--s)*1.5);background:var(--violet-deep);transform:skewX(-15deg)}
+.deco{position:absolute;top:12px;left:calc(var(--s) + 22px);display:flex;gap:5px}
+.deco i{width:26px;height:5px;background:var(--lt);opacity:.55;transform:skewX(-15deg)}
+.deco i:first-child{opacity:1}
+.av{--s:30px;flex:none;width:112px;height:112px;overflow:hidden;background:var(--violet-deep)}
+.av svg{display:block;width:100%;height:100%}
+.inst h3{display:flex;align-items:center;gap:8px;font:800 1.2rem/1.5 var(--font)}
+.inst h3 .i{color:var(--signal-ink);width:22px;height:22px}
+.inst p{font-size:.88rem;color:var(--ink-2)}
+.tl{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--violet-ink);font-weight:700;font-size:.88rem;text-decoration:none}
+.tl .i{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.tl:hover .i{transform:translateX(-4px)}
+.tl:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.acc summary .n{white-space:nowrap;flex:none}
+.acc summary>span:not(.n){flex:1;min-width:0}
+@media (max-width:560px){.hero-in{padding-block:36px}}
+.inst>div:not(.av){flex:1;min-width:0}
+@media (max-width:520px){
+  .inst{flex-direction:column;align-items:flex-start;gap:6px;padding:24px calc(var(--s)*.8 + 30px) 24px calc(var(--s)*.4 + 14px)}
+  .inst::after{width:calc(22px + var(--s)*1.5)}
+  .av{clip-path:none;width:104px;height:104px;margin-bottom:8px}
+  .av svg{width:100%;height:100%}
+  .inst>div:not(.av){display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .inst .tl{margin-top:6px}
+  .deco{display:none}
+}
+
+/* ---------- C-09 accordion ---------- */
+.acc details{background:var(--raised);margin-bottom:8px;overflow:hidden;position:relative}
+.acc details[open]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--signal)}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;font-weight:700;background:var(--overlay)}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.acc summary .n{margin-inline-start:auto;font-size:.75rem;color:var(--ink-2);font-weight:500}
+.acc summary .i{transition:transform .2s;color:var(--ink-2)}
+.acc details[open] summary .i{transform:rotate(180deg);color:var(--signal-ink)}
+.acc .lessons{margin:0;padding:0 18px 14px;list-style:none;display:grid;gap:2px;font-size:.88rem;color:var(--ink-2)}
+.acc .lessons li{display:flex;align-items:center;gap:10px;padding:8px 0}
+.acc .lessons .i{width:16px;height:16px;color:var(--violet-ink)}
+.acc .lessons .dur{margin-inline-start:auto;font-size:.75rem}
+
+/* ---------- C-10 tabs ---------- */
+.menu{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.menu a{flex:none;padding:12px 16px;color:var(--ink-2);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.menu a:hover{color:var(--ink)}
+.menu a[aria-current]{color:var(--ink);border-color:var(--signal)}
+.menu a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.tab{--s:10px;flex:none;border:0;cursor:pointer;background:var(--raised);color:var(--ink-2);font-weight:700;font-size:.88rem;min-height:42px;padding:.4rem calc(1.2rem + var(--s));transition:background .15s,color .15s}
+.tab:hover{color:var(--ink);background:var(--overlay)}
+.tab[aria-selected="true"]{background:var(--signal);color:var(--on-signal)}
+.tab:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--focus)}
+.panel{margin-top:14px;padding:16px 18px;background:var(--bg);color:var(--ink-2);font-size:.9rem;min-height:70px}
+
+/* ---------- C-11 player ---------- */
+.player{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0A0E20;max-width:760px;color:#fff;isolation:isolate}
+.player>svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.bigplay{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(48,42,120,.82);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:transform .2s,opacity .2s}
+.bigplay:hover{transform:scale(1.07)}
+.bigplay .i{width:34px;height:34px}
+.bigplay:focus-visible{outline:3px solid var(--focus)}
+.player.playing .bigplay{opacity:0;pointer-events:none}
+.ctl{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px 16px 12px;background:linear-gradient(to top,rgba(8,11,25,.92),transparent);direction:ltr}
+.ib{border:0;background:none;color:#fff;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;flex:none}
+.ib:hover{background:rgba(255,255,255,.14)}
+.ib:focus-visible{outline:2px solid var(--focus)}
+.seek{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:none}
+.seek:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+.seek i{flex:1;min-width:1px;background:rgba(255,255,255,.28);height:var(--h);transition:background .1s}
+.seek i.on{background:var(--signal)}
+.time{font:500 .75rem/1 var(--font);flex:none;color:#e8ebf8}
+.q{--s:6px;flex:none;border:0;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:.72rem;padding:.4rem calc(.7rem + var(--s))}
+@media (max-width:520px){.ctl{gap:6px;padding-inline:8px}.q,.vol{display:none}.bigplay{width:60px;height:60px}}
+
+/* ---------- C-12 toast ---------- */
+.toast{--s:12px;position:relative;display:flex;align-items:center;gap:12px;min-width:min(340px,100%);padding:14px calc(1.6rem + var(--s)) 14px 3.6rem;background:var(--raised);color:var(--ink);font-weight:600;font-size:.9rem}
+.toast::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:22px;background:var(--tc);clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+.toast .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:var(--on-signal);flex:none}
+.toast.ok{--tc:var(--ok)}.toast.er{--tc:var(--danger)}.toast.in{--tc:var(--violet)}
+.toast.er .ic,.toast.in .ic{color:#fff}
+.toast .ic .i{width:18px;height:18px;stroke-width:2.5}
+#toasts{position:fixed;z-index:70;inset-inline:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-inline:16px}
+#toasts .toast{animation:up .25s ease-out;pointer-events:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));background:var(--overlay)}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+
+/* ---------- C-13 progress ---------- */
+.bar{height:10px;background:var(--overlay);position:relative;--s:6px;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);flex:1;min-width:140px}
+.bar>i{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p);background:linear-gradient(to left,var(--violet),var(--violet-deep))}
+.steps{display:flex;gap:4px;flex:1;min-width:200px}
+.steps i{flex:1;height:10px;background:var(--overlay);--s:5px;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+.steps i.on{background:var(--violet)}
+.steps i.now{background:var(--signal)}
+.ringp{position:relative;width:96px;height:96px}
+.ringp svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ringp b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.1rem}
+
+/* ---------- C-14 icons ---------- */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;background:var(--bg);color:var(--violet-ink)}
+.icons .i{width:26px;height:26px}
+.icons small{font:500 .66rem/1 var(--mono);color:var(--ink-2);direction:ltr}
+
+/* ---------- C-15 graphics ---------- */
+.gfx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.tile{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0A0E20}
+.tile>svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .lab{position:absolute;inset-inline:12px;bottom:10px;font:600 .72rem/1 var(--mono);color:#cfd5ee;direction:ltr}
+.slashes{background:repeating-linear-gradient(105deg,var(--signal) 0 14px,transparent 14px 34px) top right/100% 46% no-repeat,linear-gradient(135deg,#302A78,#0A0E20)}
+.grid-t{background:
+  linear-gradient(#ffffff14 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/28px 28px,#0A0E20}
+.grid-t::before,.grid-t::after{content:"+";position:absolute;color:var(--signal);font:400 1.4rem/1 var(--mono)}
+.grid-t::before{top:10px;left:12px}.grid-t::after{bottom:30px;right:12px}
+
+/* ---------- C-16 hero ---------- */
+.hero{--hi:#EEF1FB;--hi2:#B4BCDA;--hs:var(--signal);--hg:rgba(255,255,255,.12);position:relative;overflow:hidden;background:#080B19;color:var(--hi);min-height:380px;display:grid;align-items:center;isolation:isolate}
+.hero[data-tone="light"]{--hi:#0E1230;--hi2:#3A4166;--hs:#302A78;--hg:rgba(255,255,255,.8)}
+.hero *{transition:color .45s,background .45s}
+.hero>svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero-in{padding:44px clamp(20px,5vw,56px);max-width:560px;display:grid;gap:18px}
+.hero h2{font:900 clamp(2rem,5.5vw,3.3rem)/1.3 var(--font);text-wrap:balance;color:var(--hi)}
+.hero p{color:var(--hi2);max-width:44ch}
+.hero .sub{font-weight:700;color:var(--hs)}
+.hero .btn-g{--c:#EEF1FB;--face:#EEF1FB;--ct:#0B0D1C;--ft:#0B0D1C}
+.hero .btn-g:hover:not(:disabled),.hero .btn-g.is-hover{--c:var(--violet)}
+.hero{--sb:#C9CEE6;--sbt:#0B0D1C;--sbt2:#2A3157}
+.hero[data-tone="light"]{--sb:#302A78;--sbt:#fff;--sbt2:#D9DAF5}
+.hero[data-tone="light"] .btn-p{--c:#0E1230;--ct:#fff;--face:#C9CEE6;--ft:#0E1230}
+.hero[data-tone="light"] .btn-g{--c:#302A78;--face:#302A78;--ct:#fff;--ft:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:10px;margin-top:6px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{--s:10px;background:var(--sb);padding:10px 1.2rem;min-width:120px;text-align:center}
+.stat b{display:block;font:800 1.3rem/1.3 var(--font);color:var(--sbt)}
+.stat small{display:block;font-size:.72rem;color:var(--sbt2);white-space:nowrap}
+
+footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.5a1 1 0 001 .8h8.6a1 1 0 001-.8L19 8H6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 015.5 5.8"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><rect x="5" y="12" width="14" height="8"/><path d="M12 8v12M12 8S10 3.5 7.5 5 8.5 8 12 8zm0 0s2-4.5 4.5-3S15.5 8 12 8z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><polygon points="12,3 14.8,9 21,9.7 16.4,14 17.8,20.5 12,17.3 6.2,20.5 7.6,14 3,9.7 9.2,9"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5v14M19 5L9 12l10 7z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5v14M5 5l10 7-10 7z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-vcheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+<symbol id="i-spin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 019 9"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6l-6 6 6 6"/></symbol>
+</svg>
+
+<div dir="rtl" lang="fa">
+
+<div class="nav"><div class="wrap nav-in">
+  <span class="logo" aria-label="MSI (لوگوی موقت)"><b>MSI</b><i></i><i></i><i></i></span>
+  <nav class="idx" aria-label="فهرست بخش‌ها">
+    <a class="sk" href="#c01">C-01</a><a class="sk" href="#c02">C-02</a><a class="sk" href="#c03">C-03</a><a class="sk" href="#c04">C-04</a>
+    <a class="sk" href="#c05">C-05</a><a class="sk" href="#c06">C-06</a><a class="sk" href="#c07">C-07</a><a class="sk" href="#c08">C-08</a>
+    <a class="sk" href="#c09">C-09</a><a class="sk" href="#c10">C-10</a><a class="sk" href="#c11">C-11</a><a class="sk" href="#c12">C-12</a>
+    <a class="sk" href="#c13">C-13</a><a class="sk" href="#c14">C-14</a><a class="sk" href="#c15">C-15</a><a class="sk" href="#c16">C-16</a>
+  </nav>
+  <button class="theme" id="themeBtn" type="button" aria-label="تغییر تم"><svg class="i"><use href="#i-sliders"/></svg></button>
+</div></div>
+
+<header class="head"><div class="wrap">
+  <h1>سیستم طراحی <em>MSI</em></h1>
+  <p>پیش‌نویس برای اشکال‌گیری. همه‌چیز فقط HTML، CSS، JS و SVG است و هیچ عکسی ندارد. هر بخش یک کد دارد؛ در بازخورد فقط کد را بنویس، مثلاً «C-04 دکمه‌ی فرعی کم‌رنگ است».</p>
+  <div class="rules">
+    <div><b>داده‌ها نمونه‌اند</b>نام‌ها، امتیازها و عددها فقط برای نمایش‌اند. قیمت، درصد و آمار واقعی از پنل ادمین می‌آید و در طرح ثابت نمی‌شود.</div>
+    <div><b>تم تیره و روشن</b>دکمه‌ی بالا سمت چپ تم را عوض می‌کند. تیره مبناست؛ روشن همان توکن‌ها با مقدار دیگر.</div>
+    <div><b>لوگو موقت است</b>تا فایل SVG لوگوی اصلی نرسد، همین نشانه‌ی ساده‌ی متنی جایش را می‌گیرد.</div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<!-- C-01 -->
+<section class="spec" id="c01">
+  <div class="spec-h"><span class="code sk">C-01</span><h2>پالت رنگ</h2><p>روی هر رنگ بزنی، کد هگز کپی می‌شود. مبنا برد دوم است.</p></div>
+  <div class="stage"><div class="sw" id="swatches"></div></div>
+  <div class="note">
+    <span><b>تصمیم:</b> دو برد اولیه با هم نمی‌خواندند (Surface و Danger). اینجا برد دوم مبناست و قرمز <span class="lat">#DA1030</span> و بنفش <span class="lat">#9E77AC</span> همان‌هایی هستند که الان در <span class="lat">index.css</span> داریم.</span>
+    <span><b>قاعده:</b> زرد در تم روشن هرگز رنگ متن نیست. فقط پس‌زمینه با متن تیره است؛ برای متن زردنما از <span class="lat">--signal-ink</span> استفاده می‌شود.</span>
+  </div>
+</section>
+
+<!-- C-02 -->
+<section class="spec" id="c02">
+  <div class="spec-h"><span class="code sk">C-02</span><h2>تایپوگرافی</h2><p>فونت وزیرمتن (Vazirmatn). عددها در نمونه‌ها فارسی نوشته شده‌اند؛ در اپ با <span class="lat">toLocaleString('fa-IR')</span> می‌آید.</p></div>
+  <div class="stage">
+    <div class="ty"><small>Display 900 · 51/61</small><div class="t-display">دنیای موسیقی</div></div>
+    <div class="ty"><small>Bold 800 · 32/40</small><div class="t-bold">آموزش موسیقی با تکنولوژی روز</div></div>
+    <div class="ty"><small>Semibold 700 · 24/32</small><div class="t-semi">میکس و مسترینگ حرفه‌ای</div></div>
+    <div class="ty"><small>Medium 500 · 18/26</small><div class="t-med">آشنایی با اصول و مبانی دیجی و ساختار ریتمیک</div></div>
+    <div class="ty"><small>Regular 400 · 14/22</small><div class="t-reg">این دوره شما را از صفر تا اجرای یک آهنگ کامل در استودیوی خانگی همراهی می‌کند، با تمرین‌های عملی در هر فصل.</div></div>
+    <div class="ty"><small>Caption 400 · 12/18</small><div class="t-cap">آخرین به‌روزرسانی · ۱۴۰۵/۱۰/۰۷</div></div>
+  </div>
+  <div class="note"><span><b>قاعده:</b> برای متن فارسی هیچ‌وقت letter-spacing یا حروف بزرگ نمی‌گذاریم، چون اتصال حروف می‌شکند. فاصله‌ی حروف فقط برای برچسب‌های لاتین و عدد مجاز است.</span></div>
+</section>
+
+<!-- C-03 -->
+<section class="spec" id="c03">
+  <div class="spec-h"><span class="code sk">C-03</span><h2>لایه‌ها و فاصله‌ها</h2><p>چهار سطح پشت‌سرهم و یک مقیاس فاصله‌ی ضریب چهار.</p></div>
+  <div class="stage">
+    <div class="stage-t">لایه‌های سطح</div>
+    <div class="layer" style="background:var(--bg)"><div class="lh"><b>پس‌زمینه</b><small>--bg</small></div>
+        <div class="layer" style="background:var(--surface)"><div class="lh"><b>سطح</b><small>--surface</small></div>
+          <div class="layer" style="background:var(--raised)"><div class="lh"><b>بالاتر</b><small>--raised</small></div>
+            <div class="layer" style="background:var(--overlay)"><div class="lh"><b>روکش (منو، مودال)</b><small>--overlay</small></div></div>
+          </div></div></div>
+  </div>
+  <div class="stage">
+    <div class="stage-t">مقیاس فاصله</div>
+    <div class="space">
+      <div><i style="--w:4px"></i>۴</div><div><i style="--w:8px"></i>۸</div><div><i style="--w:12px"></i>۱۲</div><div><i style="--w:16px"></i>۱۶</div>
+      <div><i style="--w:24px"></i>۲۴</div><div><i style="--w:32px"></i>۳۲</div><div><i style="--w:48px"></i>۴۸</div><div><i style="--w:64px"></i>۶۴</div>
+    </div>
+  </div>
+  <div class="note"><span><b>قاعده:</b> هیچ کادری هم‌زمان خط دور و گوشه‌ی گرد ندارد. جداسازی فقط با اختلاف رنگ سطح‌هاست و شکل‌های مایل بدون خط دورند.</span>
+    <span><b>زاویه:</b> همه‌ی شکل‌های مایل (دکمه، کلید، برچسب، تب، فیلد، نوار، لوگو و گرافیک) دقیقاً ۱۵ درجه از خط عمودند. برش با ارتفاع هر عنصر حساب می‌شود تا زاویه با اندازه عوض نشود.</span></div>
+</section>
+
+<!-- C-04 -->
+<section class="spec" id="c04">
+  <div class="spec-h"><span class="code sk">C-04</span><h2>دکمه‌ها</h2><p>شکل موازی‌الاضلاع فقط روی پس‌زمینه است. متن راست می‌ماند و نمی‌چرخد.</p></div>
+  <div class="stage">
+    <div class="stage-t">انواع</div>
+    <div class="row" id="c04types">
+      <span class="fx"><button class="btn btn-p sk" type="button">شروع کنید <svg class="i go"><use href="#i-arrow"/></svg></button></span>
+      <button class="btn btn-s sk" type="button"><svg class="i"><use href="#i-play"/></svg>مشاهده دوره</button>
+      <button class="btn btn-g sk" type="button">اطلاعات بیشتر<svg class="i go"><use href="#i-arrow"/></svg></button>
+      <button class="btn btn-d sk" type="button"><svg class="i"><use href="#i-trash"/></svg>حذف</button>
+      <button class="btn btn-g sk" type="button" id="replay"><svg class="i"><use href="#i-play"/></svg>پخش دوباره‌ی ورود</button>
+      <span class="fx"><button class="btn btn-p sk" type="button"><svg class="i"><use href="#i-cart"/></svg>افزودن به سبد خرید</button></span>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-t">حالت‌ها (دکمه‌ی اصلی)</div>
+    <div class="row" style="gap:26px">
+      <div class="cell"><span class="fx"><button class="btn btn-p sk" type="button">افزودن به سبد</button></span><span class="cap">عادی</span></div>
+      <div class="cell"><span class="fx"><button class="btn btn-p sk is-hover" type="button">افزودن به سبد</button></span><span class="cap">Hover</span></div>
+      <div class="cell"><span class="fx"><button class="btn btn-p sk is-active" type="button">افزودن به سبد</button></span><span class="cap">Active</span></div>
+      <div class="cell"><button class="btn btn-p sk" type="button" disabled>افزودن به سبد</button><span class="cap">غیرفعال</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-t">اندازه‌ها</div>
+    <div class="row">
+      <button class="btn btn-s sk sm" type="button">کوچک · ۳۶</button>
+      <button class="btn btn-s sk" type="button">متوسط · ۴۴</button>
+      <button class="btn btn-s sk lg" type="button">بزرگ · ۵۴</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-t">ساده، اکسنت، خطر: حالت عادی و هاور کنار هم</div>
+    <div class="mx">
+      <span>عادی</span><button class="btn btn-s sk" type="button">ساده</button><button class="btn btn-p sk" type="button">اکسنت</button><button class="btn btn-d sk" type="button">خطر</button>
+      <span>هاور</span><button class="btn btn-s sk is-hover" type="button">ساده</button><button class="btn btn-p sk is-hover" type="button">اکسنت</button><button class="btn btn-d sk is-hover" type="button">خطر</button>
+    </div>
+  </div>
+  <div class="note">
+    <span><b>انیمیشن:</b> هاور نرم است (حدود نیم ثانیه) و یک درخشش هم‌رنگ دور دکمه می‌افتد. نوار رنگی عقب می‌نشیند، رو به رنگ ملایم می‌شود و دو خط نازک از بالا و پایین می‌آیند. ورود دکمه‌ها هنگام دیده‌شدن اجرا می‌شود؛ با دکمه‌ی بالا دوباره ببین.</span>
+    <span><b>اشکال شناخته‌شده:</b> دو خط نازک بیرون دکمه‌اند و حدود ۷ پیکسل جا می‌خواهند. فاصله‌ی دکمه‌های کنار هم باید حداقل ۱۴ پیکسل باشد.</span>
+    <span class="dq"><b>سؤال:</b> انیمیشن ورود برای همه‌ی دکمه‌ها باشد یا فقط هیرو و صفحه‌ی اول؟</span>
+  </div>
+</section>
+
+<!-- C-05 -->
+<section class="spec" id="c05">
+  <div class="spec-h"><span class="code sk">C-05</span><h2>ورودی‌ها و کنترل‌ها</h2><p>همه‌ی فیلدها نوار کناری دارند که درون قاب قفل است: فوکوس بنفش، انتخاب‌شده زرد، تأییدشده سبز، خطا قرمز. زنده امتحان کن.</p></div>
+  <div class="stage">
+    <div class="cols">
+      <div class="fw"><label for="f1">جستجو</label>
+        <div class="combo" id="srch">
+          <div class="field sk">
+            <button class="sb" type="button" aria-label="جستجو"><svg class="i ic-s"><use href="#i-search"/></svg><svg class="i sp"><use href="#i-spin"/></svg></button>
+            <input id="f1" type="text" inputmode="search" autocomplete="off" placeholder="نام دوره، مدرس یا موضوع…" role="combobox" aria-expanded="false" aria-controls="srl">
+            <button class="cl" type="button" aria-label="پاک کردن" hidden><svg class="i"><use href="#i-close"/></svg></button>
+          </div>
+          <ul class="list" id="srl" role="listbox" hidden></ul>
+        </div>
+        <span class="help">با اولین حرف جستجو شروع می‌شود. ذره‌بین هم دکمه‌ی جستجوست.</span></div>
+      <div class="fw" id="selw"><span class="lb" id="f2l">دسته‌بندی</span>
+        <div class="combo">
+          <button class="field sk sel-b" id="selb" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="sell" aria-labelledby="f2l selv"><span class="sel-v ph" id="selv">یک دسته را انتخاب کنید…</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+          <ul class="list" id="sell" role="listbox" hidden>
+            <li role="option" id="o0" aria-selected="false"><span class="t">تولید موسیقی</span><svg class="i ck"><use href="#i-check"/></svg></li>
+            <li role="option" id="o1" aria-selected="false"><span class="t">میکس و مسترینگ</span><svg class="i ck"><use href="#i-check"/></svg></li>
+            <li role="option" id="o2" aria-selected="false"><span class="t">طراحی صدا</span><svg class="i ck"><use href="#i-check"/></svg></li>
+            <li role="option" id="o3" aria-selected="false"><span class="t">آهنگسازی</span><svg class="i ck"><use href="#i-check"/></svg></li>
+            <li role="option" id="o4" aria-selected="false"><span class="t">تئوری موسیقی</span><svg class="i ck"><use href="#i-check"/></svg></li>
+          </ul>
+        </div>
+        <span class="help">پنل سفارشی است و با کیبورد (بالا، پایین، Enter، Esc) کار می‌کند.</span></div>
+      <div class="fw" id="phw"><label for="f3">شماره‌ی موبایل</label>
+        <div class="field sk has-si"><input id="f3" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹"><span class="si ok"><svg class="i"><use href="#i-vcheck"/></svg></span><span class="si bad"><svg class="i"><use href="#i-alert"/></svg></span></div>
+        <span class="help" id="f3h">شماره‌ی ۱۱ رقمی که با ۰۹ شروع می‌شود.</span>
+        <div><button class="btn btn-p sk sm" id="sendBtn" type="button" disabled>ارسال کد <svg class="i go"><use href="#i-arrow"/></svg></button></div></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-t">حالت‌های فیلد</div>
+    <div class="cols">
+      <div class="fw"><span class="lb">عادی</span><div class="field sk"><input readonly placeholder="نام و نام خانوادگی"></div></div>
+      <div class="fw"><span class="lb">فوکوس</span><div class="field sk is-focus"><input readonly value="سا"></div></div>
+      <div class="fw" data-state="sel"><span class="lb">انتخاب‌شده</span><div class="field sk"><input readonly value="میکس و مسترینگ"></div></div>
+      <div class="fw" data-state="ok"><span class="lb">تأییدشده</span><div class="field sk has-si"><input readonly value="۰۹۱۲۳۴۵۶۷۸۹"><span class="si ok"><svg class="i"><use href="#i-vcheck"/></svg></span><span class="si bad"><svg class="i"><use href="#i-alert"/></svg></span></div><span class="help">شماره تأیید شد.</span></div>
+      <div class="fw" data-state="bad"><span class="lb">خطا</span><div class="field sk has-si"><input readonly value="۰۹۱۲"><span class="si ok"><svg class="i"><use href="#i-vcheck"/></svg></span><span class="si bad"><svg class="i"><use href="#i-alert"/></svg></span></div><span class="help">شماره‌ی موبایل باید ۱۱ رقم باشد.</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="row" style="gap:28px">
+      <label class="opt"><button class="sw-t sk" type="button" role="switch" aria-checked="true"></button>اعلان‌ها</label>
+      <label class="opt"><button class="sw-t sk" type="button" role="switch" aria-checked="false"></button>پخش خودکار</label>
+      <label class="opt"><input class="chk" type="checkbox" checked>قوانین را می‌پذیرم</label>
+      <label class="opt"><input class="chk" type="checkbox">خبرنامه</label>
+      <label class="opt"><input class="rad" type="radio" name="r" checked>کیفیت خودکار</label>
+      <label class="opt"><input class="rad" type="radio" name="r">۷۲۰</label>
+    </div>
+  </div>
+  <div class="note">
+    <span><b>اصلاح شد:</b> متن «انتخاب دسته‌بندی» بالا می‌رفت چون از <span class="lat">select</span> بومی استفاده می‌کردم. حالا دکمه‌ی سفارشی با چینش مرکزی است.</span>
+    <span class="dq"><b>سؤال:</b> نتیجه‌های جستجو فعلاً فهرست ساده‌اند. بعداً کارت کوچک (کاور، مدرس، قیمت) هم شود؟</span>
+  </div>
+</section>
+
+<!-- C-06 -->
+<section class="spec" id="c06">
+  <div class="spec-h"><span class="code sk">C-06</span><h2>برچسب‌ها</h2><p>وضعیت دوره و کاربر. رنگ هر برچسب فقط یک معنی دارد.</p></div>
+  <div class="stage"><div class="row">
+    <span class="badge b-v sk"><svg class="i f"><use href="#i-star"/></svg>پرفروش</span>
+    <span class="badge b-ok sk"><svg class="i"><use href="#i-check"/></svg>تکمیل شد</span>
+    <span class="badge sk">پیش‌نمایش</span>
+    <span class="badge b-v sk"><svg class="i"><use href="#i-wave"/></svg>جدید</span>
+    <span class="badge b-sig sk"><svg class="i"><use href="#i-bolt"/></svg>پیشنهاد ویژه</span>
+    <span class="badge b-d sk"><svg class="i"><use href="#i-alert"/></svg>محدود</span>
+  </div></div>
+  <div class="note"><span class="dq"><b>سؤال:</b> «پیشنهاد ویژه» و «محدود» به تخفیف و کمپین نزدیک‌اند که تا بعد از MVP بسته است. اینجا فقط ظاهرشان طراحی شده و در MVP استفاده نمی‌شوند.</span></div>
+</section>
+
+<!-- C-07 -->
+<section class="spec" id="c07">
+  <div class="spec-h"><span class="code sk">C-07</span><h2>کارت دوره</h2><p>طرح فیگمای تو، با پالت و زاویه‌ی ثابت ما. گوشه‌ها هم با همان ۱۵ درجه بریده شده‌اند. موس را روی کارت ببر.</p></div>
+  <div class="stage"><div class="cols">
+    <div class="cw"><article class="course">
+      <span class="cb a"></span><span class="cb b"></span>
+      <div class="cover"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" data-cover="3" aria-hidden="true"></svg>
+        <button class="heart" type="button" aria-pressed="false" aria-label="ذخیره در علاقه‌مندی‌ها"><svg class="i"><use href="#i-heart"/></svg></button>
+        <span class="badge b-v sk"><svg class="i f"><use href="#i-star"/></svg>پرفروش</span></div>
+      <div class="c-body"><h3>میکس و مسترینگ حرفه‌ای</h3>
+        <div class="c-mid"><p class="by">نام مدرس</p><span class="price"><b>۹٬۰۰۰٬۰۰۰</b> تومان</span></div>
+        <div class="meta"><span><svg class="i"><use href="#i-clock"/></svg>۱۵ ساعت</span><span><svg class="i"><use href="#i-users"/></svg>۱٫۲ هزار</span><span class="star"><svg class="i f"><use href="#i-star"/></svg>۴٫۸</span></div></div>
+    </article></div>
+    <div class="cw"><article class="course">
+      <span class="cb a"></span><span class="cb b"></span>
+      <div class="cover"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" data-cover="8" aria-hidden="true"></svg>
+        <button class="heart" type="button" aria-pressed="true" aria-label="ذخیره در علاقه‌مندی‌ها"><svg class="i"><use href="#i-heart"/></svg></button>
+        <span class="badge b-v sk"><svg class="i"><use href="#i-wave"/></svg>جدید</span></div>
+      <div class="c-body"><h3>طراحی صدا با سینتی‌سایزر</h3>
+        <div class="c-mid"><p class="by">نام مدرس</p><span class="price"><b>۱٬۲۵۰٬۰۰۰</b> تومان</span></div>
+        <div class="meta"><span><svg class="i"><use href="#i-clock"/></svg>۹ ساعت</span><span><svg class="i"><use href="#i-users"/></svg>۸۰۰</span><span class="star"><svg class="i f"><use href="#i-star"/></svg>۴٫۶</span></div></div>
+    </article></div>
+    <div class="cw"><article class="course">
+      <span class="cb a"></span><span class="cb b"></span>
+      <div class="cover"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" data-cover="14" aria-hidden="true"></svg>
+        <button class="heart" type="button" aria-pressed="false" aria-label="ذخیره در علاقه‌مندی‌ها"><svg class="i"><use href="#i-heart"/></svg></button>
+        <span class="badge b-ok sk"><svg class="i"><use href="#i-check"/></svg>تکمیل شد</span></div>
+      <div class="c-body"><h3>مبانی آهنگسازی الکترونیک</h3>
+        <div class="c-mid"><p class="by">نام مدرس</p><span class="price free"><b>رایگان</b></span></div>
+        <div class="meta"><span><svg class="i"><use href="#i-clock"/></svg>۱۲ ساعت</span><span><svg class="i"><use href="#i-users"/></svg>۵٫۲ هزار</span><span class="star"><svg class="i f"><use href="#i-star"/></svg>۴٫۹</span></div></div>
+    </article></div>
+  </div></div>
+  <div class="note">
+    <span><b>جای قیمت:</b> ردیف دوم، روبه‌روی نام مدرس، با یک جداکننده‌ی مایل. قیمت‌ها نمونه‌اند و مقدار واقعی از پنل می‌آید. قیمت خط‌خورده و تخفیف طراحی نشده، چون تا بعد از MVP بسته است.</span>
+    <span><b>حذف شد:</b> هشتگ‌ها. بقیه‌ی اجزای کارت فعلی سایت (امتیاز، دانشجو، ساعت) حفظ شده و با طرح جدید هماهنگ است.</span>
+    <span class="dq"><b>تصمیم:</b> گوشه‌ها ۱۵ درجه ماندند تا کل سایت یک زاویه داشته باشد. برای اینکه کارت فشرده نشود، ارتفاع برش از ۶۴ به ۴۴ پیکسل کم شد.</span>
+  </div>
+</section>
+
+<!-- C-08 -->
+<section class="spec" id="c08">
+  <div class="spec-h"><span class="code sk">C-08</span><h2>کارت مدرس</h2><p>طرح فیگمای تو: کارت و عکس هر دو مایل، نوار بنفش لبه‌ی راست، سه خط کوچک بالا. عکس موقتاً SVG است.</p></div>
+  <div class="stage">
+    <div class="inst sk">
+      <span class="deco"><i></i><i></i><i></i></span>
+      <div class="av sk"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4fd0"/><stop offset="1" stop-color="#1B2540"/></linearGradient></defs><rect width="120" height="120" fill="url(#avg)"/><circle cx="60" cy="50" r="19" fill="#c9b9e6"/><path d="M18 120c2-28 20-38 42-38s40 10 42 38z" fill="#9E77AC"/><path d="M38 48a22 22 0 0144 0" fill="none" stroke="#F4EB00" stroke-width="5" stroke-linecap="round"/><rect x="31" y="45" width="9" height="18" rx="4" fill="#F4EB00"/><rect x="80" y="45" width="9" height="18" rx="4" fill="#F4EB00"/></svg></div>
+      <div><h3>نام مدرس <svg class="i"><use href="#i-vcheck"/></svg></h3><p>آهنگساز و مدرس موسیقی الکترونیک</p>
+        <a class="tl" href="#c08">مشاهده پروفایل <svg class="i go"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- C-09 -->
+<section class="spec" id="c09">
+  <div class="spec-h"><span class="code sk">C-09</span><h2>آکاردئون (سرفصل دوره)</h2><p>با <span class="lat">details</span> بومی ساخته شده؛ بدون JS کار می‌کند.</p></div>
+  <div class="stage acc">
+    <details open><summary>فصل اول: مبانی دیجیتال و ساختار موسیقی<span class="n">۳ جلسه</span><svg class="i"><use href="#i-chev"/></svg></summary>
+      <ul class="lessons"><li><svg class="i"><use href="#i-play"/></svg>آشنایی با اصول صدا<span class="dur">۱۲:۴۰</span></li><li><svg class="i"><use href="#i-play"/></svg>ساختار ریتمیک و تمپو<span class="dur">۱۸:۰۵</span></li><li><svg class="i"><use href="#i-play"/></svg>اولین پروژه در DAW<span class="dur">۲۲:۱۰</span></li></ul></details>
+    <details><summary>فصل دوم: میکس و پردازش صدا<span class="n">۴ جلسه</span><svg class="i"><use href="#i-chev"/></svg></summary>
+      <ul class="lessons"><li><svg class="i"><use href="#i-play"/></svg>تعادل و پن<span class="dur">۱۴:۲۰</span></li></ul></details>
+    <details><summary>فصل سوم: افکت‌ها و خلاقیت صوتی<span class="n">۵ جلسه</span><svg class="i"><use href="#i-chev"/></svg></summary>
+      <ul class="lessons"><li><svg class="i"><use href="#i-play"/></svg>ریورب و دیلی<span class="dur">۱۶:۳۰</span></li></ul></details>
+  </div>
+</section>
+
+<!-- C-10 -->
+<section class="spec" id="c10">
+  <div class="spec-h"><span class="code sk">C-10</span><h2>نوار ناوبری و تب‌ها</h2><p>ناوبری سایت با خط زیرین زرد؛ تب‌های داخل صفحه با شکل مایل.</p></div>
+  <div class="stage">
+    <div class="menu" role="navigation" aria-label="نمونه"><a href="#c10" aria-current="page">خانه</a><a href="#c10">دوره‌ها</a><a href="#c10">آموزش‌ها</a><a href="#c10">درباره ما</a><a href="#c10">پشتیبانی</a></div>
+  </div>
+  <div class="stage">
+    <div class="tabs" role="tablist" aria-label="صفحه‌ی دوره" id="tabs">
+      <button class="tab sk" role="tab" aria-selected="true" aria-controls="tp" id="t1" type="button">معرفی دوره</button>
+      <button class="tab sk" role="tab" aria-selected="false" aria-controls="tp" id="t2" tabindex="-1" type="button">نظرات</button>
+      <button class="tab sk" role="tab" aria-selected="false" aria-controls="tp" id="t3" tabindex="-1" type="button">پرسش‌ها</button>
+      <button class="tab sk" role="tab" aria-selected="false" aria-controls="tp" id="t4" tabindex="-1" type="button">پرسش و پاسخ</button>
+    </div>
+    <div class="panel" id="tp" role="tabpanel" aria-labelledby="t1">در این دوره اصول ضبط، میکس و مسترینگ را قدم‌به‌قدم یاد می‌گیرید.</div>
+  </div>
+</section>
+
+<!-- C-11 -->
+<section class="spec" id="c11">
+  <div class="spec-h"><span class="code sk">C-11</span><h2>پلیر و کنترل‌ها</h2><p>فقط ظاهر کنترل‌هاست. پلیر واقعی همان hls.js فعلی است و این پوسته روی آن می‌نشیند. نوار پیشرفت شکل موج است.</p></div>
+  <div class="stage">
+    <div class="player" id="player">
+      <svg class="art" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" data-cover="21" aria-hidden="true"></svg>
+      <button class="bigplay" id="bigplay" type="button" aria-label="پخش"><svg class="i f"><use href="#i-play"/></svg></button>
+      <div class="ctl">
+        <button class="ib" id="pp" type="button" aria-label="پخش و توقف"><svg class="i f" id="ppi"><use href="#i-play"/></svg></button>
+        <button class="ib" type="button" aria-label="قبلی"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ib" type="button" aria-label="بعدی"><svg class="i"><use href="#i-next"/></svg></button>
+        <div class="seek" id="seek" role="slider" tabindex="0" aria-label="موقعیت پخش" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"></div>
+        <span class="time" id="time">۰۴:۳۲ / ۱۸:۰۰</span>
+        <button class="q sk" type="button" aria-label="کیفیت">خودکار</button>
+        <button class="ib vol" type="button" aria-label="صدا"><svg class="i"><use href="#i-vol"/></svg></button>
+        <button class="ib" type="button" aria-label="تمام‌صفحه"><svg class="i"><use href="#i-full"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="dq"><b>سؤال:</b> کنترل‌ها و نوار پیشرفت را چپ‌به‌راست گذاشتم (رسم پلیرها). اگر راست‌به‌چپ بخواهی، یک تغییر کوچک است.</span>
+    <span><b>اشکال شناخته‌شده:</b> در حالت راست‌به‌چپ، فلش «قبلی/بعدی» باید جهت جلسه‌ها را دنبال کند. در پیاده‌سازی با ترتیب جلسه‌ها می‌سنجیم.</span>
+  </div>
+</section>
+
+<!-- C-12 -->
+<section class="spec" id="c12">
+  <div class="spec-h"><span class="code sk">C-12</span><h2>اعلان</h2><p>سه نوع. با دکمه‌ها زنده امتحان کن؛ بعد از چند ثانیه خودش می‌رود.</p></div>
+  <div class="stage">
+    <div class="row" style="margin-bottom:18px">
+      <button class="btn btn-s sk sm" type="button" data-toast="ok">اعلان موفق</button>
+      <button class="btn btn-g sk sm" type="button" data-toast="in">اعلان اطلاعات</button>
+      <button class="btn btn-d sk sm" type="button" data-toast="er">اعلان خطا</button>
+    </div>
+    <div class="row">
+      <div class="toast ok sk"><span class="ic"><svg class="i"><use href="#i-check"/></svg></span>دوره با موفقیت خریداری شد</div>
+      <div class="toast in sk"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>جلسه‌ی جدید اضافه شد</div>
+      <div class="toast er sk"><span class="ic"><svg class="i"><use href="#i-close"/></svg></span>پرداخت انجام نشد</div>
+    </div>
+  </div>
+</section>
+
+<!-- C-13 -->
+<section class="spec" id="c13">
+  <div class="spec-h"><span class="code sk">C-13</span><h2>پیشرفت</h2><p>نوار، قطعه‌قطعه (جلسه‌ها) و حلقه.</p></div>
+  <div class="stage"><div class="row" style="gap:28px">
+    <div class="row" style="flex:1;min-width:240px"><div class="bar" style="--p:75%" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" aria-label="پیشرفت دوره"><i></i></div><b>۷۵٪</b></div>
+    <div class="row" style="flex:1;min-width:240px"><div class="steps" aria-label="۵ از ۸ جلسه"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i><i></i></div><span style="font-size:.85rem;color:var(--ink-2)">۵ از ۸ جلسه</span></div>
+    <div class="ringp"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9E77AC"/><stop offset="1" stop-color="#F4EB00"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="none" stroke="var(--overlay)" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="butt" stroke-dasharray="213.6" stroke-dashoffset="53.4"/></svg><b>۷۵٪</b></div>
+  </div></div>
+</section>
+
+<!-- C-14 -->
+<section class="spec" id="c14">
+  <div class="spec-h"><span class="code sk">C-14</span><h2>آیکون‌ها</h2><p>مجموعه‌ی SVG خطی با ضخامت ۱٫۷۵. در محصول نهایی می‌توان از کتابخانه‌ی متن‌باز Lucide هم استفاده کرد.</p></div>
+  <div class="stage"><div class="icons" id="icons"></div></div>
+</section>
+
+<!-- C-15 -->
+<section class="spec" id="c15">
+  <div class="spec-h"><span class="code sk">C-15</span><h2>عناصر گرافیکی</h2><p>جایگزین عکس‌ها: اسلش، میدان موج، شبکه با علامت‌های گوشه، و نویز.</p></div>
+  <div class="stage"><div class="gfx">
+    <div class="tile slashes"><span class="lab">slashes · css</span></div>
+    <div class="tile"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" data-waves="a" aria-hidden="true"></svg><span class="lab">wave field · svg+js</span></div>
+    <div class="tile grid-t"><span class="lab">grid + marks · css</span></div>
+    <div class="tile"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0"/></filter><radialGradient id="nb" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#4a3fb0"/><stop offset="1" stop-color="#080B19"/></radialGradient></defs><rect width="400" height="300" fill="url(#nb)"/><rect width="400" height="300" filter="url(#nz)" opacity=".35"/></svg><span class="lab">gradient + noise · svg</span></div>
+  </div></div>
+  <div class="note"><span><b>اشکال شناخته‌شده:</b> نویز و بلور روی گوشی‌های ضعیف کمی سنگین است؛ در پیاده‌سازی فقط برای هیرو و پس‌زمینه‌ی ثابت استفاده می‌شود و با «کاهش حرکت» خاموش می‌شود.</span></div>
+</section>
+
+<!-- C-16 -->
+<section class="spec" id="c16">
+  <div class="spec-h"><span class="code sk">C-16</span><h2>هیرو (ترکیب)</h2><p>پس‌زمینه تیره یا روشن یا رنگی باشد، سایت خودش روشنایی آن را می‌سنجد و رنگ متن را تنظیم می‌کند. سه پس‌زمینه را امتحان کن.</p></div>
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn btn-g sk sm" type="button" data-hbg="dark">پس‌زمینه‌ی تیره</button>
+    <button class="btn btn-g sk sm" type="button" data-hbg="light">پس‌زمینه‌ی روشن</button>
+    <button class="btn btn-g sk sm" type="button" data-hbg="photo">پس‌زمینه‌ی رنگی روشن</button>
+    <span class="badge b-v sk" id="toneBadge" aria-live="polite">…</span>
+  </div>
+  <div class="hero" id="hero" data-tone="dark">
+    <svg class="bg" id="heroBg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="hero-in">
+      <h2>دنیای موسیقی، فراتر از مرزها</h2>
+      <p class="sub">یاد بگیر • خلق کن • اجرا کن</p>
+      <p>دوره‌های موسیقی و صدا از مدرس‌های حرفه‌ای، با پشتیبانی و تمرین عملی.</p>
+      <div class="row"><span class="fx"><button class="btn btn-p sk lg" type="button">شروع کنید <svg class="i go"><use href="#i-arrow"/></svg></button></span><button class="btn btn-g sk lg" type="button">مشاهده دوره‌ها</button></div>
+      <div class="stats"><div class="stat sk"><b>۰۰۰</b><small>دوره (از پنل)</small></div><div class="stat sk"><b>۰۰۰</b><small>مدرس (از پنل)</small></div></div>
+    </div>
+  </div>
+  <div class="note">
+    <span><b>روش:</b> پس‌زمینه روی یک بوم کوچک کشیده می‌شود، روشنایی ناحیه‌ی زیر متن (طرف راست) میانگین گرفته می‌شود و با مقایسه‌ی کنتراست با سفید و مشکی رنگ متن انتخاب می‌شود.</span>
+    <span><b>برای تصویر آپلودی واقعی:</b> بهتر است روشنایی یک بار هنگام آپلود محاسبه و کنار تصویر ذخیره شود (تا روی سرور و مرورگر یکی باشد). در مرورگر هم همین روش با بوم کار می‌کند به شرط اینکه تصویر از همان دامنه یا با CORS بیاید.</span>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">پایان نمونه. هر مورد را با کدش بنویس تا اصلاح و بعد پیاده‌سازی کنیم.</div></footer>
+<div id="toasts" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  var FA='۰۱۲۳۴۵۶۷۸۹', fa=function(n){return String(n).replace(/\d/g,function(d){return FA[d]})};
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  var TAN=Math.tan(15*Math.PI/180); /* the one angle: 15deg */
+  var ro=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){fit(e.target)})}):null;
+  function fit(el){var h=el.offsetHeight;if(h)el.style.setProperty('--s',(h*TAN).toFixed(2)+'px')}
+  function watch(el){fit(el);if(ro)ro.observe(el)}
+  /* theme */
+  var root=document.documentElement;
+  $('#themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+
+  /* toast */
+  var ICON={ok:'i-check',in:'i-bell',er:'i-close'}, MSG={ok:'دوره با موفقیت خریداری شد',in:'جلسه‌ی جدید اضافه شد',er:'پرداخت انجام نشد'};
+  function toast(kind,msg){
+    var t=document.createElement('div');t.className='toast sk '+kind;
+    t.innerHTML='<span class="ic"><svg class="i"><use href="#'+ICON[kind]+'"/></svg></span><span></span>';
+    t.lastChild.textContent=msg||MSG[kind];
+    $('#toasts').appendChild(t);watch(t);setTimeout(function(){t.remove()},3200);
+  }
+  $$('[data-toast]').forEach(function(b){b.addEventListener('click',function(){toast(b.getAttribute('data-toast'))})});
+
+  /* swatches */
+  var SW=[['پس‌زمینه','--bg','#080B19'],['سطح','--surface','#11182A'],['بالاتر','--raised','#1B2540'],['بنفش عمیق','--violet-deep','#302A78'],['بنفش روشن','--violet','#9E77AC'],['تأکید (سیگنال)','--signal','#F4EB00'],['هشدار','--danger','#DA1030'],['موفق','--ok','#3DDC84']];
+  var sw=$('#swatches');
+  SW.forEach(function(s){
+    var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',s[0]+' '+s[2]);
+    b.innerHTML='<span class="chip sk" style="--c:var('+s[1]+')"></span><strong>'+s[0]+'</strong><small>'+s[1]+'</small><em class="lat">'+s[2]+' (تیره)</em>';
+    b.addEventListener('click',function(){
+      var ok=function(){toast('in','کپی شد: '+s[2])};
+      try{navigator.clipboard.writeText(s[2]).then(ok,function(){toast('in',s[2])})}catch(e){toast('in',s[2])}
+    });
+    sw.appendChild(b);
+  });
+
+  /* icons */
+  var IC=['play','pause','headphones','heart','download','cart','user','users','bell','gift','mail','share','trash','star','bookmark','sliders','layers','wave','cap','check','close','search','chev','vol','prev','next','alert','bolt','clock','full','arrow'];
+  $('#icons').innerHTML=IC.map(function(n){return '<div><svg class="i"><use href="#i-'+n+'"/></svg><small>'+n+'</small></div>'}).join('');
+
+  /* generated art */
+  function rnd(seed){var s=seed*7919+13;return function(){s=(s*9301+49297)%233280;return s/233280}}
+  function cover(svg){
+    var seed=+svg.getAttribute('data-cover'),r=rnd(seed),vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,id='cg'+seed+Math.round(W),n=Math.round(W/5.4),h='';
+    h+='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3fb0"/><stop offset="1" stop-color="#0E1530"/></linearGradient></defs><rect width="'+W+'" height="'+H+'" fill="url(#'+id+')"/>';
+    h+='<circle cx="'+(W*(.25+r()*.4))+'" cy="'+(H*.35)+'" r="'+(H*.45)+'" fill="#9E77AC" opacity=".16"/>';
+    for(var i=0;i<n;i++){var env=Math.sin((i+.5)/n*Math.PI),bh=6+(.35+r()*.65)*env*H*.5,x=8+i*(W-16)/n;
+      h+='<rect x="'+x.toFixed(1)+'" y="'+(H-14-bh).toFixed(1)+'" width="'+(W/n*.55).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="1.4" fill="#9E77AC" opacity="'+(.3+r()*.55).toFixed(2)+'"/>'}
+    var sh=H*.42,dx=sh*TAN,x1=W*.84,x2=W*.94;h+='<polygon points="'+x1+',0 '+x2+',0 '+(x2-dx)+','+sh+' '+(x1-dx)+','+sh+'" fill="#F4EB00"/>';
+    svg.innerHTML=h;
+  }
+  function waves(g,id,c1,c2){c1=c1||'#9E77AC';c2=c2||'#F4EB00';
+    var W=800,H=400,n=26,h='<defs><linearGradient id="wg'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>';
+    for(var i=0;i<n;i++){var t=i/(n-1),p=[];
+      for(var x=0;x<=W;x+=8){var env=Math.exp(-Math.pow((x-W*.5)/(W*.26),2)),y=H*.52+(t-.5)*120+Math.sin(x/36+t*5)*env*64*(.3+t)+Math.sin(x/90+t*2)*env*26;p.push(x+','+y.toFixed(1))}
+      h+='<polyline points="'+p.join(' ')+'" fill="none" stroke="url(#wg'+id+')" stroke-width="1.2" opacity="'+(.22+.6*(1-Math.abs(t-.5)*2)).toFixed(2)+'"/>'}
+    return h;
+  }
+  $$('svg[data-cover]').forEach(cover);
+  $$('svg[data-waves]').forEach(function(s){s.innerHTML='<rect width="800" height="400" fill="#0A0E20"/>'+waves(s,'a')});
+  var hw=$('g[data-waves="hero"]');if(hw){hw.setAttribute('transform','translate(250 0) scale(.9 1)');hw.innerHTML=waves(hw,'h')}
+
+  /* hearts, switches */
+  $$('.heart').forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')})});
+  $$('.sw-t').forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true')})});
+
+  /* tabs */
+  var TX={t1:'در این دوره اصول ضبط، میکس و مسترینگ را قدم‌به‌قدم یاد می‌گیرید.',t2:'هنوز نظری ثبت نشده. اولین نفر باشید.',t3:'پرسش‌های متداول درباره‌ی این دوره اینجا می‌آید.',t4:'از مدرس بپرسید؛ پاسخ‌ها اینجا نمایش داده می‌شود.'};
+  var tabs=$$('.tab');
+  function selTab(b){tabs.forEach(function(x){var on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});$('#tp').textContent=TX[b.id];$('#tp').setAttribute('aria-labelledby',b.id)}
+  tabs.forEach(function(b,i){
+    b.addEventListener('click',function(){selTab(b)});
+    b.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!d)return;
+      var nb=tabs[(i+d+tabs.length)%tabs.length];nb.focus();selTab(nb);e.preventDefault();
+    });
+  });
+
+  /* player skin (UI only) */
+  var player=$('#player'),seek=$('#seek'),TOTAL=1080,pos=272,timer=null,bars=[];
+  var r=rnd(5);
+  for(var i=0;i<72;i++){var b=document.createElement('i'),env=.35+.65*Math.abs(Math.sin(i/9)*Math.cos(i/23));b.style.setProperty('--h',Math.round(6+(r()*.5+.5)*env*24)+'px');seek.appendChild(b);bars.push(b)}
+  function draw(){
+    var p=pos/TOTAL,k=Math.round(p*bars.length);
+    bars.forEach(function(b,i){b.className=i<k?'on':''});
+    seek.setAttribute('aria-valuenow',Math.round(p*100));
+    var m=function(s){return fa(('0'+Math.floor(s/60)).slice(-2)+':'+('0'+Math.floor(s%60)).slice(-2))};
+    $('#time').textContent=m(pos)+' / '+m(TOTAL);
+  }
+  function setPlay(on){
+    player.classList.toggle('playing',on);
+    $('#ppi use').setAttribute('href',on?'#i-pause':'#i-play');
+    clearInterval(timer);if(on)timer=setInterval(function(){pos=Math.min(TOTAL,pos+1);if(pos>=TOTAL)setPlay(false);draw()},1000);
+  }
+  function toggle(){setPlay(!player.classList.contains('playing'))}
+  $('#pp').addEventListener('click',toggle);$('#bigplay').addEventListener('click',toggle);
+  function seekTo(e){var rc=seek.getBoundingClientRect();pos=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width))*TOTAL;draw()}
+  var drag=false;
+  seek.addEventListener('pointerdown',function(e){drag=true;seek.setPointerCapture(e.pointerId);seekTo(e)});
+  seek.addEventListener('pointermove',function(e){if(drag)seekTo(e)});
+  seek.addEventListener('pointerup',function(){drag=false});
+  seek.addEventListener('keydown',function(e){
+    var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;
+    pos=Math.max(0,Math.min(TOTAL,pos+d*TOTAL*.05));draw();e.preventDefault();
+  });
+
+  $$('.sk,.bar,.steps i,.space i').forEach(watch);
+  /* buttons: marker lines + entrance */
+  $$('.btn').forEach(function(b){b.insertAdjacentHTML('afterbegin','<i class="bx"></i><i class="ln t"></i><i class="ln b"></i>')});
+  function enterOne(b){enter([b])}
+  function enter(list){list.forEach(function(b,i){b.classList.remove('enter');void b.offsetWidth;b.style.setProperty('--d',(i*0.08)+'s');b.classList.add('enter');setTimeout(function(){b.classList.remove('enter')},1800+i*80)})}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);enter($$('.btn',e.target))})},{threshold:.2});
+    $$('.stage, .hero').forEach(function(st){if($('.btn',st))io.observe(st)});
+  }
+  $('#replay').addEventListener('click',function(){enter($$('#c04 .btn'))});
+
+  /* ---- hero: pick a background, measure its brightness, set text color ---- */
+  var NZ='<filter id="hn"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .45 0"/></filter>';
+  function wv(c1,c2){var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=waves(g,'h',c1,c2);return '<g transform="translate(250 0) scale(.9 1)">'+g.innerHTML+'</g>'}
+  var HB={
+    dark:function(){return '<defs><linearGradient id="hb" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#302A78"/><stop offset=".6" stop-color="#080B19"/></linearGradient>'+NZ+'</defs><rect width="1000" height="400" fill="url(#hb)"/>'+wv('#9E77AC','#F4EB00')+'<polygon points="857,0 1000,0 1000,400 750,400" fill="#F4EB00"/><polygon points="780,0 800,0 673,400 653,400" fill="#9E77AC" opacity=".5"/><rect width="1000" height="400" filter="url(#hn)" opacity=".25"/>'},
+    light:function(){return '<defs><linearGradient id="hb" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#D9DAF5"/><stop offset=".6" stop-color="#F4F5FD"/></linearGradient>'+NZ+'</defs><rect width="1000" height="400" fill="url(#hb)"/>'+wv('#9E77AC','#302A78')+'<polygon points="857,0 1000,0 1000,400 750,400" fill="#F4EB00"/><polygon points="780,0 800,0 673,400 653,400" fill="#302A78" opacity=".35"/><rect width="1000" height="400" filter="url(#hn)" opacity=".12"/>'},
+    photo:function(){return '<defs><linearGradient id="hb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF8FA3"/><stop offset="1" stop-color="#B9A4FF"/></linearGradient>'+NZ+'</defs><rect width="1000" height="400" fill="url(#hb)"/><circle cx="260" cy="120" r="170" fill="#fff" opacity=".28"/>'+wv('#ffffff','#302A78')+'<polygon points="857,0 1000,0 1000,400 750,400" fill="#F4EB00"/><rect width="1000" height="400" filter="url(#hn)" opacity=".15"/>'}
+  };
+  function detect(){
+    var svg=$('#heroBg'),cl=svg.cloneNode(true);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width','1000');cl.setAttribute('height','400');
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var c=document.createElement('canvas');c.width=100;c.height=40;var x=c.getContext('2d');x.drawImage(img,0,0,100,40);
+        var d=x.getImageData(40,0,60,40).data,Y=0,n=d.length/4;
+        function lin(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+        for(var i=0;i<d.length;i+=4)Y+=.2126*lin(d[i])+.7152*lin(d[i+1])+.0722*lin(d[i+2]);
+        Y/=n;
+        var white=1.05/(Y+.05),black=(Y+.05)/.05,light=black>white;
+        $('#hero').setAttribute('data-tone',light?'light':'dark');
+        $('#toneBadge').textContent='تشخیص خودکار: '+(light?'پس‌زمینه روشن، متن تیره':'پس‌زمینه تیره، متن روشن')+' · روشنایی '+fa(Math.round(Y*100))+'٪';
+      }catch(e){$('#toneBadge').textContent='تشخیص ممکن نشد'}
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl));
+  }
+  function setHero(k){$('#heroBg').innerHTML='<g transform="translate(1000 0) scale(-1 1)">'+HB[k]()+'</g>';detect()}
+  $$('[data-hbg]').forEach(function(b){b.addEventListener('click',function(){setHero(b.getAttribute('data-hbg'))})});
+  setHero('dark');
+
+  /* ---- custom select ---- */
+  (function(){
+    var fw=$('#selw'),btn=$('#selb'),list=$('#sell'),val=$('#selv'),opts=$$('li',list),act=-1,cur=-1;
+    function setAct(i){opts.forEach(function(o,k){o.classList.toggle('act',k===i)});act=i;if(i>=0){btn.setAttribute('aria-activedescendant',opts[i].id);opts[i].scrollIntoView({block:'nearest'})}}
+    function open(){list.hidden=false;btn.setAttribute('aria-expanded','true');setAct(cur>=0?cur:0)}
+    function close(){list.hidden=true;btn.setAttribute('aria-expanded','false');btn.removeAttribute('aria-activedescendant')}
+    function pick(i){cur=i;opts.forEach(function(o,k){o.setAttribute('aria-selected',k===i?'true':'false')});val.textContent=$('.t',opts[i]).textContent;val.classList.remove('ph');fw.setAttribute('data-state','sel');close()}
+    btn.addEventListener('click',function(){list.hidden?open():close()});
+    btn.addEventListener('keydown',function(e){
+      var k=e.key,o=!list.hidden;
+      if(k==='ArrowDown'){e.preventDefault();o?setAct(Math.min(opts.length-1,act+1)):open()}
+      else if(k==='ArrowUp'){e.preventDefault();o?setAct(Math.max(0,act-1)):open()}
+      else if(k==='Home'&&o){e.preventDefault();setAct(0)}
+      else if(k==='End'&&o){e.preventDefault();setAct(opts.length-1)}
+      else if((k==='Enter'||k===' ')&&o){e.preventDefault();pick(act)}
+      else if(k==='Escape'&&o){e.preventDefault();close()}
+    });
+    opts.forEach(function(o,i){
+      o.addEventListener('mousedown',function(e){e.preventDefault()});
+      o.addEventListener('click',function(){pick(i);btn.focus()});
+      o.addEventListener('mousemove',function(){if(act!==i)setAct(i)});
+    });
+    document.addEventListener('click',function(e){if(!fw.contains(e.target))close()});
+  })();
+
+  /* ---- search: starts on the first keystroke; the magnifier is the button ---- */
+  (function(){
+    var DATA=['میکس و مسترینگ حرفه‌ای','طراحی صدا با سینتی‌سایزر','مبانی آهنگسازی الکترونیک','آموزش سایدچین به روش جدید','ریتم‌سازی با درام ماشین','ضبط ووکال در استودیوی خانگی','تئوری موسیقی از صفر','مسترینگ برای استریم'];
+    var box=$('#srch'),inp=$('#f1'),ul=$('#srl'),sb=$('.sb',box),cl=$('.cl',box),tm,items=[],act=-1;
+    function norm(t){return t.replace(/\u200c/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase()}
+    function esc(t){return t.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+    function show(){ul.hidden=false;inp.setAttribute('aria-expanded','true')}
+    function hide(){ul.hidden=true;inp.setAttribute('aria-expanded','false');act=-1}
+    function setAct(i){items=$$('li',ul);items.forEach(function(o,k){o.classList.toggle('act',k===i)});act=i}
+    function render(q){
+      var nq=norm(q.trim());if(!nq){hide();return}
+      var hits=DATA.filter(function(t){return norm(t).indexOf(nq)>-1});
+      if(!hits.length){ul.innerHTML='<li class="none" role="presentation">نتیجه‌ای برای «'+esc(q)+'» پیدا نشد. عبارت کوتاه‌تری امتحان کنید.</li>'}
+      else{ul.innerHTML='<li class="cnt" role="presentation">'+fa(hits.length)+' نتیجه</li>'+hits.map(function(t){var i=norm(t).indexOf(nq);return '<li role="option"><span class="t">'+esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+nq.length))+'</mark>'+esc(t.slice(i+nq.length))+'</span><span class="k">دوره</span></li>'}).join('')}
+      show();setAct(-1);
+    }
+    function run(){sb.classList.remove('busy');render(inp.value)}
+    inp.addEventListener('input',function(){
+      clearTimeout(tm);cl.hidden=!inp.value;
+      if(!inp.value.trim()){sb.classList.remove('busy');hide();return}
+      sb.classList.add('busy');ul.innerHTML='<li class="shim" role="presentation"></li><li class="shim" role="presentation"></li><li class="shim" role="presentation"></li>';show();
+      tm=setTimeout(run,320);
+    });
+    sb.addEventListener('click',function(){if(!inp.value.trim()){inp.focus();return}clearTimeout(tm);run()});
+    cl.addEventListener('click',function(){inp.value='';cl.hidden=true;sb.classList.remove('busy');clearTimeout(tm);hide();inp.focus()});
+    inp.addEventListener('keydown',function(e){
+      var o=$$('li[role=option]',ul);
+      if(e.key==='ArrowDown'&&o.length){e.preventDefault();setAct((act+1)%o.length);}
+      else if(e.key==='ArrowUp'&&o.length){e.preventDefault();setAct((act-1+o.length)%o.length)}
+      else if(e.key==='Enter'){e.preventDefault();if(act>-1&&o[act]){choose(o[act])}else{clearTimeout(tm);if(inp.value.trim())run()}}
+      else if(e.key==='Escape'){hide()}
+    });
+    function choose(li){var t=$('.t',li).textContent;inp.value=t;hide();toast('in','باز شدن دوره: '+t)}
+    ul.addEventListener('mousedown',function(e){e.preventDefault()});
+    ul.addEventListener('click',function(e){var li=e.target.closest('li[role=option]');if(li)choose(li)});
+    document.addEventListener('click',function(e){if(!box.contains(e.target))hide()});
+  })();
+
+  /* ---- phone field: live validation ---- */
+  (function(){
+    var fw=$('#phw'),inp=$('#f3'),help=$('#f3h'),btn=$('#sendBtn'),was=false,DEF='شماره‌ی ۱۱ رقمی که با ۰۹ شروع می‌شود.';
+    function digits(t){return t.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'')}
+    function check(blur){
+      var v=digits(inp.value),ok=/^09\d{9}$/.test(v);
+      if(!inp.value.trim()){fw.removeAttribute('data-state');help.textContent=DEF}
+      else if(ok){fw.setAttribute('data-state','ok');help.textContent='شماره تأیید شد.'}
+      else if(v.length>11||(v.length>=2&&v.slice(0,2)!=='09')){fw.setAttribute('data-state','bad');help.textContent=v.length>11?'شماره‌ی موبایل بیشتر از ۱۱ رقم است.':'شماره باید با ۰۹ شروع شود.'}
+      else if(blur){fw.setAttribute('data-state','bad');help.textContent='شماره‌ی موبایل باید ۱۱ رقم باشد.'}
+      else{fw.removeAttribute('data-state');help.textContent=fa(v.length)+' از ۱۱ رقم'}
+      btn.disabled=!ok;
+      if(ok&&!was){enterOne(btn)}
+      was=ok;
+    }
+    inp.addEventListener('input',function(){check(false)});
+    inp.addEventListener('blur',function(){check(true)});
+    btn.addEventListener('click',function(){toast('ok','کد تأیید ارسال شد')});
+  })();
+
+  draw();
+})();
+</script>
