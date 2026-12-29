@@ -148,7 +148,8 @@ svg.i.f{fill:currentColor;stroke:none}
 .btn .ln.t{top:-7px;right:0;background:var(--lt);transform:translateX(22px)}
 .btn .ln.b{bottom:-7px;left:0;background:var(--cl);transform:translateX(-22px)}
 .btn .i{transition:transform .45s cubic-bezier(.22,1,.36,1)}
-.btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{color:var(--ft);--vis:var(--w1);filter:drop-shadow(0 0 12px var(--gl))}
+.btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{color:var(--ft);--vis:var(--w1)}
+.btn:hover:not(:disabled) .glw,.btn.is-hover .glw,.btn:focus-visible .glw{opacity:1}
 .btn:hover:not(:disabled) .ln,.btn.is-hover .ln,.btn:focus-visible .ln{opacity:1;transform:none}
 .btn:hover:not(:disabled) .i.go,.btn.is-hover .i.go{transform:translateX(-4px)}
 .btn:active:not(:disabled),.btn.is-active{transform:scale(.97);--vis:calc(var(--w1) + 10px)}
@@ -158,8 +159,9 @@ svg.i.f{fill:currentColor;stroke:none}
 .btn-d{--gl:color-mix(in srgb,var(--danger) 65%,transparent);--c:var(--danger);--ct:#fff;--face:#F3DADC;--ft:#B3202F}
 .btn-g{--gl:color-mix(in srgb,var(--violet) 60%,transparent);--c:var(--ghost);--ct:var(--ink);--face:var(--ghost);--ft:var(--ink);--cl:var(--violet);--w0:0px}
 .btn-g:hover:not(:disabled),.btn-g.is-hover,.btn-g:focus-visible{--c:var(--violet)}
-.btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7;filter:drop-shadow(0 0 0 transparent)}
-.btn{filter:drop-shadow(0 0 0 transparent);will-change:filter;transition:color .35s,transform .2s,filter .6s cubic-bezier(.22,1,.36,1),padding .6s cubic-bezier(.22,1,.36,1)}
+.btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7}
+.btn:disabled .glw{display:none}
+.btn{transition:color .35s,transform .2s,padding .6s cubic-bezier(.22,1,.36,1)}
 .btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{padding-left:calc(var(--px) + var(--s));padding-right:calc(var(--px) + var(--s) + var(--ex))}
 .btn.sm{min-height:36px;font-size:.82rem;--px:1rem;--ex:18px;--w1:28px}
 .btn.lg{min-height:54px;font-size:1.05rem;--px:2rem;--ex:26px;--w1:40px}
@@ -256,8 +258,11 @@ svg.i.f{fill:currentColor;stroke:none}
 /* ---------- C-07 course card ----------
    Corner cuts use the same 15deg: the cut rises --cy and runs --cy*tan(15deg) sideways.
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
-.cw{position:relative;min-width:0;filter:drop-shadow(0 0 0 transparent);will-change:filter,transform;transition:filter .6s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
-.cw:hover{transform:translateY(-3px);filter:drop-shadow(0 12px 24px color-mix(in srgb,var(--signal) 16%,transparent))}
+/* glow: a soft radial light behind the element; it only fades by opacity (no filter, no layout) */
+.glw{position:absolute;inset:-26px -22px;z-index:-3;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(closest-side,var(--gl) 55%,transparent 100%)}
+.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cw:hover{transform:translateY(-3px)}
+.cw:hover>.glw{opacity:1}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
 .cw::before{top:-4px;right:0;width:34%;height:3px;transform:scaleX(0);transform-origin:right}
 .cw::after{left:-4px;bottom:0;width:3px;height:34%;transform:scaleY(0);transform-origin:bottom}
@@ -972,7 +977,8 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
 
   $$('.sk,.bar,.steps i,.space i').forEach(watch);
   /* buttons: marker lines + entrance */
-  $$('.btn').forEach(function(b){b.insertAdjacentHTML('afterbegin','<i class="bx"></i><i class="ln t"></i><i class="ln b"></i>')});
+  $$('.btn').forEach(function(b){b.insertAdjacentHTML('afterbegin','<i class="glw"></i><i class="bx"></i><i class="ln t"></i><i class="ln b"></i>')});
+  $$('.cw').forEach(function(c){c.insertAdjacentHTML('afterbegin','<i class="glw"></i>')});
   function enterOne(b){enter([b])}
   function enter(list){list.forEach(function(b,i){b.classList.remove('enter');void b.offsetWidth;b.style.setProperty('--d',(i*0.08)+'s');b.classList.add('enter');setTimeout(function(){b.classList.remove('enter')},1800+i*80)})}
   if('IntersectionObserver' in window){
