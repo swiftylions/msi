@@ -18,7 +18,7 @@
   --danger:#DA1030; --danger-ink:#FF6B7F;
   --ok:#3DDC84; --ok-bg:#0E3B28;
   --ghost:#1B2540; --focus:#F4EB00; --card:#1C1E45;
-  --glow:rgba(244,235,0,.5);--lt:#DADDF5;
+  --glow:rgba(244,235,0,.5);--lt:#DADDF5;--nm:45%;--na:100%;
   --nav-bg:rgba(8,11,25,.88);
 }
 @media (prefers-color-scheme:light){
@@ -31,7 +31,7 @@
     --danger:#C4112B; --danger-ink:#C4112B;
     --ok:#167A45; --ok-bg:#D5F2E2;
     --ghost:#DADDF0; --focus:#302A78; --card:#E1E3F5;
-    --glow:rgba(120,105,0,.4);--lt:#8A90B8;
+    --glow:rgba(120,105,0,.4);--lt:#8A90B8;--nm:100%;--na:40%;
     --nav-bg:rgba(242,243,250,.9);
   }
 }
@@ -44,7 +44,7 @@
   --danger:#C4112B; --danger-ink:#C4112B;
   --ok:#167A45; --ok-bg:#D5F2E2;
   --ghost:#DADDF0; --focus:#302A78; --card:#E1E3F5;
-  --glow:rgba(120,105,0,.4);--lt:#8A90B8;
+  --glow:rgba(120,105,0,.4);--lt:#8A90B8;--nm:100%;--na:40%;
   --nav-bg:rgba(242,243,250,.9);
 }
 *{box-sizing:border-box}
@@ -139,28 +139,26 @@ svg.i.f{fill:currentColor;stroke:none}
    .bx is the button's body, clipped to the slanted silhouette. The pale face and the strong stripe both live
    inside it, so nothing can leave the button; the stripe is a skewed rectangle that the silhouette crops.
    The two thin marker lines sit outside on purpose. */
-.btn{--s:12px;--w0:calc(100% + 6px);--w1:34px;--vis:var(--w0);--cl:var(--c);--gl:var(--glow);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;background:none;cursor:pointer;min-height:44px;padding-block:.55rem;--px:1.4rem;--ex:22px;padding-left:calc(var(--px) + var(--s) + var(--ex)/2);padding-right:calc(var(--px) + var(--s) + var(--ex)/2);font-weight:700;font-size:.95rem;line-height:1.3;white-space:nowrap;color:var(--ct);transition:color .35s,transform .2s,filter .45s}
+.btn{--nc:var(--cl);--s:12px;--w0:calc(100% + 6px);--w1:34px;--vis:var(--w0);--cl:var(--c);--gl:var(--glow);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;background:none;cursor:pointer;min-height:44px;padding-block:.55rem;--px:1.4rem;--ex:22px;padding-left:calc(var(--px) + var(--s) + var(--ex)/2);padding-right:calc(var(--px) + var(--s) + var(--ex)/2);font-weight:700;font-size:.95rem;line-height:1.3;white-space:nowrap;color:var(--ct);transition:color .35s,transform .2s,filter .45s}
 .btn.sk{clip-path:none}
 .btn .bx{position:absolute;inset:0;z-index:-1;overflow:hidden;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);pointer-events:none}
 .btn .bx::before{content:"";position:absolute;inset:0;background:var(--face);transition:background .35s}
 .btn .bx::after{content:"";position:absolute;inset-block:0;right:calc(var(--s)*-1 - 4px);width:calc(var(--vis) + var(--s)*1.5 + 2px);background:var(--c);transform:skewX(-15deg);transition:width .6s cubic-bezier(.22,1,.36,1),background .35s}
 .btn .ln{position:absolute;height:2px;width:46px;opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1) .05s,opacity .35s}
-.btn .ln.t{top:-7px;right:0;background:var(--lt);transform:translateX(22px)}
-.btn .ln.b{bottom:-7px;left:0;background:var(--cl);transform:translateX(-22px)}
+.btn .ln.t{top:-7px;right:0;transform:translateX(22px)}
+.btn .ln.b{bottom:-7px;left:0;transform:translateX(-22px)}
 .btn .i{transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{color:var(--ft);--vis:var(--w1)}
-.btn:hover:not(:disabled) .glw,.btn.is-hover .glw,.btn:focus-visible .glw{opacity:1}
 .btn:hover:not(:disabled) .ln,.btn.is-hover .ln,.btn:focus-visible .ln{opacity:1;transform:none}
 .btn:hover:not(:disabled) .i.go,.btn.is-hover .i.go{transform:translateX(-4px)}
 .btn:active:not(:disabled),.btn.is-active{transform:scale(.97);--vis:calc(var(--w1) + 10px)}
 .btn:focus-visible{outline:2px solid var(--focus);outline-offset:9px}
 .btn-p{--c:var(--signal);--ct:var(--on-signal);--face:#F6F7E3;--ft:#5A4E12}
-.btn-s{--gl:color-mix(in srgb,var(--violet) 70%,transparent);--c:var(--violet-deep);--ct:#1B1A6E;--face:#D9DAF5;--ft:#1B1A6E;--w0:0px}
-.btn-d{--gl:color-mix(in srgb,var(--danger) 65%,transparent);--c:var(--danger);--ct:#fff;--face:#F3DADC;--ft:#B3202F}
+.btn-s{--nc:var(--violet);--gl:color-mix(in srgb,var(--violet) 70%,transparent);--c:var(--violet-deep);--ct:#1B1A6E;--face:#D9DAF5;--ft:#1B1A6E;--w0:0px}
+.btn-d{--nc:#FF4D63;--gl:color-mix(in srgb,var(--danger) 65%,transparent);--c:var(--danger);--ct:#fff;--face:#F3DADC;--ft:#B3202F}
 .btn-g{--gl:color-mix(in srgb,var(--violet) 60%,transparent);--c:var(--ghost);--ct:var(--ink);--face:var(--ghost);--ft:var(--ink);--cl:var(--violet);--w0:0px}
 .btn-g:hover:not(:disabled),.btn-g.is-hover,.btn-g:focus-visible{--c:var(--violet)}
 .btn:disabled{cursor:not-allowed;--c:var(--raised);--face:var(--raised);--ct:var(--ink-2);--w0:calc(100% + 6px);opacity:.7}
-.btn:disabled .glw{display:none}
 .btn{transition:color .35s,transform .2s,padding .6s cubic-bezier(.22,1,.36,1)}
 .btn:hover:not(:disabled),.btn.is-hover,.btn:focus-visible{padding-left:calc(var(--px) + var(--s));padding-right:calc(var(--px) + var(--s) + var(--ex))}
 .btn.sm{min-height:36px;font-size:.82rem;--px:1rem;--ex:18px;--w1:28px}
@@ -258,11 +256,10 @@ svg.i.f{fill:currentColor;stroke:none}
 /* ---------- C-07 course card ----------
    Corner cuts use the same 15deg: the cut rises --cy and runs --cy*tan(15deg) sideways.
    Hover: yellow bands slide into the two cuts from outside (the card crops them) and two thin lines draw in. */
-/* glow: a soft radial light behind the element; it only fades by opacity (no filter, no layout) */
-.glw{position:absolute;inset:-26px -22px;z-index:-3;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(closest-side,var(--gl) 55%,transparent 100%)}
-.cw{--gl:color-mix(in srgb,var(--signal) 26%,transparent);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+/* neon: the animated marker lines are the light source; they glow, the object itself does not */
+.ln,.cw::before,.cw::after{background:color-mix(in srgb,var(--nc) var(--nm),#fff);box-shadow:0 0 2px var(--nc),0 0 7px color-mix(in srgb,var(--nc) var(--na),transparent),0 0 16px color-mix(in srgb,var(--nc) calc(var(--na)*.7),transparent)}
+.cw{--nc:var(--signal);position:relative;isolation:isolate;min-width:0;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .cw:hover{transform:translateY(-3px)}
-.cw:hover>.glw{opacity:1}
 .cw::before,.cw::after{content:"";position:absolute;background:var(--signal);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
 .cw::before{top:-4px;right:0;width:34%;height:3px;transform:scaleX(0);transform-origin:right}
 .cw::after{left:-4px;bottom:0;width:3px;height:34%;transform:scaleY(0);transform-origin:bottom}
@@ -982,8 +979,7 @@ footer{padding-block:56px 80px;color:var(--ink-2);font-size:.85rem}
 
   $$('.sk,.bar,.steps i,.space i').forEach(watch);
   /* buttons: marker lines + entrance */
-  $$('.btn').forEach(function(b){b.insertAdjacentHTML('afterbegin','<i class="glw"></i><i class="bx"></i><i class="ln t"></i><i class="ln b"></i>')});
-  $$('.cw').forEach(function(c){c.insertAdjacentHTML('afterbegin','<i class="glw"></i>')});
+  $$('.btn').forEach(function(b){b.insertAdjacentHTML('afterbegin','<i class="bx"></i><i class="ln t"></i><i class="ln b"></i>')});
   function enterOne(b){enter([b])}
   function enter(list){list.forEach(function(b,i){b.classList.remove('enter');void b.offsetWidth;b.style.setProperty('--d',(i*0.08)+'s');b.classList.add('enter');setTimeout(function(){b.classList.remove('enter')},1800+i*80)})}
   if('IntersectionObserver' in window){
